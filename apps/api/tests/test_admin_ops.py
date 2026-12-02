@@ -163,7 +163,7 @@ def test_tick_is_503_when_not_configured(test_client, monkeypatch):
 
 def test_tick_does_nothing_when_not_due(test_client, token_configured, mock_db):
     row = PipelineSchedule(
-        cron_expr="0 2 * * *", enabled=True, next_run_at=NOW + timedelta(hours=5)
+        cron_expr="0 2 * * *", enabled=True, next_run_at=datetime.now(timezone.utc) + timedelta(hours=5)
     )
     with patch(
         "src.api.v1.admin_ops.schedule_svc.get_schedule",

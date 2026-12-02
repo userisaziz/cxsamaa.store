@@ -62,7 +62,7 @@ def test_runner_enqueues_next_stage_index_after_each_node():
         _run(ran, 2, graph, enqueue)
 
     assert ran == ["preprocess", "stt", "turns"]
-    assert [c.args[2] for c in enqueue.call_args_list] == [1, 2]
+    assert [c.args[2] for c in enqueue.call_args_list] == ["stt", "turns"]
 
 
 def test_duplicate_task_for_passed_stage_is_dropped():

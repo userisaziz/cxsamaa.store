@@ -73,6 +73,47 @@ def get_active_stages() -> list[tuple]:
     return [stage for i, stage in enumerate(STAGES) if i != 2]
 
 
+def langgraph_stages() -> list[tuple]:
+    """Stage tuples in the LangGraph order (decision D24)."""
+    from src.orchestration.stages import GRAPH_ORDER
+
+    by_name = {path.rsplit("/", 1)[-1]: (path, func, label) for path, func, label in get_active_stages()}
+    return [by_name[name] for name in GRAPH_ORDER if name in by_name]
+
+
+def run_stage_by_name(recording_id: str, pipeline_version: str, stage_name: str, force_rerun: bool = False) -> None:
+    """LangGraph worker entry point: run a stage by name, not by index."""
+    from src.workers.langgraph_runner import run_stage_langgraph
+
+    names = [path.rsplit("/", 1)[-1] for path, _, _ in langgraph_stages()]
+    if stage_name not in names:
+        raise ValueError(f"Unknown stage '{stage_name}' for this configuration")
+    if stage_name == names[0]:
+        from src.services.pipeline_settings import pin_settings_version_sync
+
+        pin_settings_version_sync(recording_id, repin=force_rerun)
+    run_stage_langgraph(
+        recording_id,
+        pipeline_version,
+        names.index(stage_name),
+        force_rerun,
+        active_stages=langgraph_stages(),
+        on_fail=_handle_stage_failure,
+        enqueue_next=enqueue_stage_by_name,
+    )
+
+
+def enqueue_stage_by_name(recording_id: str, pipeline_version: str, stage_name: str, force_rerun: bool = False) -> None:
+    """Queue a stage by name. Dev uses the graph index, prod uses the path."""
+    stages = langgraph_stages()
+    names = [path.rsplit("/", 1)[-1] for path, _, _ in stages]
+    index = names.index(stage_name)
+    if settings.app_env == "development":
+        enqueue_next_stage_celery(recording_id, pipeline_version, index, force_rerun)
+    else:
+        enqueue_next_stage_cloud_tasks(recording_id, pipeline_version, stages[index][0], force_rerun=force_rerun)
+
+
 def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_rerun: bool = False) -> None:
     """Execute a single pipeline stage and enqueue the next one.
 
@@ -98,9 +139,9 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
             pipeline_version,
             stage_index,
             force_rerun,
-            active_stages=get_active_stages(),
+            active_stages=langgraph_stages(),
             on_fail=_handle_stage_failure,
-            enqueue_next=enqueue_next_stage_dev_or_prod,
+            enqueue_next=enqueue_stage_by_name,
         )
 
     active_stages = get_active_stages()
@@ -244,6 +285,7 @@ def _enqueue_cloud_task(
                 "recording_id": recording_id,
                 "pipeline_version": pipeline_version,
                 "stage_path": stage_path,
+                "stage_name": stage_path.rsplit("/", 1)[-1],
                 "stage_index": stage_index,
                 "force_rerun": force_rerun,
             }).encode(),

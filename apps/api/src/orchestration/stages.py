@@ -23,10 +23,26 @@ ALL_STAGE_NAMES: tuple[str, ...] = (
 DIARIZATION_STAGE = "diarization"
 
 
-def active_stage_names(enable_diarization: bool) -> list[str]:
-    """Stage names in run order. Diarization is dropped when disabled."""
+# Order for the LangGraph pipeline (decision D24). Segmentation uses STT
+# speaker labels and silence gaps, not diarization, so it runs first. The
+# audio is stitched into conversations, then diarized, then turns and roles
+# are built from the diarized labels. The legacy chain keeps its own order
+# until cutover.
+GRAPH_ORDER: tuple[str, ...] = (
+    "preprocess",
+    "stt",
+    "segmentation",
+    "extract-audio",
+    "diarization",
+    "turns",
+    "roles",
+    "analyze",
+    "scoring",
+)
+
+
+def graph_stage_names(enable_diarization: bool) -> list[str]:
+    """Stage names in LangGraph run order. Diarization is dropped when disabled."""
     return [
-        name
-        for name in ALL_STAGE_NAMES
-        if enable_diarization or name != DIARIZATION_STAGE
+        name for name in GRAPH_ORDER if enable_diarization or name != DIARIZATION_STAGE
     ]

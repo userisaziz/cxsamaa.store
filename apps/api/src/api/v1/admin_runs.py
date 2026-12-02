@@ -18,7 +18,7 @@ from src.database import get_db
 from src.models.recording import Recording, RecordingStatus
 from src.models.user import User
 from src.orchestration.checkpointer import make_postgres_checkpointer
-from src.orchestration.stages import active_stage_names
+from src.orchestration.stages import graph_stage_names
 from src.schemas.admin_runs import (
     RawObjectOut,
     RunStatusOut,
@@ -39,7 +39,7 @@ def _process_controller() -> RunController:
     """One controller per process: one Postgres connection, setup() run once."""
     return build_controller(
         make_postgres_checkpointer(settings.database_url_sync),
-        active_stage_names(settings.enable_diarization),
+        graph_stage_names(settings.enable_diarization),
     )
 
 
@@ -58,12 +58,11 @@ def _start_recording(recording_id: str) -> None:
     enqueue_first_stage(recording_id, PIPELINE_VERSION)
 
 
-def _enqueue_stage(recording_id: str, stage_index: int, force_rerun: bool) -> None:
-    from src.workers.pipeline import enqueue_next_stage_dev_or_prod
+def _enqueue_stage(recording_id: str, stage_name: str, force_rerun: bool) -> None:
+    """Queue a stage by name, in the LangGraph order."""
+    from src.workers.pipeline import enqueue_stage_by_name
 
-    enqueue_next_stage_dev_or_prod(
-        recording_id, PIPELINE_VERSION, stage_index, force_rerun=force_rerun
-    )
+    enqueue_stage_by_name(recording_id, PIPELINE_VERSION, stage_name, force_rerun=force_rerun)
 
 
 def _to_http(exc: RunControlError) -> HTTPException:
@@ -179,7 +178,7 @@ def resume_run(
         status_after = controller.resume(recording_id)
     except RunControlError as exc:
         raise _to_http(exc) from exc
-    _enqueue_stage(recording_id, controller.stage_index(status_after.next_stage), False)
+    _enqueue_stage(recording_id, status_after.next_stage, False)
     return _status_out(status_after)
 
 
@@ -192,11 +191,11 @@ def rerun_from_stage(
 ):
     """Restart the run from ``stage``. Stages before it keep their results."""
     try:
-        index = controller.stage_index(stage)
+        controller.stage_index(stage)  # validates the name
         current = controller.status(recording_id)
     except RunControlError as exc:
         raise _to_http(exc) from exc
-    _enqueue_stage(recording_id, index, True)
+    _enqueue_stage(recording_id, stage, True)
     return _status_out(current)
 
 

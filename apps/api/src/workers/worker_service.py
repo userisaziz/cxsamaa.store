@@ -33,6 +33,7 @@ class PipelineTask(BaseModel):
     recording_id: str
     pipeline_version: str = "v1"
     stage_index: int = 0
+    stage_name: str | None = None
     force_rerun: bool = False
 
 
@@ -87,8 +88,30 @@ def process_stage(task: PipelineTask, request: Request):
     """
     _verify_cloud_tasks_oidc(request)
 
-    # Cross-validate URL path vs stage_index to catch misconfigured tasks
     actual_path = request.url.path
+    expected_name = actual_path.rsplit("/", 1)[-1]
+    if task.stage_name is not None and task.stage_name != expected_name:
+        raise HTTPException(
+            status_code=400,
+            detail=f"stage_name '{task.stage_name}' does not match path '{actual_path}'",
+        )
+
+    from src.config import settings as _settings
+
+    if _settings.orchestrator == "langgraph":
+        # Name-based dispatch: the graph order, not the legacy index, decides.
+        from src.workers.pipeline import run_stage_by_name
+
+        try:
+            run_stage_by_name(task.recording_id, task.pipeline_version, expected_name, task.force_rerun)
+        except PipelineHalted as e:
+            return {"status": "halted", "recording_id": task.recording_id, "stage": actual_path, "reason": str(e)}
+        except Exception as e:
+            logger.error("[%s] Stage %s failed: %s", task.recording_id, actual_path, e, exc_info=True)
+            raise HTTPException(status_code=500, detail=f"Stage '{actual_path}' failed: {e}") from e
+        return {"status": "completed", "recording_id": task.recording_id, "stage": actual_path}
+
+    # Legacy: cross-validate URL path vs stage_index to catch misconfigured tasks
     expected_index = STAGE_PATH_TO_INDEX.get(actual_path)
     if expected_index is None:
         raise HTTPException(status_code=404, detail=f"Unknown stage path: {actual_path}")

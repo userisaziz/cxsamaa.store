@@ -11,7 +11,7 @@ from src.api.v1.admin_runs import get_run_controller
 from src.main import app
 from src.models.recording import RecordingStatus
 from src.models.user import UserRole
-from src.orchestration.stages import ALL_STAGE_NAMES, active_stage_names
+from src.orchestration.stages import ALL_STAGE_NAMES, GRAPH_ORDER, graph_stage_names
 from src.services.run_control import RunControlError, build_controller
 from src.storage.local import LocalStorage
 
@@ -127,7 +127,7 @@ def test_resume_endpoint_enqueues_the_stopped_stage(
     with patch(f"{ADMIN}._enqueue_stage") as enqueue:
         resp = test_client.post(f"{BASE}/rec-1/resume")
     assert resp.status_code == 200
-    enqueue.assert_called_once_with("rec-1", 1, False)
+    enqueue.assert_called_once_with("rec-1", "stt", False)
 
 
 def test_rerun_from_stage_enqueues_with_force(
@@ -136,7 +136,7 @@ def test_rerun_from_stage_enqueues_with_force(
     with patch(f"{ADMIN}._enqueue_stage") as enqueue:
         resp = test_client.post(f"{BASE}/rec-1/rerun-from/turns")
     assert resp.status_code == 200
-    enqueue.assert_called_once_with("rec-1", 2, True)
+    enqueue.assert_called_once_with("rec-1", "turns", True)
 
 
 def test_rerun_from_unknown_stage_is_409(test_client, operator, controller_override):
@@ -205,9 +205,16 @@ def test_stage_names_match_pipeline_paths():
     assert [p.rsplit("/", 1)[-1] for p, _, _ in STAGES] == list(ALL_STAGE_NAMES)
 
 
-def test_active_stage_names_drops_diarization_when_disabled():
-    assert "diarization" not in active_stage_names(False)
-    assert active_stage_names(True) == list(ALL_STAGE_NAMES)
+def test_graph_order_drops_diarization_when_disabled():
+    assert "diarization" not in graph_stage_names(False)
+    assert graph_stage_names(True) == list(GRAPH_ORDER)
+
+
+def test_graph_order_is_the_d24_order():
+    names = graph_stage_names(True)
+    assert names.index("segmentation") < names.index("extract-audio")
+    assert names.index("diarization") < names.index("turns") < names.index("roles")
+    assert sorted(names) == sorted(ALL_STAGE_NAMES)
 
 
 def test_local_storage_lists_only_matching_prefix(tmp_path):

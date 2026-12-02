@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 StageTuple = tuple  # (endpoint_path, func, status_label), as in pipeline.STAGES
 FailHandler = Callable[[str, str, str, Exception, int], None]
-EnqueueNext = Callable[[str, str, int], None]
+EnqueueNext = Callable[[str, str, str], None]
 
 _process_graph = None
 
@@ -145,7 +145,7 @@ def run_stage_langgraph(
         return
 
     if nxt is not None:
-        enqueue_next(recording_id, pipeline_version, names.index(nxt))
+        enqueue_next(recording_id, pipeline_version, nxt)
     elif get_control(graph, recording_id) == CONTROL_RUN:
         log_pipeline_complete(recording_id, len(names))
         logger.info("[%s] Pipeline completed (langgraph)", recording_id)
