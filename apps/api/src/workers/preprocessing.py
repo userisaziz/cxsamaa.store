@@ -678,6 +678,25 @@ from src.workers.retry import pipeline_retry
 # ---------------------------------------------------------------------------
 
 @pipeline_retry
+def _maybe_denoise(recording_id: str, wav_path: str) -> None:
+    """Denoise in place when the recording's pinned settings ask for it.
+
+    Runs before VAD and silence detection, so both see the cleaned audio.
+    A denoiser failure fails the stage rather than silently skipping the step.
+    """
+    from src.services.pipeline_settings import get_run_settings_sync
+
+    if get_run_settings_sync(recording_id).denoise_provider != "deepfilternet3":
+        return
+    from src.ai.denoise import denoise_wav_bytes
+
+    with open(wav_path, "rb") as fh:
+        clean = denoise_wav_bytes(fh.read())
+    with open(wav_path, "wb") as fh:
+        fh.write(clean)
+    logger.info("[%s] Denoised with DeepFilterNet", recording_id)
+
+
 def preprocess_audio(recording_id: str) -> str:
     """Preprocess raw audio: convert to 16kHz mono WAV, normalize loudness,
     detect silence gaps, split into chunks, upload to storage.
@@ -727,6 +746,7 @@ def preprocess_audio(recording_id: str) -> str:
             # ------------------------------------------------------------------
             output_path = os.path.join(tmpdir, "preprocessed.wav")
             _convert_and_normalize(input_path, output_path)
+            _maybe_denoise(recording_id, output_path)
 
             # ------------------------------------------------------------------
             # 3. Get duration via ffprobe (no AudioSegment needed)

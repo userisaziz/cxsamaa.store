@@ -72,7 +72,7 @@ _PROVIDERS: tuple[Provider, ...] = (
         "DeepFilterNet3",
         open_source=True,
         license="MIT/Apache-2.0",
-        implemented=False,
+        implemented=True,
     ),
     _p(
         Component.PREPROCESS_VAD,
@@ -301,7 +301,10 @@ _GPU_INFO: dict[str, tuple[str, str]] = {
     ),
     "resemblyzer": ("none", "Small model, CPU only."),
     "silero_v5": ("none", "Tiny VAD model, CPU only."),
-    "deepfilternet3": ("optional", "Real-time on CPU. GPU not needed."),
+    "deepfilternet3": (
+        "optional",
+        "Runs on CPU. Runs in its own environment (numpy<2), see apps/denoiser.",
+    ),
     "deepseek": ("none", "Hosted API. No local accelerator."),
     "nvidia_nim_llm": ("none", "Hosted API. No local accelerator."),
     "nvidia_nim_diarization": ("none", "Hosted API. No local accelerator."),
