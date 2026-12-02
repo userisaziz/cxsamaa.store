@@ -73,3 +73,32 @@ def test_pause_survives_restart_on_postgres():
         assert ran == ["a"]
     finally:
         saver.conn.close()
+
+
+@pytest.mark.skipif(not DB_URL, reason="TEST_CHECKPOINT_DB_URL not set")
+def test_concurrent_threads_share_the_checkpointer_safely():
+    from concurrent.futures import ThreadPoolExecutor
+
+    names = ["a", "b", "c"]
+    stages = [
+        StageSpec(name=n, func=lambda rid: None, status_label=n.upper()) for n in names
+    ]
+    saver = make_postgres_checkpointer(DB_URL)
+    try:
+        graph = build_pipeline_graph(stages, StageHooks(), saver)
+        ids = [str(uuid.uuid4()) for _ in range(8)]
+
+        def drive(recording_id):
+            nxt = run_one_stage(graph, recording_id, names)
+            while nxt is not None:
+                nxt = run_one_stage(graph, recording_id, names, expected_stage=nxt)
+            return recording_id
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            done = list(pool.map(drive, ids))
+        assert done == ids
+        for rid in ids:
+            values = graph.get_state({"configurable": {"thread_id": rid}}).values
+            assert values["completed_stages"] == names
+    finally:
+        saver.conn.close()

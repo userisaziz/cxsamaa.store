@@ -20,18 +20,24 @@ def to_psycopg_url(url: str) -> str:
     return _DRIVER_SUFFIX.sub("postgresql://", url, count=1)
 
 
-def make_postgres_checkpointer(database_url: str):
-    """Open the connection, create the tables if needed, and return the saver."""
-    import psycopg
+def make_postgres_checkpointer(database_url: str, max_size: int = 5):
+    """Open a connection pool, create the tables if needed, and return the saver.
+
+    A pool, not a single connection: admin endpoints call the checkpointer
+    from FastAPI's threadpool, and one psycopg connection must not be shared
+    between threads.
+    """
     from langgraph.checkpoint.postgres import PostgresSaver
     from psycopg.rows import dict_row
+    from psycopg_pool import ConnectionPool
 
-    conn = psycopg.connect(
+    pool = ConnectionPool(
         to_psycopg_url(database_url),
-        autocommit=True,
-        prepare_threshold=0,
-        row_factory=dict_row,
+        min_size=1,
+        max_size=max_size,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+        open=True,
     )
-    saver = PostgresSaver(conn)
+    saver = PostgresSaver(pool)
     saver.setup()
     return saver
