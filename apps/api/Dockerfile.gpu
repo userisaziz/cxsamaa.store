@@ -1,0 +1,24 @@
+# GPU worker: long-lived Celery worker that keeps local models loaded.
+# Not deployed or run on a GPU in this repo's verification (see plan/03).
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONPATH=/app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ffmpeg python3.12 python3.12-venv python3-pip curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:${PATH}"
+
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+# Local models only; the macOS-only MLX package is skipped by its marker.
+RUN uv sync --frozen --no-dev --extra ml
+
+COPY src/ ./src/
+COPY alembic/ ./alembic/
+COPY alembic.ini ./
+
+# One worker process per GPU. --pool=solo keeps one model copy per process.
+CMD ["uv", "run", "celery", "-A", "src.workers.celery_app:app", "worker", \
+     "--pool=solo", "--loglevel=INFO"]
