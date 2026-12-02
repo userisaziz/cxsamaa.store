@@ -250,7 +250,7 @@ _PROVIDERS: tuple[Provider, ...] = (
         "Open-weight model via OpenAI-compatible endpoint",
         open_source=True,
         license="depends on model",
-        implemented=False,
+        implemented=True,
     ),
 )
 

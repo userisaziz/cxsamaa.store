@@ -46,6 +46,9 @@ class PipelineSettings(BaseModel):
     voiceprint_provider: str = "pyannote_embedding"
     segmentation_signal_provider: str = "none"
     llm_provider: str = "deepseek"
+    # Used when llm_provider == "openai_compatible_open_weights".
+    llm_base_url: str = ""
+    llm_model: str = ""
 
     # Hosted closed-source providers are allowed while no open-source
     # provider is implemented (see D27). Set to False once they are.
@@ -66,4 +69,11 @@ class PipelineSettings(BaseModel):
                     f"{field_name}='{key}' is a hosted closed provider. "
                     "Enable allow_hosted_closed_providers to use it."
                 )
+        if self.llm_provider == "openai_compatible_open_weights":
+            if not self.llm_base_url.startswith(("http://", "https://")):
+                raise ValueError(
+                    "llm_base_url must be an http(s) URL for the open-weight LLM"
+                )
+            if not self.llm_model.strip():
+                raise ValueError("llm_model is required for the open-weight LLM")
         return self
