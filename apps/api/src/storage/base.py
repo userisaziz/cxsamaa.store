@@ -47,3 +47,11 @@ class StorageBackend(ABC):
     @abstractmethod
     def generate_presigned_upload_url_sync(self, key: str, content_type: str, expires_in: int = 3600) -> str:
         """Synchronous presigned URL generation for API endpoints."""
+
+    def list_objects_sync(self, prefix: str) -> list[dict]:
+        """List objects under ``prefix``.
+
+        Each item: ``{"key": str, "etag": str, "size": int, "last_modified": str}``.
+        Optional: backends that cannot list raise NotImplementedError.
+        """
+        raise NotImplementedError("list_objects_sync not supported by this backend")

@@ -23,7 +23,9 @@ class LocalStorage(StorageBackend):
     async def get_signed_url(self, path: str, expires_in: int = 900) -> str:
         return str(self.base_dir / path)
 
-    async def generate_presigned_upload_url(self, key: str, content_type: str, expires_in: int = 3600) -> str:
+    async def generate_presigned_upload_url(
+        self, key: str, content_type: str, expires_in: int = 3600
+    ) -> str:
         # Local storage doesn't support presigned URLs; return the file path for direct write
         return str(self.base_dir / key)
 
@@ -44,9 +46,36 @@ class LocalStorage(StorageBackend):
         if file_path.exists():
             file_path.unlink()
 
-    def generate_presigned_upload_url_sync(self, key: str, content_type: str, expires_in: int = 3600) -> str:
+    def generate_presigned_upload_url_sync(
+        self, key: str, content_type: str, expires_in: int = 3600
+    ) -> str:
         # Local storage doesn't support presigned URLs; return the file path for direct write
         return str(self.base_dir / key)
+
+    def list_objects_sync(self, prefix: str) -> list[dict]:
+        """List files under ``prefix``. Keys are relative to the storage root."""
+        import hashlib
+        from datetime import datetime, timezone
+
+        items: list[dict] = []
+        for path in sorted(self.base_dir.rglob("*")):
+            if not path.is_file():
+                continue
+            key = path.relative_to(self.base_dir).as_posix()
+            if not key.startswith(prefix):
+                continue
+            stat = path.stat()
+            items.append(
+                {
+                    "key": key,
+                    "etag": hashlib.md5(path.read_bytes()).hexdigest(),
+                    "size": stat.st_size,
+                    "last_modified": datetime.fromtimestamp(
+                        stat.st_mtime, tz=timezone.utc
+                    ).isoformat(),
+                }
+            )
+        return items
 
 
 def get_storage() -> StorageBackend:
@@ -55,5 +84,6 @@ def get_storage() -> StorageBackend:
         return LocalStorage()
     elif settings.storage_backend == "r2":
         from src.storage.r2 import R2Storage
+
         return R2Storage()
     raise ValueError(f"Unknown storage backend: {settings.storage_backend}")

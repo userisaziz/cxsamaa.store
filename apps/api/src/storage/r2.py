@@ -185,6 +185,22 @@ class R2Storage(StorageBackend):
 
     # --- Helpers ---
 
+    def list_objects_sync(self, prefix: str) -> list[dict]:
+        """List every object under ``prefix``, following pagination."""
+        items: list[dict] = []
+        paginator = self.client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=self.bucket, Prefix=prefix):
+            for obj in page.get("Contents", []):
+                items.append(
+                    {
+                        "key": obj["Key"],
+                        "etag": obj.get("ETag", "").strip('"'),
+                        "size": obj.get("Size", 0),
+                        "last_modified": obj["LastModified"].isoformat(),
+                    }
+                )
+        return items
+
     def _guess_content_type(self, key: str) -> str:
         """Guess content type from file extension."""
         ext = key.rsplit(".", 1)[-1].lower() if "." in key else ""
