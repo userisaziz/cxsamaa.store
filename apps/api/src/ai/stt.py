@@ -3,6 +3,7 @@
 STT Provider is configured via the STT_PROVIDER env var (default: "riva").
 Fallback provider is configured via STT_FALLBACK_PROVIDER env var (default: "deepgram").
 """
+
 import importlib
 import logging
 from typing import Any
@@ -14,13 +15,56 @@ logger = logging.getLogger(__name__)
 # Registry of all supported STT providers.
 # To add a new provider, add one line here — no other changes needed.
 PROVIDERS: dict[str, tuple[str, str, str]] = {
-    "riva":     ("src.ai.stt_riva",     "transcribe_audio_riva",     "NVIDIA Riva"),
+    "riva": ("src.ai.stt_riva", "transcribe_audio_riva", "NVIDIA Riva"),
     "deepgram": ("src.ai.stt_deepgram", "transcribe_audio_deepgram", "Deepgram"),
-    "groq":     ("src.ai.stt_groq",     "transcribe_audio_groq",     "Groq Whisper"),
+    "groq": ("src.ai.stt_groq", "transcribe_audio_groq", "Groq Whisper"),
+    "faster_whisper": (
+        "src.ai.stt_faster_whisper",
+        "transcribe_audio_faster_whisper",
+        "faster-whisper",
+    ),
+}
+
+# Admin-selected provider key (pipeline_config registry) -> PROVIDERS key.
+PIPELINE_STT_KEYS: dict[str, str] = {
+    "deepgram": "deepgram",
+    "nvidia_riva": "riva",
+    "faster_whisper": "faster_whisper",
 }
 
 
-def _call_provider(key: str, audio_bytes: bytes, filename: str) -> tuple[dict[str, Any], str]:
+def _faster_whisper_options(active) -> dict[str, Any]:
+    return {
+        "model_size": active.stt_model,
+        "device": active.stt_device,
+        "compute_type": active.stt_compute_type,
+        "language": active.stt_language,
+    }
+
+
+def _active_stt(active=None):
+    """Return the active pipeline settings. Falls back to code defaults if the DB is unreachable."""
+    if active is not None:
+        return active
+    from src.services.pipeline_settings import get_active_snapshot_sync
+
+    try:
+        return get_active_snapshot_sync()[1]
+    except Exception as exc:  # noqa: BLE001 - STT must not fail only because settings are unreadable
+        logger.warning(
+            "Could not read active pipeline settings (%s); using defaults", exc
+        )
+        from src.pipeline_config.settings import PipelineSettings
+
+        return PipelineSettings()
+
+
+def _call_provider(
+    key: str,
+    audio_bytes: bytes,
+    filename: str,
+    options: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], str]:
     """Dynamically load and call the transcription function for the given provider key.
 
     Args:
@@ -38,11 +82,19 @@ def _call_provider(key: str, audio_bytes: bytes, filename: str) -> tuple[dict[st
     module_path, func_name, display_name = PROVIDERS[key]
     module = importlib.import_module(module_path)
     transcribe_fn = getattr(module, func_name)
-    result = transcribe_fn(audio_bytes, filename)
+    if options:
+        result = transcribe_fn(audio_bytes, filename, **options)
+    else:
+        result = transcribe_fn(audio_bytes, filename)
     return result, display_name
 
 
-def transcribe_audio(audio_bytes: bytes, filename: str = "audio.wav") -> dict[str, Any]:
+def transcribe_audio(
+    audio_bytes: bytes,
+    filename: str = "audio.wav",
+    *,
+    active=None,
+) -> dict[str, Any]:
     """Transcribe audio using configured STT provider with automatic fallback.
 
     Primary: NVIDIA Riva Parakeet (gRPC)
@@ -62,7 +114,17 @@ def transcribe_audio(audio_bytes: bytes, filename: str = "audio.wav") -> dict[st
         ValueError: If the configured primary provider is unknown
         RuntimeError: If both primary and fallback providers fail
     """
-    primary = settings.stt_provider
+    pipeline_settings = _active_stt(active)
+    primary = PIPELINE_STT_KEYS.get(pipeline_settings.stt_provider)
+    if primary is None:
+        raise ValueError(
+            f"STT provider '{pipeline_settings.stt_provider}' has no dispatcher key"
+        )
+    primary_options = (
+        _faster_whisper_options(pipeline_settings)
+        if primary == "faster_whisper"
+        else None
+    )
     fallback = settings.stt_fallback_provider
 
     logger.info("STT provider: %s (fallback: %s)", primary, fallback)
@@ -75,14 +137,18 @@ def transcribe_audio(audio_bytes: bytes, filename: str = "audio.wav") -> dict[st
     # --- Try primary provider ---
     primary_error: Exception | None = None
     try:
-        result, primary_name = _call_provider(primary, audio_bytes, filename)
+        result, primary_name = _call_provider(
+            primary, audio_bytes, filename, primary_options
+        )
         logger.info("%s transcription successful", primary_name)
         return result
     except Exception as e:
         _, _, primary_name = PROVIDERS[primary]
         logger.warning(
             "%s STT failed: %s. Attempting fallback: %s",
-            primary_name, e, fallback,
+            primary_name,
+            e,
+            fallback,
         )
         primary_error = e
 
@@ -92,7 +158,9 @@ def transcribe_audio(audio_bytes: bytes, filename: str = "audio.wav") -> dict[st
         raise primary_error
 
     if fallback not in PROVIDERS:
-        logger.error("Unknown fallback STT provider: '%s'. Raising primary error.", fallback)
+        logger.error(
+            "Unknown fallback STT provider: '%s'. Raising primary error.", fallback
+        )
         raise primary_error
 
     if fallback == primary:
@@ -114,7 +182,10 @@ def transcribe_audio(audio_bytes: bytes, filename: str = "audio.wav") -> dict[st
         _, _, fallback_name = PROVIDERS[fallback]
         logger.error(
             "Fallback %s also failed: %s. Primary error (%s): %s",
-            fallback_name, fallback_error, primary_name, primary_error,
+            fallback_name,
+            fallback_error,
+            primary_name,
+            primary_error,
         )
         raise RuntimeError(
             f"All STT providers failed. "
