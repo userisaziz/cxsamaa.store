@@ -89,6 +89,8 @@ class Settings(BaseSettings):
     # GCP Cloud Run & Cloud Tasks
     gcp_project: str = ""  # Set to your GCP project ID
     gcp_region: str = "us-central1"  # Cloud Run region
+    # API key for the open-weight LLM server, if it needs one (optional).
+    llm_open_api_key: str = ""
     # Shared secret that Cloud Scheduler sends to POST /admin/schedule/tick.
     schedule_tick_token: str = ""
     # Pipeline orchestrator: "legacy" (custom chain, default) or "langgraph".

@@ -200,7 +200,9 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
     )
 
     try:
-        func(recording_id)
+        from src.ai.llm_context import with_run_context
+
+        with_run_context(func)(recording_id)
         _update_status(recording_id, status_label)
         log_stage_complete(recording_id, stage_name, len(active_stages), stage_index)
 

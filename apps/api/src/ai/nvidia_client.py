@@ -254,6 +254,22 @@ class NVIDIAClient:
         Returns:
             The assistant's response text content
         """
+        # A run pinned to an open-weight LLM (admin setting) uses that server.
+        from src.ai.llm_context import current_run_llm
+        from src.ai.llm_openai_compatible import LLMError
+
+        run_llm = current_run_llm()
+        if run_llm is not None:
+            try:
+                return run_llm.chat(
+                    messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    response_format=response_format,
+                )
+            except LLMError as exc:
+                raise NVIDIAAPIError(str(exc)) from exc
+
         # Try primary provider
         try:
             return self._chat_completion_primary(

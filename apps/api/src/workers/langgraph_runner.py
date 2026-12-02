@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 from typing import Callable, Sequence
 
+from src.ai.llm_context import with_run_context
 from src.config import settings
 from src.orchestration.graph import (
     CONTROL_RUN,
@@ -67,7 +68,7 @@ def build_stage_graph(
     """Wire stage tuples to the graph and the existing progress and state helpers."""
     total = len(active_stages)
     specs = [
-        StageSpec(name=stage_name_from_path(path), func=func, status_label=label)
+        StageSpec(name=stage_name_from_path(path), func=with_run_context(func), status_label=label)
         for path, func, label in active_stages
     ]
     index = {spec.name: i for i, spec in enumerate(specs)}
