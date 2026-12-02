@@ -7,6 +7,7 @@ from src.models.transcript import SpeakerRoleCorrection, TranscriptSegment, Word
 from src.models.conversation import Conversation, ConversationAnalysis
 from src.models.metrics import DailyMetrics, WeeklyMetrics
 from src.models.admin_ops import PipelineSchedule, ReviewItem
+from src.models.enrollment import VoiceprintConsent
 from src.models.pipeline_settings import AdminAuditLog, PipelineSettingsVersion
 
 __all__ = [
@@ -28,4 +29,5 @@ __all__ = [
     "AdminAuditLog",
     "ReviewItem",
     "PipelineSchedule",
+    "VoiceprintConsent",
 ]

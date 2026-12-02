@@ -32,6 +32,10 @@ class User(Base):
     brand_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("brands.id"), nullable=True
     )
+    # Set for SALESPERSON users: which salesperson record is "me" on the mobile app.
+    salesperson_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("salespeople.id"), nullable=True
+    )
     store_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("stores.id"), nullable=True
     )

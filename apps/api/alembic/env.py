@@ -17,6 +17,7 @@ from src.models.pipeline_settings import (  # noqa: F401
     PipelineSettingsVersion,
 )
 from src.models.admin_ops import PipelineSchedule, ReviewItem  # noqa: F401
+from src.models.enrollment import VoiceprintConsent  # noqa: F401
 from src.models.store import Store  # noqa: F401
 from src.models.salesperson import Salesperson  # noqa: F401
 from src.models.recording import Recording  # noqa: F401
