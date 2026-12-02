@@ -84,6 +84,19 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
     5. Enqueues the next stage via Cloud Tasks
     6. If last stage, marks recording COMPLETED
     """
+    if settings.orchestrator == "langgraph":
+        from src.workers.langgraph_runner import run_stage_langgraph
+
+        return run_stage_langgraph(
+            recording_id,
+            pipeline_version,
+            stage_index,
+            force_rerun,
+            active_stages=get_active_stages(),
+            on_fail=_handle_stage_failure,
+            enqueue_next=enqueue_next_stage_dev_or_prod,
+        )
+
     active_stages = get_active_stages()
     
     if stage_index >= len(active_stages):
@@ -204,6 +217,7 @@ def _enqueue_cloud_task(
     stage_path: str,
     stage_index: int,
     dispatch_deadline: int = 550,  # 550s = 9 min 10s (buffer vs Cloud Run's 600s)
+    force_rerun: bool = False,
 ) -> None:
     """Enqueue a single stage as a Cloud Task."""
     from google.cloud import tasks_v2
@@ -225,6 +239,7 @@ def _enqueue_cloud_task(
                 "pipeline_version": pipeline_version,
                 "stage_path": stage_path,
                 "stage_index": stage_index,
+                "force_rerun": force_rerun,
             }).encode(),
             "oidc_token": {
                 "service_account_email": settings.gcp_worker_sa_email,
@@ -256,24 +271,39 @@ def enqueue_first_stage(recording_id: str, pipeline_version: str = "v1") -> None
         logger.info("[%s] Enqueued first stage via Cloud Tasks", recording_id)
 
 
-def enqueue_next_stage_cloud_tasks(recording_id: str, pipeline_version: str, stage_path: str) -> None:
+def enqueue_next_stage_cloud_tasks(
+    recording_id: str,
+    pipeline_version: str,
+    stage_path: str,
+    force_rerun: bool = False,
+) -> None:
     """Called at the end of each stage to trigger the next one via Cloud Tasks."""
-    # Use O(1) lookup instead of O(n) search
-    global active_stages_cache
-    
     if stage_path in STAGE_PATH_TO_INDEX:
-        _enqueue_cloud_task(recording_id, pipeline_version, stage_path, STAGE_PATH_TO_INDEX[stage_path])
+        _enqueue_cloud_task(
+            recording_id,
+            pipeline_version,
+            stage_path,
+            STAGE_PATH_TO_INDEX[stage_path],
+            force_rerun=force_rerun,
+        )
     else:
         logger.error("Unknown stage path: %s", stage_path)
 
 
-def enqueue_next_stage_dev_or_prod(recording_id: str, pipeline_version: str, next_index: int) -> None:
+def enqueue_next_stage_dev_or_prod(
+    recording_id: str,
+    pipeline_version: str,
+    next_index: int,
+    force_rerun: bool = False,
+) -> None:
     """Handle next stage enqueue for both dev and prod environments."""
     active_stages = get_active_stages()
     
     if settings.app_env == "development":
-        enqueue_next_stage_celery(recording_id, pipeline_version, next_index)
+        enqueue_next_stage_celery(recording_id, pipeline_version, next_index, force_rerun)
     else:
         next_path = active_stages[next_index][0]
-        enqueue_next_stage_cloud_tasks(recording_id, pipeline_version, next_path)
+        enqueue_next_stage_cloud_tasks(
+            recording_id, pipeline_version, next_path, force_rerun=force_rerun
+        )
         logger.info("[%s] Enqueued next stage via Cloud Tasks: %s", recording_id, next_path)

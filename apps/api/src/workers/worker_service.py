@@ -13,9 +13,6 @@ logger = logging.getLogger(__name__)
 
 worker_app = FastAPI(title="CXSAMAA Pipeline Worker")
 
-# Audience must match the Cloud Run service URL configured in Cloud Tasks
-CLOUD_TASKS_AUDIENCE = "https://your-worker-service-url.run.app"
-
 # Map URL paths to stage indices for cross-validation
 # NOTE: This map is static for route registration, but actual stage indices
 # are dynamically determined by get_active_stages() based on enable_diarization config
@@ -26,7 +23,7 @@ STAGE_PATH_TO_INDEX: dict[str, int] = {
     "/stage/turns":        3,
     "/stage/roles":        4,
     "/stage/segmentation": 5,
-    "/stage/extract-audio": 6,
+    "/stage/extract-audio": 6,  # pipeline.STAGES path; Cloud Tasks dispatches here
     "/stage/analyze":      7,
     "/stage/scoring":      8,
 }
@@ -36,24 +33,30 @@ class PipelineTask(BaseModel):
     recording_id: str
     pipeline_version: str = "v1"
     stage_index: int = 0
+    force_rerun: bool = False
 
 
 def _verify_cloud_tasks_oidc(request: Request) -> None:
-    """Verify the OIDC token attached by Cloud Tasks.
+    """Verify the Google-signed OIDC token that Cloud Tasks attaches.
 
-    Cloud Tasks signs requests with a service account OIDC token.
+    The token audience must equal this worker's URL (``settings.worker_url``).
     Raises HTTPException 401 if the token is missing or invalid.
     """
+    from src.config import settings
+
     auth_header = request.headers.get("Authorization", "")
     if not auth_header.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing Authorization header")
 
     token = auth_header.removeprefix("Bearer ")
+    audience = settings.worker_url
+    if not audience:
+        raise HTTPException(status_code=500, detail="WORKER_URL is not configured")
     try:
-        google.oauth2.id_token.verify_firebase_token(
+        google.oauth2.id_token.verify_oauth2_token(
             token,
             google.auth.transport.requests.Request(),
-            audience=CLOUD_TASKS_AUDIENCE,
+            audience=audience,
         )
     except Exception as e:
         logger.warning("OIDC token verification failed: %s", e)
@@ -72,7 +75,7 @@ def health():
 @worker_app.post("/stage/turns")
 @worker_app.post("/stage/roles")
 @worker_app.post("/stage/segmentation")
-@worker_app.post("/stage/stitch")
+@worker_app.post("/stage/extract-audio")
 @worker_app.post("/stage/analyze")
 @worker_app.post("/stage/scoring")
 def process_stage(task: PipelineTask, request: Request):
@@ -114,7 +117,12 @@ def process_stage(task: PipelineTask, request: Request):
     )
 
     try:
-        run_stage(task.recording_id, task.pipeline_version, task.stage_index)
+        run_stage(
+            task.recording_id,
+            task.pipeline_version,
+            task.stage_index,
+            task.force_rerun,
+        )
     except PipelineHalted as e:
         # Halt = validation failure, do not retry. Return 200 so Cloud Tasks
         # drops this task. The recording is already marked FAILED by fail_and_halt().

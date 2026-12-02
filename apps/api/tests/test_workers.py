@@ -75,15 +75,20 @@ class TestCeleryTransportLayer:
         with patch("src.workers.pipeline_worker.execute_stage") as mock_task:
             enqueue_next_stage_celery("rec-1", "v1", 3)
 
-            mock_task.delay.assert_called_once_with("rec-1", "v1", 3)
+            mock_task.delay.assert_called_once_with("rec-1", "v1", 3, False)
 
     def test_enqueue_next_stage_celery_signature(self):
-        """enqueue_next_stage_celery accepts (recording_id, pipeline_version, stage_index)."""
+        """enqueue_next_stage_celery accepts (recording_id, pipeline_version, stage_index, force_rerun)."""
         from src.workers.pipeline_worker import enqueue_next_stage_celery
 
         sig = inspect.signature(enqueue_next_stage_celery)
         params = list(sig.parameters.keys())
-        assert params == ["recording_id", "pipeline_version", "stage_index"]
+        assert params == [
+            "recording_id",
+            "pipeline_version",
+            "stage_index",
+            "force_rerun",
+        ]
 
 
 # ---------------------------------------------------------------------------

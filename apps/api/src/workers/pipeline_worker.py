@@ -59,12 +59,13 @@ def enqueue_next_stage_celery(
     recording_id: str,
     pipeline_version: str,
     stage_index: int,
+    force_rerun: bool = False,
 ) -> None:
     """Dispatch the next pipeline stage via Celery (dev-mode).
 
     Called by ``pipeline.run_stage()`` when ``settings.app_env == "development"``.
     """
-    execute_stage.delay(recording_id, pipeline_version, stage_index)
+    execute_stage.delay(recording_id, pipeline_version, stage_index, force_rerun)
     logger.info(
         "[celery] Enqueued stage %d for recording %s",
         stage_index,
