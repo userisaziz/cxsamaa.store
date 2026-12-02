@@ -25,7 +25,9 @@ def test_no_context_means_default_client():
 def test_context_with_open_weights_returns_the_run_llm():
     fake_client = MagicMock()
     with (
-        patch("src.services.pipeline_settings.get_run_settings_sync", return_value=OPEN),
+        patch(
+            "src.services.pipeline_settings.get_run_settings_sync", return_value=OPEN
+        ),
         patch.object(llm_context, "_make_client", return_value=fake_client) as make,
     ):
         with llm_context.llm_run_context("rec-1"):
@@ -36,7 +38,9 @@ def test_context_with_open_weights_returns_the_run_llm():
 
 def test_context_with_hosted_llm_uses_default_client():
     hosted = PipelineSettings()  # deepseek by default
-    with patch("src.services.pipeline_settings.get_run_settings_sync", return_value=hosted):
+    with patch(
+        "src.services.pipeline_settings.get_run_settings_sync", return_value=hosted
+    ):
         with llm_context.llm_run_context("rec-2"):
             assert llm_context.current_run_llm() is None
 
