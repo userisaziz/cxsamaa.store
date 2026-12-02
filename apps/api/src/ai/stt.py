@@ -23,6 +23,11 @@ PROVIDERS: dict[str, tuple[str, str, str]] = {
         "transcribe_audio_faster_whisper",
         "faster-whisper",
     ),
+    "mlx_whisper": (
+        "src.ai.stt_mlx_whisper",
+        "transcribe_audio_mlx_whisper",
+        "MLX Whisper",
+    ),
 }
 
 # Admin-selected provider key (pipeline_config registry) -> PROVIDERS key.
@@ -30,6 +35,7 @@ PIPELINE_STT_KEYS: dict[str, str] = {
     "deepgram": "deepgram",
     "nvidia_riva": "riva",
     "faster_whisper": "faster_whisper",
+    "mlx_whisper": "mlx_whisper",
 }
 
 
@@ -40,6 +46,14 @@ def _faster_whisper_options(active) -> dict[str, Any]:
         "compute_type": active.stt_compute_type,
         "language": active.stt_language,
     }
+
+
+def _primary_options(primary: str, active) -> dict[str, Any] | None:
+    if primary == "faster_whisper":
+        return _faster_whisper_options(active)
+    if primary == "mlx_whisper":
+        return {"model_size": active.stt_model, "language": active.stt_language}
+    return None
 
 
 def _active_stt(active=None):
@@ -120,11 +134,7 @@ def transcribe_audio(
         raise ValueError(
             f"STT provider '{pipeline_settings.stt_provider}' has no dispatcher key"
         )
-    primary_options = (
-        _faster_whisper_options(pipeline_settings)
-        if primary == "faster_whisper"
-        else None
-    )
+    primary_options = _primary_options(primary, pipeline_settings)
     fallback = settings.stt_fallback_provider
 
     logger.info("STT provider: %s (fallback: %s)", primary, fallback)

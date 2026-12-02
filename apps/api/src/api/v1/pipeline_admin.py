@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.api.deps import require_operator_up
 from src.database import get_db
 from src.models.user import User
+from src.pipeline_config.model_options import stt_model_options
 from src.pipeline_config.registry import Component, list_providers
 from src.pipeline_config.settings import PipelineSettings
 from src.schemas.pipeline_admin import (
@@ -36,11 +37,14 @@ async def get_catalog(_user: User = Depends(require_operator_up)):
                     license=p.license,
                     implemented=p.implemented,
                     hosted_closed=p.hosted_closed,
+                    gpu=p.gpu,
+                    gpu_note=p.gpu_note,
                 )
                 for p in list_providers(component)
             ]
             for component in Component
-        }
+        },
+        model_options={"stt_model": stt_model_options()},
     )
 
 

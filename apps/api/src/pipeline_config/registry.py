@@ -10,6 +10,7 @@ that would crash a run.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from enum import Enum
 
@@ -34,6 +35,10 @@ class Provider:
     implemented: bool
     # True for hosted closed-source APIs. These need the admin to allow them.
     hosted_closed: bool = False
+    # Accelerator need: "none", "optional" (faster with one), "recommended"
+    # (practical speed needs one) or "required".
+    gpu: str = "none"
+    gpu_note: str = ""
 
 
 def _p(
@@ -100,6 +105,14 @@ _PROVIDERS: tuple[Provider, ...] = (
         Component.STT,
         "faster_whisper",
         "faster-whisper (local, open source)",
+        open_source=True,
+        license="MIT",
+        implemented=True,
+    ),
+    _p(
+        Component.STT,
+        "mlx_whisper",
+        "MLX Whisper (Apple GPU, open source)",
         open_source=True,
         license="MIT",
         implemented=True,
@@ -259,3 +272,52 @@ def get_provider(component: Component, key: str) -> Provider:
         raise KeyError(
             f"Unknown {component.value} provider '{key}'. Known: {known}"
         ) from exc
+
+
+# Accelerator guidance shown in the admin catalog, per provider key.
+# On an Apple M2 the "Apple GPU" notes refer to Metal via MLX.
+_GPU_INFO: dict[str, tuple[str, str]] = {
+    "deepgram": ("none", "Hosted API. No local accelerator."),
+    "nvidia_riva": (
+        "none",
+        "Hosted or self-hosted server. Needs a GPU only if self-hosted.",
+    ),
+    "faster_whisper": (
+        "optional",
+        "Runs on CPU on Apple M2 (CTranslate2 has no Metal backend). "
+        "CUDA GPU speeds it up on Linux.",
+    ),
+    "mlx_whisper": (
+        "recommended",
+        "Uses the Apple M2 GPU through Metal (MLX). macOS only.",
+    ),
+    "pyannote_community_1": (
+        "recommended",
+        "PyTorch model. Runs on CPU, faster on Apple GPU (MPS) or CUDA.",
+    ),
+    "pyannote_embedding": (
+        "optional",
+        "Small embedding model. CPU is enough for enrollment and matching.",
+    ),
+    "resemblyzer": ("none", "Small model, CPU only."),
+    "silero_v5": ("none", "Tiny VAD model, CPU only."),
+    "deepfilternet3": ("optional", "Real-time on CPU. GPU not needed."),
+    "deepseek": ("none", "Hosted API. No local accelerator."),
+    "nvidia_nim_llm": ("none", "Hosted API. No local accelerator."),
+    "nvidia_nim_diarization": ("none", "Hosted API. No local accelerator."),
+    "openai_compatible_open_weights": (
+        "required",
+        "Local LLM server. A 7B+ model needs a GPU for usable speed.",
+    ),
+}
+
+_PROVIDERS = tuple(
+    dataclasses.replace(
+        p,
+        gpu=_GPU_INFO.get(p.key, ("none", ""))[0],
+        gpu_note=_GPU_INFO.get(p.key, ("none", ""))[1],
+    )
+    for p in _PROVIDERS
+)
+_BY_KEY = {(p.component, p.key): p for p in _PROVIDERS}
+

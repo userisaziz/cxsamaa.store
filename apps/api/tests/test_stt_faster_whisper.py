@@ -120,3 +120,56 @@ def test_real_model_transcribes_speech(tmp_path):
     assert "hello" in text
     assert result["words"], "word timestamps should be present"
     assert all(0.0 <= w["confidence"] <= 1.0 for w in result["words"])
+
+
+def test_mlx_dispatch_passes_model_and_language():
+    active = PipelineSettings(
+        stt_provider="mlx_whisper", stt_model="small", stt_language="ar"
+    )
+    fake = MagicMock(return_value={"segments": [], "words": []})
+    with patch("src.ai.stt_mlx_whisper.transcribe_audio_mlx_whisper", fake):
+        stt.transcribe_audio(b"audio", "clip.wav", active=active)
+    fake.assert_called_once_with(
+        b"audio", "clip.wav", model_size="small", language="ar"
+    )
+
+
+def test_mlx_parse_result_matches_shared_contract():
+    from src.ai.stt_mlx_whisper import parse_result as mlx_parse
+
+    raw = {
+        "segments": [
+            {"start": 0.0, "end": 1.0, "text": " hi there ",
+             "words": [{"word": " hi", "start": 0.0, "end": 0.3, "probability": 0.8}]},
+            {"start": 1.0, "end": 1.2, "text": "  "},
+        ]
+    }
+    out = mlx_parse(raw)
+    assert out["segments"] == [{"start": 0.0, "end": 1.0, "text": "hi there"}]
+    assert out["words"] == [{"word": "hi", "start": 0.0, "end": 0.3, "confidence": 0.8}]
+
+
+def test_mlx_unknown_model_size_is_rejected():
+    from src.ai.stt_mlx_whisper import model_repo
+
+    with pytest.raises(ValueError, match="Unknown MLX Whisper model"):
+        model_repo("gigantic")
+
+
+@pytest.mark.skipif(
+    os.environ.get("RUN_STT_INTEGRATION") != "1",
+    reason="set RUN_STT_INTEGRATION=1 to run MLX Whisper on the Apple GPU",
+)
+@pytest.mark.skipif(
+    shutil.which("say") is None or shutil.which("ffmpeg") is None,
+    reason="needs macOS `say` and ffmpeg to make test speech",
+)
+def test_mlx_real_model_transcribes_speech_on_apple_gpu(tmp_path):
+    import mlx.core as mx
+
+    assert mx.default_device().type == mx.gpu, "MLX should use the Apple GPU"
+    wav = _speech_wav(tmp_path)
+    active = PipelineSettings(stt_provider="mlx_whisper", stt_model="tiny")
+    result = stt.transcribe_audio(wav.read_bytes(), wav.name, active=active)
+    text = " ".join(s["text"] for s in result["segments"]).lower()
+    assert "hello" in text

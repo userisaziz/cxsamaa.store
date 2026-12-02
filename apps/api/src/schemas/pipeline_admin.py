@@ -14,10 +14,21 @@ class ProviderOut(BaseModel):
     license: str
     implemented: bool
     hosted_closed: bool
+    gpu: str
+    gpu_note: str
+
+
+class ModelOptionOut(BaseModel):
+    value: str
+    label: str
+    approx_memory_gb: float
+    gpu: str
+    gpu_note: str
 
 
 class CatalogOut(BaseModel):
     components: dict[str, list[ProviderOut]]
+    model_options: dict[str, list[ModelOptionOut]]
 
 
 class ActiveSettingsOut(BaseModel):
