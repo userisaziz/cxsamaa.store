@@ -27,6 +27,7 @@ dependencies = [
     "faster-whisper>=1.2.1",
     "av>=13.1,<14",
     "mlx-whisper>=0.4.3 ; sys_platform == 'darwin'",
+    "croniter>=7.0.0",
 ]
 
 [project.optional-dependencies]

@@ -16,6 +16,8 @@ class Store(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     location: Mapped[str | None] = mapped_column(String(500), nullable=True)
     working_hours: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Per-microphone voiceprint match thresholds, e.g. {"front-counter": 0.62}.
+    audio_thresholds: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

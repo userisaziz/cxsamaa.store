@@ -59,7 +59,8 @@ async def generate_presigned_upload_url(
     
     # Human-readable path: recordings/{brand_prefix}-{store_prefix}-{sp_prefix}/{date}-{short_id}.ext
     short_id = str(recording_id)[:8]
-    file_key = f"recordings/{brand_short}-{store_short}-{sp_short}/{today}-{short_id}{file_ext}"
+    # Raw uploads live under raw/ (diagram: S3 layout, raw/ holds store audio).
+    file_key = f"raw/{brand_short}-{store_short}-{sp_short}/{today}-{short_id}{file_ext}"
     
     # Create recording record in PENDING_UPLOAD state
     recording = Recording(
@@ -98,6 +99,31 @@ async def generate_presigned_upload_url(
     }
 
 
+async def _lookup_etag(key: str) -> str | None:
+    """Return the storage ETag of ``key``, or None if the backend cannot tell.
+
+    The ETag lets the admin tell a re-upload under the same key from the
+    original. Failing to read it must not fail the upload.
+    """
+    import logging
+
+    from fastapi.concurrency import run_in_threadpool
+
+    from src.storage.local import get_storage
+
+    try:
+        items = await run_in_threadpool(get_storage().list_objects_sync, key)
+    except NotImplementedError:
+        return None
+    except Exception as exc:  # noqa: BLE001 - optional metadata
+        logging.getLogger(__name__).warning("ETag lookup failed for %s: %s", key, exc)
+        return None
+    for item in items:
+        if item["key"] == key:
+            return item["etag"]
+    return None
+
+
 async def confirm_upload(
     db: AsyncSession,
     recording_id: str,
@@ -129,6 +155,7 @@ async def confirm_upload(
     recording.status = RecordingStatus.UPLOADED
     if file_size:
         recording.file_size = file_size
+    recording.source_etag = await _lookup_etag(recording.file_url)
 
     await db.flush()
     await db.refresh(recording)

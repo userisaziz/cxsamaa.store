@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from src.api.v1.admin_ops import router as admin_ops_router
 from src.api.v1.admin_runs import router as admin_runs_router
 from src.api.v1.analytics import router as analytics_router
 from src.api.v1.auth import router as auth_router
@@ -25,3 +26,4 @@ api_v1_router.include_router(analytics_router)
 api_v1_router.include_router(hierarchy_router)
 api_v1_router.include_router(pipeline_admin_router)
 api_v1_router.include_router(admin_runs_router)
+api_v1_router.include_router(admin_ops_router)

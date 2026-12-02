@@ -90,23 +90,32 @@ async def list_raw_objects(
     objects = await run_in_threadpool(storage.list_objects_sync, prefix)
     keys = [o["key"] for o in objects]
 
-    owner: dict[str, str] = {}
+    owner: dict[str, tuple[str, str | None]] = {}
     if keys:
         result = await db.execute(
-            select(Recording.file_url, Recording.id).where(Recording.file_url.in_(keys))
+            select(Recording.file_url, Recording.id, Recording.source_etag).where(
+                Recording.file_url.in_(keys)
+            )
         )
-        owner = {file_url: str(rec_id) for file_url, rec_id in result.all()}
+        owner = {
+            file_url: (str(rec_id), source_etag)
+            for file_url, rec_id, source_etag in result.all()
+        }
 
-    return [
-        RawObjectOut(
-            key=o["key"],
-            etag=o["etag"],
-            size=o["size"],
-            last_modified=o["last_modified"],
-            recording_id=owner.get(o["key"]),
+    items: list[RawObjectOut] = []
+    for o in objects:
+        rec_id, rec_etag = owner.get(o["key"], (None, None))
+        items.append(
+            RawObjectOut(
+                key=o["key"],
+                etag=o["etag"],
+                size=o["size"],
+                last_modified=o["last_modified"],
+                recording_id=rec_id,
+                is_new=rec_id is None or rec_etag != o["etag"],
+            )
         )
-        for o in objects
-    ]
+    return items
 
 
 @router.post("", response_model=StartRunsOut)

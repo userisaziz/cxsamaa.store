@@ -89,6 +89,8 @@ class Settings(BaseSettings):
     # GCP Cloud Run & Cloud Tasks
     gcp_project: str = ""  # Set to your GCP project ID
     gcp_region: str = "us-central1"  # Cloud Run region
+    # Shared secret that Cloud Scheduler sends to POST /admin/schedule/tick.
+    schedule_tick_token: str = ""
     # Pipeline orchestrator: "legacy" (custom chain, default) or "langgraph".
     orchestrator: str = "legacy"
     worker_url: str = ""  # Set to https://samaa-worker-xxxxx-uc.a.run.app

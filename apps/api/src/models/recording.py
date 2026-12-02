@@ -33,6 +33,8 @@ class Recording(Base):
     )
     file_url: Mapped[str] = mapped_column(Text, nullable=False)
     file_size: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    # ETag of the object this recording came from. A re-upload has a new ETag.
+    source_etag: Mapped[str | None] = mapped_column(String(64), nullable=True)
     duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
     format: Mapped[str] = mapped_column(String(10), nullable=False)
     status: Mapped[RecordingStatus] = mapped_column(

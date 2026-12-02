@@ -12,6 +12,8 @@ class RawObjectOut(BaseModel):
     size: int
     last_modified: datetime
     recording_id: uuid.UUID | None = None  # set when a recording uses this key
+    # True when no recording has this key with this ETag (new, or re-uploaded).
+    is_new: bool = True
 
 
 class StartRunsIn(BaseModel):
