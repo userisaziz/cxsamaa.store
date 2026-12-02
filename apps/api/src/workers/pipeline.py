@@ -84,6 +84,12 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
     5. Enqueues the next stage via Cloud Tasks
     6. If last stage, marks recording COMPLETED
     """
+    if stage_index == 0:
+        # A new run (or a forced restart) pins the active settings version.
+        from src.services.pipeline_settings import pin_settings_version_sync
+
+        pin_settings_version_sync(recording_id, repin=force_rerun)
+
     if settings.orchestrator == "langgraph":
         from src.workers.langgraph_runner import run_stage_langgraph
 

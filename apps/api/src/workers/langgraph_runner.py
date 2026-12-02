@@ -29,7 +29,7 @@ from src.services.pipeline_progress import (
     log_stage_complete,
     log_stage_start,
 )
-from src.services.pipeline_settings import get_active_version_sync
+from src.services.pipeline_settings import get_pinned_version_sync
 from src.services.pipeline_state import mark_stage_complete_sync
 
 logger = logging.getLogger(__name__)
@@ -125,7 +125,7 @@ def run_stage_langgraph(
                 names,
                 start_stage=expected,
                 expected_stage=expected,
-                settings_version=get_active_version_sync(),
+                settings_version=get_pinned_version_sync(recording_id),
             )
         elif stage_index == 0:
             # Fresh start, or a duplicate of the first task. With a checkpoint
@@ -136,7 +136,7 @@ def run_stage_langgraph(
                 recording_id,
                 names,
                 expected_stage=expected,
-                settings_version=get_active_version_sync(),
+                settings_version=get_pinned_version_sync(recording_id),
             )
         else:
             nxt = run_one_stage(graph, recording_id, names, expected_stage=expected)

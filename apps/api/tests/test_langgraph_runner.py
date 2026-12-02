@@ -56,7 +56,7 @@ def test_runner_enqueues_next_stage_index_after_each_node():
     ran: list[str] = []
     graph = _graph(ran)
     enqueue = MagicMock()
-    with patch(f"{RUNNER}.get_active_version_sync", return_value=5):
+    with patch(f"{RUNNER}.get_pinned_version_sync", return_value=5):
         _run(ran, 0, graph, enqueue)
         _run(ran, 1, graph, enqueue)
         _run(ran, 2, graph, enqueue)
@@ -69,7 +69,7 @@ def test_duplicate_task_for_passed_stage_is_dropped():
     ran: list[str] = []
     graph = _graph(ran)
     enqueue = MagicMock()
-    with patch(f"{RUNNER}.get_active_version_sync", return_value=5):
+    with patch(f"{RUNNER}.get_pinned_version_sync", return_value=5):
         _run(ran, 0, graph, enqueue)
         _run(ran, 0, graph, enqueue)  # Cloud Tasks retry of stage 0
 
@@ -82,7 +82,7 @@ def test_last_stage_logs_completion_and_enqueues_nothing():
     graph = _graph(ran)
     enqueue = MagicMock()
     with (
-        patch(f"{RUNNER}.get_active_version_sync", return_value=5),
+        patch(f"{RUNNER}.get_pinned_version_sync", return_value=5),
         patch(f"{RUNNER}.log_pipeline_complete") as done,
     ):
         _run(ran, 0, graph, enqueue)
@@ -97,7 +97,7 @@ def test_rerun_from_stage_restarts_there():
     ran: list[str] = []
     graph = _graph(ran)
     enqueue = MagicMock()
-    with patch(f"{RUNNER}.get_active_version_sync", return_value=5):
+    with patch(f"{RUNNER}.get_pinned_version_sync", return_value=5):
         for i in range(3):
             _run(ran, i, graph, enqueue)
         ran.clear()

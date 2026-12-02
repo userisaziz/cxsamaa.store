@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from functools import lru_cache
 
 from sqlalchemy import desc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -96,32 +97,87 @@ async def save_settings(
     return ActiveSettings(version=next_version, settings=settings)
 
 
-def get_active_snapshot_sync() -> tuple[int, PipelineSettings]:
-    """Return ``(version, settings)`` of the active version, for worker code (sync).
+# ---------------------------------------------------------------------------
+# Sync access for worker code
+#
+# Settings rows never change after they are written, so a version's settings
+# can be cached forever. One engine is shared per process.
+# ---------------------------------------------------------------------------
 
-    Falls back to code defaults (version 0) if no row is saved.
-    """
+
+@lru_cache(maxsize=1)
+def _sync_session_factory():
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
 
     from src.config import settings as app_settings
 
-    engine = create_engine(app_settings.database_url_sync)
-    try:
-        session_factory = sessionmaker(bind=engine)
-        with session_factory() as session:
-            row = session.execute(
-                select(PipelineSettingsVersion).where(
-                    PipelineSettingsVersion.is_active.is_(True)
-                )
-            ).scalar_one_or_none()
-            if row is None:
-                return 0, PipelineSettings()
-            return row.version, PipelineSettings(**row.settings)
-    finally:
-        engine.dispose()
+    engine = create_engine(app_settings.database_url_sync, pool_pre_ping=True)
+    return sessionmaker(bind=engine)
+
+
+def get_active_snapshot_sync() -> tuple[int, PipelineSettings]:
+    """Return ``(version, settings)`` of the active version (sync). Defaults if none saved."""
+    with _sync_session_factory()() as session:
+        row = session.execute(
+            select(PipelineSettingsVersion).where(
+                PipelineSettingsVersion.is_active.is_(True)
+            )
+        ).scalar_one_or_none()
+        if row is None:
+            return 0, PipelineSettings()
+        return row.version, PipelineSettings(**row.settings)
 
 
 def get_active_version_sync() -> int:
-    """Return the active settings version for worker code (sync). 0 if none saved."""
+    """Return the active settings version (sync). 0 if none saved."""
     return get_active_snapshot_sync()[0]
+
+
+@lru_cache(maxsize=64)
+def get_settings_by_version_sync(version: int) -> PipelineSettings:
+    """Return the settings saved as ``version``. Cached: rows never change."""
+    if version == 0:
+        return PipelineSettings()
+    with _sync_session_factory()() as session:
+        row = session.execute(
+            select(PipelineSettingsVersion).where(
+                PipelineSettingsVersion.version == version
+            )
+        ).scalar_one_or_none()
+    if row is None:
+        raise LookupError(f"Pipeline settings version {version} does not exist")
+    return PipelineSettings(**row.settings)
+
+
+def pin_settings_version_sync(recording_id: str, repin: bool = False) -> int:
+    """Record the settings version a recording runs with, and return it.
+
+    The version is stored in ``recording.pipeline_state["settings_version"]``.
+    It is written once, when the run starts, and kept for the run's life. Pass
+    ``repin=True`` for a fresh run (a forced restart from the first stage).
+    """
+    from src.models.recording import Recording
+
+    with _sync_session_factory()() as session:
+        recording = session.get(Recording, recording_id)
+        if recording is None:
+            raise LookupError(f"Recording {recording_id} not found")
+        state = dict(recording.pipeline_state or {})
+        if not repin and "settings_version" in state:
+            return int(state["settings_version"])
+        version = get_active_version_sync()
+        state["settings_version"] = version
+        recording.pipeline_state = state
+        session.commit()
+        return version
+
+
+def get_pinned_version_sync(recording_id: str) -> int:
+    """Return the version pinned to a recording. Pins the active one if none is pinned."""
+    return pin_settings_version_sync(recording_id, repin=False)
+
+
+def get_run_settings_sync(recording_id: str) -> PipelineSettings:
+    """Settings a recording's stages must use: the version pinned to its run."""
+    return get_settings_by_version_sync(get_pinned_version_sync(recording_id))

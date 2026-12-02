@@ -9,6 +9,7 @@ import time
 import uuid
 
 from src.ai.stt import transcribe_audio
+from src.services.pipeline_settings import get_run_settings_sync
 from src.config import settings
 from src.models.recording import RecordingStatus
 from src.models.transcript import TranscriptSegment
@@ -65,7 +66,9 @@ def _transcribe_with_retry(
                     recording_id, chunk_index, attempt, max_retries,
                 )
 
-            result = transcribe_audio(audio_data)
+            result = transcribe_audio(
+                audio_data, active=get_run_settings_sync(recording_id)
+            )
             if attempt > 0:
                 logger.info(
                     "[%s] Chunk %d: Retry %d succeeded",
@@ -369,7 +372,9 @@ def transcribe_audio_task(recording_id: str) -> str:
                 audio_data, chunk_vad,
             )
 
-        result = transcribe_audio(audio_data)
+        result = transcribe_audio(
+            audio_data, active=get_run_settings_sync(recording_id)
+        )
         segments = result.get("segments", [])
         words = result.get("words", [])
 
