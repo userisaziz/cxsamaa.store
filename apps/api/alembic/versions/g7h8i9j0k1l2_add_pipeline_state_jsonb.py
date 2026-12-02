@@ -47,51 +47,51 @@ def upgrade() -> None:
         UPDATE recordings
         SET pipeline_state = CASE
             -- PENDING_UPLOAD: awaiting browser upload
-            WHEN status = 'PENDING_UPLOAD' THEN
+            WHEN status::text = 'PENDING_UPLOAD' THEN
                 '{"current_stage": "PENDING_UPLOAD", "completed_stages": [], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- UPLOADED: file in R2, not yet processing
-            WHEN status = 'UPLOADED' THEN
+            WHEN status::text = 'UPLOADED' THEN
                 '{"current_stage": "UPLOADED", "completed_stages": [], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- PREPROCESSING: in first stage
-            WHEN status = 'PREPROCESSING' THEN
+            WHEN status::text = 'PREPROCESSING' THEN
                 '{"current_stage": "PREPROCESSING", "completed_stages": [], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- TRANSCRIBING: preprocess completed, running STT
-            WHEN status = 'TRANSCRIBING' THEN
+            WHEN status::text = 'TRANSCRIBING' THEN
                 '{"current_stage": "STT", "completed_stages": ["preprocess"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- DIARIZING: preprocess + STT completed
-            WHEN status = 'DIARIZING' THEN
+            WHEN status::text = 'DIARIZING' THEN
                 '{"current_stage": "DIARIZATION", "completed_stages": ["preprocess", "stt"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- RECONCILING: preprocess + STT + diarization completed
-            WHEN status = 'RECONCILING' THEN
+            WHEN status::text = 'RECONCILING' THEN
                 '{"current_stage": "RECONCILING", "completed_stages": ["preprocess", "stt", "diarization"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- SEGMENTING: turns + roles completed
-            WHEN status = 'SEGMENTING' THEN
+            WHEN status::text = 'SEGMENTING' THEN
                 '{"current_stage": "SEGMENTATION", "completed_stages": ["preprocess", "stt", "diarization", "turns", "roles"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- STITCHING: segmentation completed
-            WHEN status = 'STITCHING' THEN
+            WHEN status::text = 'STITCHING' THEN
                 '{"current_stage": "STITCHING", "completed_stages": ["preprocess", "stt", "diarization", "turns", "roles", "segmentation"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- ANALYZING: stitch completed
-            WHEN status = 'ANALYZING' THEN
+            WHEN status::text = 'ANALYZING' THEN
                 '{"current_stage": "ANALYZING", "completed_stages": ["preprocess", "stt", "diarization", "turns", "roles", "segmentation", "stitch"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- SCORING: analyze completed
-            WHEN status = 'SCORING' THEN
+            WHEN status::text = 'SCORING' THEN
                 '{"current_stage": "SCORING", "completed_stages": ["preprocess", "stt", "diarization", "turns", "roles", "segmentation", "stitch", "analyze"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- COMPLETED: all stages done
-            WHEN status = 'COMPLETED' THEN
+            WHEN status::text = 'COMPLETED' THEN
                 '{"current_stage": "COMPLETED", "completed_stages": ["preprocess", "stt", "diarization", "turns", "roles", "segmentation", "stitch", "analyze", "scoring"], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             -- FAILED: keep as-is, operators will inspect manually
-            WHEN status = 'FAILED' THEN
+            WHEN status::text = 'FAILED' THEN
                 '{"current_stage": "FAILED", "completed_stages": [], "failed_stage": null, "error_message": null, "last_updated_by": "migration", "retry_count": {}, "stage_timestamps": {}}'::jsonb
             
             ELSE
