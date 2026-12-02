@@ -21,20 +21,11 @@ down_revision: Union[str, None] = "g7h8i9j0k1l2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-# Mirrors what the code runs today. Keep in sync with PipelineSettings only
-# through a new migration, never by editing this one.
-SEED_SETTINGS = {
-    "denoise_provider": "none",
-    "vad_provider": "silero_v5",
-    "target_sample_rate": 16000,
-    "target_lufs": -23.0,
-    "stt_provider": "deepgram",
-    "diarization_provider": "none",
-    "voiceprint_provider": "pyannote_embedding",
-    "segmentation_signal_provider": "none",
-    "llm_provider": "deepseek",
-    "allow_hosted_closed_providers": True,
-}
+# Seed built from the environment production runs with (see env_seed).
+from src.config import settings as _env  # noqa: E402
+from src.pipeline_config.env_seed import seed_settings_from_env  # noqa: E402
+
+SEED_SETTINGS = seed_settings_from_env(_env)
 
 
 def upgrade() -> None:
