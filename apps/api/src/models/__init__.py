@@ -6,6 +6,7 @@ from src.models.recording import Recording, RecordingStatus
 from src.models.transcript import SpeakerRoleCorrection, TranscriptSegment, WordTranscript
 from src.models.conversation import Conversation, ConversationAnalysis
 from src.models.metrics import DailyMetrics, WeeklyMetrics
+from src.models.pipeline_settings import AdminAuditLog, PipelineSettingsVersion
 
 __all__ = [
     "User",
@@ -22,4 +23,6 @@ __all__ = [
     "ConversationAnalysis",
     "DailyMetrics",
     "WeeklyMetrics",
+    "PipelineSettingsVersion",
+    "AdminAuditLog",
 ]

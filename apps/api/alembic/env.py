@@ -12,6 +12,10 @@ from src.database import Base
 # Import all models so Alembic can detect them
 from src.models.user import User  # noqa: F401
 from src.models.brand import Brand  # noqa: F401
+from src.models.pipeline_settings import (  # noqa: F401
+    AdminAuditLog,
+    PipelineSettingsVersion,
+)
 from src.models.store import Store  # noqa: F401
 from src.models.salesperson import Salesperson  # noqa: F401
 from src.models.recording import Recording  # noqa: F401
