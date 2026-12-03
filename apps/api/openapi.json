@@ -2172,6 +2172,67 @@
     "title": "SalespersonResponse",
     "type": "object"
    },
+   "SalespersonUpdate": {
+    "properties": {
+     "device_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Number"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     },
+     "shift": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shift"
+     }
+    },
+    "title": "SalespersonUpdate",
+    "type": "object"
+   },
    "ScheduleIn": {
     "properties": {
      "cron_expr": {
@@ -2693,6 +2754,46 @@
      "updated_at"
     ],
     "title": "StoreResponse",
+    "type": "object"
+   },
+   "StoreUpdate": {
+    "properties": {
+     "location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "working_hours": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Working Hours"
+     }
+    },
+    "title": "StoreUpdate",
     "type": "object"
    },
    "ThresholdsIn": {
@@ -4851,6 +4952,45 @@
    }
   },
   "/api/v1/brands/{brand_id}": {
+   "delete": {
+    "operationId": "remove_brand_api_v1_brands__brand_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "brand_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Brand Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Remove Brand",
+    "tags": [
+     "Brands"
+    ]
+   },
    "get": {
     "operationId": "get_brand_detail_api_v1_brands__brand_id__get",
     "parameters": [
@@ -6702,6 +6842,44 @@
    }
   },
   "/api/v1/salespeople/{salesperson_id}": {
+   "delete": {
+    "operationId": "remove_salesperson_api_v1_salespeople__salesperson_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "salesperson_id",
+      "required": true,
+      "schema": {
+       "title": "Salesperson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Remove Salesperson",
+    "tags": [
+     "Salespeople"
+    ]
+   },
    "get": {
     "operationId": "get_salesperson_detail_api_v1_salespeople__salesperson_id__get",
     "parameters": [
@@ -6743,6 +6921,61 @@
      }
     ],
     "summary": "Get Salesperson Detail",
+    "tags": [
+     "Salespeople"
+    ]
+   },
+   "put": {
+    "operationId": "put_salesperson_api_v1_salespeople__salesperson_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "salesperson_id",
+      "required": true,
+      "schema": {
+       "title": "Salesperson Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SalespersonUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalespersonResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Put Salesperson",
     "tags": [
      "Salespeople"
     ]
@@ -7039,6 +7272,45 @@
    }
   },
   "/api/v1/stores/{store_id}": {
+   "delete": {
+    "operationId": "remove_store_api_v1_stores__store_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Remove Store",
+    "tags": [
+     "Stores"
+    ]
+   },
    "get": {
     "operationId": "get_store_detail_api_v1_stores__store_id__get",
     "parameters": [
@@ -7080,6 +7352,61 @@
      }
     ],
     "summary": "Get Store Detail",
+    "tags": [
+     "Stores"
+    ]
+   },
+   "put": {
+    "operationId": "put_store_api_v1_stores__store_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "store_id",
+      "required": true,
+      "schema": {
+       "title": "Store Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StoreUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StoreResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Put Store",
     "tags": [
      "Stores"
     ]

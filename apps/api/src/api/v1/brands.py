@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -50,3 +52,21 @@ async def update_brand_detail(
     if not brand:
         raise HTTPException(status_code=404, detail="Brand not found")
     return brand
+
+
+@router.delete("/{brand_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_brand(
+    brand_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_super_admin),
+):
+    from src.services import org_admin
+    from src.services.brand import get_brand
+
+    brand = await get_brand(db, str(brand_id))
+    if brand is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Brand not found")
+    try:
+        await org_admin.delete_brand(db, user, brand_id, brand.name)
+    except org_admin.OrgError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc

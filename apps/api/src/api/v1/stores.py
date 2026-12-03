@@ -1,11 +1,25 @@
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.deps import require_brand_admin_up, require_store_manager_up
 from src.database import get_db
 from src.models.user import User
-from src.schemas.store import StoreCreate, StoreMetricsResponse, StoreResponse
-from src.services.store import create_store, get_store, get_store_metrics, list_stores
+from src.schemas.store import (
+    StoreCreate,
+    StoreMetricsResponse,
+    StoreResponse,
+    StoreUpdate,
+)
+from src.services import org_admin
+from src.services.store import (
+    create_store,
+    get_store,
+    get_store_metrics,
+    list_stores,
+    update_store,
+)
 
 router = APIRouter(prefix="/stores", tags=["Stores"])
 
@@ -50,3 +64,45 @@ async def get_store_metrics_endpoint(
     if not metrics:
         raise HTTPException(status_code=404, detail="Store not found")
     return metrics
+
+
+@router.put("/{store_id}", response_model=StoreResponse)
+async def put_store(
+    store_id: str,
+    body: StoreUpdate,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_brand_admin_up),
+):
+    try:
+        store = await get_store(db, store_id)
+        if store is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Store not found")
+        org_admin.assert_brand_scope(user, store.brand_id)
+    except org_admin.ScopeError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    updated = await update_store(db, store_id, body)
+    await org_admin.audit(
+        db,
+        user,
+        "update",
+        "store",
+        store_id,
+        body.model_dump(exclude_unset=True, mode="json"),
+    )
+    return updated
+
+
+@router.delete("/{store_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_store(
+    store_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(require_brand_admin_up),
+):
+    try:
+        await org_admin.delete_store(db, user, store_id)
+    except LookupError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except org_admin.ScopeError as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
+    except org_admin.OrgError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
