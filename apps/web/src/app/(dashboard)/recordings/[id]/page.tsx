@@ -387,7 +387,7 @@ export default function RecordingDetailPage() {
             </div>
 
             <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between pb-1">
                   <CardTitle className="text-sm font-medium text-steel">
                     Top Intent
@@ -403,7 +403,7 @@ export default function RecordingDetailPage() {
                 </CardContent>
               </Card>
 
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between pb-1">
                   <CardTitle className="text-sm font-medium text-steel">
                     Success Rate
@@ -438,7 +438,7 @@ export default function RecordingDetailPage() {
                 </CardContent>
               </Card>
 
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between pb-1">
                   <CardTitle className="text-sm font-medium text-steel">
                     Top Objection
@@ -486,7 +486,7 @@ export default function RecordingDetailPage() {
             return (
               <Card
                 key={conv.id}
-                className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)] overflow-hidden"
+                className="shadow-none overflow-hidden"
               >
                   <CardContent className="space-y-6">
                     {/* Header Info */}
@@ -494,8 +494,8 @@ export default function RecordingDetailPage() {
                       <CardTitle className="text-base font-medium text-ink">
                         Conversation {idx + 1}
                       </CardTitle>
-                      <span className="text-xs text-steel font-mono">
-                        {formatTime(conv.start_time)} – {formatTime(conv.end_time)}
+                      <span className="text-xs text-steel">
+                        {formatTime(conv.start_time)} to {formatTime(conv.end_time)}
                       </span>
                       {outcomeConfig && OutcomeIcon && (
                         <Badge
@@ -693,7 +693,7 @@ export default function RecordingDetailPage() {
                                     return (
                                       <Card
                                         key={key}
-                                        className={`shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)] ${bgColor}`}
+                                        className={`shadow-none ${bgColor}`}
                                       >
                                         <CardContent className="p-3 text-center space-y-2">
                                           <div className={`text-2xl font-bold font-mono ${scoreColor}`}>
@@ -706,7 +706,7 @@ export default function RecordingDetailPage() {
                                           </div>
                                           <div className="w-full h-1.5 rounded-full bg-canvas overflow-hidden">
                                             <div
-                                              className={`h-full rounded-full transition-all duration-500 ${
+                                              className={`h-full rounded-full transition-[color,background-color,border-color,opacity,transform] duration-500 ${
                                                 score >= 80
                                                   ? "bg-brand-green"
                                                   : score >= 60

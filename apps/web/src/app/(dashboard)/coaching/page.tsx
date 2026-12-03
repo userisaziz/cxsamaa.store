@@ -253,7 +253,7 @@ export default function CoachingPage() {
 
           {/* Skill Scores + Radar Chart */}
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+            <Card className="shadow-none">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Award className="h-4 w-4 text-steel" />
@@ -291,7 +291,7 @@ export default function CoachingPage() {
                           </div>
                           <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all duration-500 ${getScoreBg(score)}`}
+                              className={`h-full rounded-full transition-[color,background-color,border-color,opacity,transform] duration-500 ${getScoreBg(score)}`}
                               style={{ width: `${score ?? 0}%` }}
                             />
                           </div>
@@ -320,7 +320,7 @@ export default function CoachingPage() {
             </Card>
 
             {/* Radar Chart */}
-            <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+            <Card className="shadow-none">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Target className="h-4 w-4 text-steel" />
@@ -369,7 +369,7 @@ export default function CoachingPage() {
 
           {/* Improvement Areas */}
           {performanceLoading ? (
-            <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+            <Card className="shadow-none">
               <CardHeader>
                 <Skeleton className="h-5 w-40" />
               </CardHeader>
@@ -391,7 +391,7 @@ export default function CoachingPage() {
               </CardContent>
             </Card>
           ) : weakestSkills.length > 0 && (
-            <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+            <Card className="shadow-none">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-brand-warn" />
@@ -428,7 +428,7 @@ export default function CoachingPage() {
 
           {/* Recommendations */}
           {performanceLoading ? (
-            <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+            <Card className="shadow-none">
               <CardHeader>
                 <Skeleton className="h-5 w-36" />
               </CardHeader>
@@ -447,7 +447,7 @@ export default function CoachingPage() {
               </CardContent>
             </Card>
           ) : recommendations.length > 0 && (
-            <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+            <Card className="shadow-none">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Brain className="h-4 w-4 text-brand-tag" />
@@ -480,7 +480,7 @@ export default function CoachingPage() {
           {/* Historical Trend + Deal Closure Gauge */}
           {performanceLoading ? (
             <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader>
                   <Skeleton className="h-5 w-32" />
                 </CardHeader>
@@ -488,7 +488,7 @@ export default function CoachingPage() {
                   <Skeleton className="h-[280px] w-full" />
                 </CardContent>
               </Card>
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader>
                   <Skeleton className="h-5 w-40" />
                 </CardHeader>
@@ -513,7 +513,7 @@ export default function CoachingPage() {
         </TabsContent>
 
         <TabsContent value="30d" className="mt-4">
-          <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+          <Card className="shadow-none">
             <CardContent className="py-12 text-center">
               <Inbox className="h-10 w-10 text-stone/40 mx-auto mb-3" />
               <p className="text-sm font-medium text-steel">30-day detailed view</p>
@@ -523,7 +523,7 @@ export default function CoachingPage() {
         </TabsContent>
 
         <TabsContent value="60d" className="mt-4">
-          <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+          <Card className="shadow-none">
             <CardContent className="py-12 text-center">
               <Inbox className="h-10 w-10 text-stone/40 mx-auto mb-3" />
               <p className="text-sm font-medium text-steel">60-day trend analysis</p>
@@ -533,7 +533,7 @@ export default function CoachingPage() {
         </TabsContent>
 
         <TabsContent value="90d" className="mt-4">
-          <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+          <Card className="shadow-none">
             <CardContent className="py-12 text-center">
               <Inbox className="h-10 w-10 text-stone/40 mx-auto mb-3" />
               <p className="text-sm font-medium text-steel">90-day quarterly review</p>

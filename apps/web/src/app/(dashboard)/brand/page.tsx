@@ -206,7 +206,7 @@ export default function BrandDashboardPage() {
       )}
 
       {/* Store Ranking Table */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <StoreIcon className="h-4 w-4 text-steel" />
@@ -222,11 +222,11 @@ export default function BrandDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Store</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden sm:table-cell">Location</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right hidden sm:table-cell">Salespeople</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Avg Score</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Interactions</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel">Store</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel hidden sm:table-cell">Location</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel text-right hidden sm:table-cell">Salespeople</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel text-right">Avg Score</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel text-right">Interactions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -269,7 +269,7 @@ export default function BrandDashboardPage() {
                             {agg.avgScore.toFixed(0)}
                           </Badge>
                         ) : (
-                          <span className="text-steel font-mono text-sm">—</span>
+                          <span className="text-steel text-sm">none</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-sm">{agg.conversations}</TableCell>
@@ -290,7 +290,7 @@ export default function BrandDashboardPage() {
       </Card>
 
       {/* Coaching Alerts */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-brand-warn" />
@@ -323,7 +323,7 @@ export default function BrandDashboardPage() {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-ink">{p.name}</p>
-                        <p className="text-xs text-steel font-mono">
+                        <p className="text-xs text-steel">
                           Score: {p.avg_overall_score?.toFixed(0)} &middot; {p.total_conversations} conversations
                         </p>
                       </div>

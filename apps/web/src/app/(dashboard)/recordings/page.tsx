@@ -114,7 +114,7 @@ export default function RecordingsPage() {
         <div>
           <h1 className="text-[22px] sm:text-[28px] font-semibold tracking-tight text-ink leading-tight">Interactions</h1>
           <p className="mt-1 text-sm text-steel">
-            <span className="font-mono">{data?.total ?? 0}</span> interactions · <Link href="/conversations" className="text-brand-green-deep hover:underline font-medium">View all conversations →</Link>
+            <span className="font-mono">{data?.total ?? 0}</span> interactions · <Link href="/conversations" className="text-brand-green-deep hover:underline font-medium">View all conversations</Link>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -182,7 +182,7 @@ export default function RecordingsPage() {
       </Card>
 
       {/* Interactions Table */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Mic className="h-4 w-4 text-steel" />
@@ -199,11 +199,11 @@ export default function RecordingsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Recorded</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Duration</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Status</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden sm:table-cell">Interactions</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Actions</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Recorded</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Duration</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Status</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden sm:table-cell">Interactions</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -287,7 +287,7 @@ export default function RecordingsPage() {
               <Inbox className="h-10 w-10 text-stone/40 mb-3" />
               <p className="text-sm font-medium text-steel">No audio sources found</p>
               <p className="text-xs text-stone mt-1">
-                Upload audio files to start analyzing customer conversations, or <Link href="/conversations" className="text-brand-green-deep hover:underline">view all conversations →</Link>
+                Upload audio files to start analyzing customer conversations, or <Link href="/conversations" className="text-brand-green-deep hover:underline">view all conversations</Link>
               </p>
             </div>
           )}

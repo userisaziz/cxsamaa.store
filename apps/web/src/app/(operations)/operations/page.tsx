@@ -415,7 +415,7 @@ export default function OperationsPage() {
 
           toast.success("File uploaded successfully!", {
             description: "Recording is ready for processing.",
-            icon: "🎵",
+            icon: "Audio",
           });
           queryClient.invalidateQueries({ queryKey: ["pipeline", "active"] });
           queryClient.invalidateQueries({ queryKey: ["recordings"] });
@@ -456,7 +456,7 @@ export default function OperationsPage() {
 
       <div className="grid gap-5 lg:gap-6 lg:grid-cols-5">
         {/* Upload Form */}
-        <Card className="lg:col-span-3 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="lg:col-span-3 shadow-none">
           <CardHeader>
             <CardTitle>New Upload</CardTitle>
             <CardDescription>
@@ -582,7 +582,7 @@ export default function OperationsPage() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 transition-all duration-200 ${
+              className={`group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 transition-[color,background-color,border-color,opacity,transform] duration-200 ${
                 isDragging
                   ? "border-brand-green bg-brand-green-soft scale-[1.01]"
                   : selectedFile
@@ -658,7 +658,7 @@ export default function OperationsPage() {
         </Card>
 
         {/* Today's Summary */}
-        <Card className="lg:col-span-2 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="lg:col-span-2 shadow-none">
           <CardHeader>
             <CardTitle>Today&apos;s Uploads</CardTitle>
             <CardDescription>{todayFormatted}</CardDescription>
@@ -695,7 +695,7 @@ export default function OperationsPage() {
             {/* Recent uploads list */}
             {recordings.length > 0 ? (
               <div className="mt-5 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-steel">
+                <p className="text-[11px] font-semibold   text-steel">
                   Recent
                 </p>
                 {recordings.slice(0, 6).map((r: Recording) => {
@@ -752,7 +752,7 @@ export default function OperationsPage() {
 
       {/* Active Pipeline Monitor */}
       {activePipeline.length > 0 && (
-        <Card className="mt-6 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)] border-l-4 border-l-brand-green">
+        <Card className="mt-6 shadow-none border-l-4 border-l-brand-green">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Activity className="h-5 w-5 text-brand-green-deep" />
@@ -812,7 +812,7 @@ export default function OperationsPage() {
               {activePipeline.map((rec) => (
                 <div
                   key={rec.id}
-                  className="flex flex-col gap-3 rounded-lg border border-border p-4 transition-all hover:bg-surface/50"
+                  className="flex flex-col gap-3 rounded-lg border border-border p-4 transition-[color,background-color,border-color,opacity,transform] hover:bg-surface/50"
                 >
                   {/* Header with ID and status */}
                   <div className="flex items-center justify-between">
@@ -942,7 +942,7 @@ export default function OperationsPage() {
 
       {/* Upload Queue */}
       {uploadQueue.length > 0 && (
-        <Card className="mt-6 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="mt-6 shadow-none">
           <CardHeader>
             <CardTitle>Upload Queue</CardTitle>
             <CardDescription>
@@ -956,7 +956,7 @@ export default function OperationsPage() {
               {uploadQueue.map((item, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-lg border p-3 transition-all duration-300 ${
+                  className={`rounded-lg border p-3 transition-[color,background-color,border-color,opacity,transform] duration-300 ${
                     item.status === "uploading"
                       ? "border-brand-tag/40 bg-brand-tag/5"
                       : item.status === "success"
@@ -966,7 +966,7 @@ export default function OperationsPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all duration-300 ${
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-[color,background-color,border-color,opacity,transform] duration-300 ${
                         item.status === "uploading"
                           ? "bg-brand-tag/15"
                           : item.status === "success"
@@ -1014,7 +1014,7 @@ export default function OperationsPage() {
                             </div>
                             <div className="h-2 w-full overflow-hidden rounded-full bg-brand-tag/15">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-brand-tag to-brand-green transition-all duration-300 ease-out"
+                                className="h-full rounded-full bg-gradient-to-r from-brand-tag to-brand-green transition-[color,background-color,border-color,opacity,transform] duration-300 ease-out"
                                 style={{ width: `${item.progress}%` }}
                               />
                             </div>
@@ -1026,7 +1026,7 @@ export default function OperationsPage() {
                           <div className="mt-2 flex items-center gap-1.5">
                             <CheckCircle className="h-3.5 w-3.5 text-brand-green-deep" />
                             <span className="text-xs font-medium text-brand-green-deep">
-                              Upload complete — Ready for processing
+                              Upload complete, Ready for processing
                             </span>
                           </div>
                         )}

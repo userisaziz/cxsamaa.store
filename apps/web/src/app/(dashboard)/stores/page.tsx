@@ -30,7 +30,7 @@ export default function StoresPage() {
         <p className="mt-1 text-sm text-steel">Manage retail locations</p>
       </div>
 
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <StoreIcon className="h-4 w-4 text-steel" />
@@ -54,9 +54,9 @@ export default function StoresPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Name</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden sm:table-cell">Location</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden sm:table-cell">Created</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel">Name</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel hidden sm:table-cell">Location</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel hidden sm:table-cell">Created</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

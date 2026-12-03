@@ -166,7 +166,7 @@ export default function OperationsHistoryPage() {
       </div>
 
       {/* Recordings Table */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Mic className="h-4 w-4" />
@@ -193,13 +193,13 @@ export default function OperationsHistoryPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">File</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Recorded</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Uploaded</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Format</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Size</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Status</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Actions</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">File</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Recorded</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Uploaded</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Format</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Size</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Status</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -251,7 +251,7 @@ export default function OperationsHistoryPage() {
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-between pt-4">
-                  <p className="text-sm text-steel font-mono">
+                  <p className="text-sm text-steel">
                     Page {page} of {totalPages}
                   </p>
                   <div className="flex items-center gap-2">

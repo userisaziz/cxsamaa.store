@@ -122,7 +122,7 @@ export default function SearchPage() {
                 <div className="flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 text-muted-foreground" />
                   <CardTitle className="text-sm">
-                    Conversation · {formatTime(result.conversation.start_time)} –{" "}
+                    Conversation at {formatTime(result.conversation.start_time)} to{" "}
                     {formatTime(result.conversation.end_time)}
                   </CardTitle>
                 </div>

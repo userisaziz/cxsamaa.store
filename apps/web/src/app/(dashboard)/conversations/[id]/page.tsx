@@ -242,7 +242,7 @@ export default function ConversationDetailPage() {
         </div>
 
         {/* Audio Player */}
-        <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="shadow-none">
           <CardContent className="pt-6">
             <WaveformPlayer
               ref={playerRef}
@@ -256,7 +256,7 @@ export default function ConversationDetailPage() {
         {analysis && (
           <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {analysis.intent && (
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between pb-1">
                   <CardTitle className="text-sm font-medium text-steel">
                     Intent
@@ -274,7 +274,7 @@ export default function ConversationDetailPage() {
             )}
 
             {analysis.budget && (
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between pb-1">
                   <CardTitle className="text-sm font-medium text-steel">
                     Budget
@@ -292,7 +292,7 @@ export default function ConversationDetailPage() {
             )}
 
             {analysis.confidence != null && (
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between pb-1">
                   <CardTitle className="text-sm font-medium text-steel">
                     Confidence
@@ -310,7 +310,7 @@ export default function ConversationDetailPage() {
             )}
 
             {analysis.closing_attempt && (
-              <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+              <Card className="shadow-none">
                 <CardHeader className="flex flex-row items-center justify-between pb-1">
                   <CardTitle className="text-sm font-medium text-steel">
                     Closing
@@ -335,7 +335,7 @@ export default function ConversationDetailPage() {
         {analysis && (
           <>
             {/* Analysis Details */}
-            <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+            <Card className="shadow-none">
               <CardHeader>
                 <CardTitle className="text-base font-medium text-ink">
                   Analysis Details
@@ -480,7 +480,7 @@ export default function ConversationDetailPage() {
                                     </p>
                                     <div className="h-2 bg-surface rounded-full overflow-hidden">
                                       <div
-                                        className="h-full bg-brand-green-deep transition-all"
+                                        className="h-full bg-brand-green-deep transition-[color,background-color,border-color,opacity,transform]"
                                         style={{ width: `${value}%` }}
                                       />
                                     </div>
@@ -501,7 +501,7 @@ export default function ConversationDetailPage() {
 
         {/* Transcript Section */}
         {transcript && transcript.length > 0 && (
-          <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+          <Card className="shadow-none">
             <CardHeader className="flex flex-row items-center justify-between pb-4">
               <CardTitle className="text-base font-medium text-ink">
                 Transcript

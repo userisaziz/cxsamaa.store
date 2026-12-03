@@ -254,7 +254,7 @@ export default function SalespersonDetailPage() {
       {/* Skill Scores + Radar Chart */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Skill Breakdown */}
-        <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Award className="h-4 w-4 text-steel" />
@@ -307,7 +307,7 @@ export default function SalespersonDetailPage() {
                       </div>
                       <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${getScoreBg(score)}`}
+                          className={`h-full rounded-full transition-[color,background-color,border-color,opacity,transform] duration-500 ${getScoreBg(score)}`}
                           style={{ width: `${score ?? 0}%` }}
                         />
                       </div>
@@ -327,7 +327,7 @@ export default function SalespersonDetailPage() {
         </Card>
 
         {/* Radar Chart */}
-        <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-steel" />
@@ -388,7 +388,7 @@ export default function SalespersonDetailPage() {
       </div>
 
       {/* Recent Interactions */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
@@ -410,11 +410,11 @@ export default function SalespersonDetailPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Date</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Duration</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Format</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Status</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Action</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel">Date</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel">Duration</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel">Format</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel">Status</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

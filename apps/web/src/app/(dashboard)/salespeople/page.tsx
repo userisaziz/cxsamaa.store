@@ -305,7 +305,7 @@ export default function SalespeoplePage() {
 
       {/* Salespeople Rankings - Top Performers */}
       {rankedSalespeople.length > 0 && (
-        <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)] border-brand-green/20">
+        <Card className="shadow-none border-brand-green/20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Trophy className="h-4 w-4 text-brand-green-deep" />
@@ -375,7 +375,7 @@ export default function SalespeoplePage() {
 
       {/* Skill Comparison Chart */}
       {rankedSalespeople.length >= 2 && (
-        <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-steel" />
@@ -441,7 +441,7 @@ export default function SalespeoplePage() {
 
       {/* Top Objections */}
       {analytics?.top_objections && analytics.top_objections.length > 0 && (
-        <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+        <Card className="shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-500" />
@@ -458,11 +458,11 @@ export default function SalespeoplePage() {
                   <div key={idx} className="group">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm text-ink">{obj.objection}</span>
-                      <span className="text-xs font-mono text-steel">{obj.count} times</span>
+                      <span className="text-xs text-steel">{obj.count} times</span>
                     </div>
                     <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-600 transition-all"
+                        className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-600 transition-[color,background-color,border-color,opacity,transform]"
                         style={{ width: `${percentage}%` }}
                       />
                     </div>
@@ -475,7 +475,7 @@ export default function SalespeoplePage() {
       )}
 
       {/* Salespeople Table */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-4 w-4 text-steel" />
@@ -507,7 +507,7 @@ export default function SalespeoplePage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead
-                      className="text-[11px] font-semibold uppercase tracking-wider text-steel cursor-pointer hover:text-ink transition-colors select-none"
+                      className="text-[11px] font-semibold   text-steel cursor-pointer hover:text-ink transition-colors select-none"
                       onClick={() => handleSort("name")}
                     >
                       <div className="flex items-center gap-1.5">
@@ -516,7 +516,7 @@ export default function SalespeoplePage() {
                       </div>
                     </TableHead>
                     <TableHead
-                      className="text-[11px] font-semibold uppercase tracking-wider text-steel cursor-pointer hover:text-ink transition-colors select-none"
+                      className="text-[11px] font-semibold   text-steel cursor-pointer hover:text-ink transition-colors select-none"
                       onClick={() => handleSort("role")}
                     >
                       <div className="flex items-center gap-1.5">
@@ -525,7 +525,7 @@ export default function SalespeoplePage() {
                       </div>
                     </TableHead>
                     <TableHead
-                      className="text-[11px] font-semibold uppercase tracking-wider text-steel cursor-pointer hover:text-ink transition-colors select-none hidden sm:table-cell"
+                      className="text-[11px] font-semibold   text-steel cursor-pointer hover:text-ink transition-colors select-none hidden sm:table-cell"
                       onClick={() => handleSort("shift")}
                     >
                       <div className="flex items-center gap-1.5">
@@ -533,8 +533,8 @@ export default function SalespeoplePage() {
                         <SortIcon field="shift" config={sortConfig} />
                       </div>
                     </TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden md:table-cell">Device #</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden lg:table-cell">Email</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden md:table-cell">Device #</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden lg:table-cell">Email</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

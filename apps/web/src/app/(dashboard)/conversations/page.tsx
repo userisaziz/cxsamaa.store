@@ -60,11 +60,11 @@ function formatTimeRange(start: number, end: number): string {
     const sec = Math.floor(s % 60);
     return `${m}:${sec.toString().padStart(2, "0")}`;
   };
-  return `${format(start)} – ${format(end)}`;
+  return `${format(start)} to ${format(end)}`;
 }
 
 function OutcomeBadge({ outcome }: { outcome: string | null }) {
-  if (!outcome) return <span className="text-xs text-muted-foreground">—</span>;
+  if (!outcome) return <span className="text-xs text-muted-foreground">none</span>;
 
   const colorMap: Record<string, string> = {
     SALE_MADE: "bg-brand-green-soft text-brand-green-deep",
@@ -117,7 +117,7 @@ export default function ConversationsPage() {
     refetchInterval: (query) => {
       const items = query.state.data?.items ?? [];
       // Auto-refresh if any conversation's parent recording is still processing
-      // (simplified — in practice you'd track recording status separately)
+      // (simplified, in practice you'd track recording status separately)
       return false;
     },
   });
@@ -188,7 +188,7 @@ export default function ConversationsPage() {
       </Card>
 
       {/* Conversations Table */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessageSquare className="h-4 w-4 text-steel" />
@@ -205,15 +205,15 @@ export default function ConversationsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Recorded</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden md:table-cell">Time Range</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Duration</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden md:table-cell">Segments</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden lg:table-cell">Intent</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Outcome</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden md:table-cell">Score</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden lg:table-cell">Summary</TableHead>
-                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Actions</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Recorded</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden md:table-cell">Time Range</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Duration</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden md:table-cell">Segments</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden lg:table-cell">Intent</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel">Outcome</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden md:table-cell">Score</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel hidden lg:table-cell">Summary</TableHead>
+                    <TableHead className="text-[11px] font-semibold   text-steel text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

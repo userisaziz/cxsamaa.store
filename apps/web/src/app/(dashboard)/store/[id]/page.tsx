@@ -253,7 +253,7 @@ export default function StoreDashboardPage() {
       )}
 
       {/* Salesperson Performance Table with Rankings */}
-      <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+      <Card className="shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Trophy className="h-4 w-4 text-brand-green-deep" />
@@ -269,13 +269,13 @@ export default function StoreDashboardPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel w-16">Rank</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">Name</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden sm:table-cell">Role</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel hidden md:table-cell">Shift</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Avg Score</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right hidden sm:table-cell">Interactions</TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel text-right">Deal Closure</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel w-16">Rank</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel">Name</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel hidden sm:table-cell">Role</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel hidden md:table-cell">Shift</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel text-right">Avg Score</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel text-right hidden sm:table-cell">Interactions</TableHead>
+                  <TableHead className="text-[11px] font-semibold   text-steel text-right">Deal Closure</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -304,7 +304,7 @@ export default function StoreDashboardPage() {
                             {rank}
                           </div>
                         ) : (
-                          <span className="text-stone text-sm">—</span>
+                          <span className="text-stone text-sm">none</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -333,7 +333,7 @@ export default function StoreDashboardPage() {
                             {perf.avg_overall_score.toFixed(0)}
                           </Badge>
                         ) : (
-                          <span className="text-steel font-mono text-sm">—</span>
+                          <span className="text-steel text-sm">none</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-sm hidden sm:table-cell">
@@ -352,7 +352,7 @@ export default function StoreDashboardPage() {
                             {perf.conversion_rate.toFixed(0)}%
                           </span>
                         ) : (
-                          <span className="text-steel">—</span>
+                          <span className="text-steel">none</span>
                         )}
                       </TableCell>
                     </TableRow>
