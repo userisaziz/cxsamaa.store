@@ -4,8 +4,26 @@
     "slug": "samaa-mobile",
     "version": "0.1.0",
     "orientation": "portrait",
-    "platforms": ["ios", "android"],
-    "ios": { "bundleIdentifier": "store.cxsamaa.mobile", "infoPlist": { "NSMicrophoneUsageDescription": "Record voice samples to enrol your voiceprint." } },
-    "android": { "package": "store.cxsamaa.mobile", "permissions": ["RECORD_AUDIO"] }
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "ios": {
+      "bundleIdentifier": "store.cxsamaa.mobile",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Record voice samples to enrol your voiceprint."
+      }
+    },
+    "android": {
+      "package": "store.cxsamaa.mobile",
+      "permissions": [
+        "RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
   }
 }
