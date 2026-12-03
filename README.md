@@ -55,14 +55,57 @@ Watch the complete CXSAMAA workflow demonstration:
 ### System Overview
 
 ```
-xsamaa-ai-pipeline/
+cxsamaa.store/
 ├── apps/
-│   ├── api/        ← FastAPI backend (Python 3.12+, Celery workers)
-│   └── web/        ← Next.js 16 frontend (React 19, Tailwind CSS, shadcn/ui)
+│   ├── api/          ← FastAPI backend (Python 3.12+, Celery workers, LangGraph orchestrator)
+│   ├── admin/        ← Admin app (React + Vite, Tauri shell): runs, pipeline settings, model catalog
+│   ├── web/          ← Next.js 16 dashboard (React 19, Tailwind CSS, shadcn/ui)
+│   ├── mobile/       ← Mobile app (Expo / React Native): recording and voice enrollment
+│   ├── landing/      ← Marketing site
+│   ├── denoiser/     ← DeepFilterNet3 in its own Python environment (needs numpy<2)
+│   └── transcriber/  ← Rust helper: runs one GGUF speech model on one WAV file
 ├── packages/
-│   └── shared/     ← Shared TypeScript types between web and monorepo
+│   └── shared/       ← Shared TypeScript types
 ├── docker-compose.yml   ← PostgreSQL (pgvector) + Redis
 └── turbo.json           ← Turborepo config
+```
+
+```mermaid
+graph LR
+subgraph Clients
+MOB["Mobile app<br/>record, enroll voice"]
+WEB["Web dashboard"]
+ADM["Admin app<br/>runs, settings, models"]
+end
+subgraph Backend
+API["FastAPI<br/>/api/v1"]
+Q["Celery + Redis"]
+W["Pipeline workers"]
+DB[("PostgreSQL<br/>pgvector")]
+ST[("Storage<br/>local or S3/R2")]
+end
+subgraph "Local models (this machine)"
+DN["DeepFilterNet3<br/>apps/denoiser"]
+VAD["Silero VAD"]
+STT["Speech-to-text<br/>Whisper, Parakeet, GGUF"]
+DIA["Diarization and<br/>voiceprint (sherpa-onnx)"]
+EMB["Sentence-transformers"]
+end
+LLM["Language model<br/>hosted or open-weight"]
+MOB --> API
+WEB --> API
+ADM --> API
+API --> DB
+API --> ST
+API --> Q --> W
+W --> DB
+W --> ST
+W --> DN
+W --> VAD
+W --> STT
+W --> DIA
+W --> EMB
+W --> LLM
 ```
 
 ### Backend Architecture
@@ -73,15 +116,11 @@ The system follows a layered architecture with clear separation of concerns:
 graph TB
 subgraph "Presentation"
 V1["API v1 Router<br/>prefix=/api/v1"]
-AuthR["Auth Router"]
-BrandsR["Brands Router"]
-RecordingsR["Recordings Router"]
-ConversationsR["Conversations Router"]
+AuthR["Auth, Brands, Stores,<br/>Salespeople, Recordings,<br/>Conversations, Enrollment"]
+AdminR["Admin: pipeline settings,<br/>runs, model catalog"]
 end
 subgraph "Business Logic"
-AuthSvc["Auth Service"]
-BrandSvc["Brand Service"]
-RecordingSvc["Recording Service"]
+Svc["Services<br/>(pipeline settings, model catalogs,<br/>recording views, voiceprint roles)"]
 end
 subgraph "Data Access"
 DB["Async Sessions"]
@@ -89,73 +128,93 @@ ORM["SQLAlchemy ORM Models"]
 end
 subgraph "Infrastructure"
 Celery["Celery App"]
-Pipeline["Processing Pipeline"]
-Storage["Local Storage"]
+Pipeline["Pipeline orchestrator<br/>(legacy chain or LangGraph)"]
+Storage["Storage (local / S3)"]
 end
 V1 --> AuthR
-V1 --> BrandsR
-V1 --> RecordingsR
-V1 --> ConversationsR
-AuthR --> AuthSvc
-BrandsR --> BrandSvc
-RecordingsR --> RecordingSvc
-AuthSvc --> DB
-BrandSvc --> DB
-RecordingSvc --> DB
-DB --> ORM
+V1 --> AdminR
+AuthR --> Svc
+AdminR --> Svc
+Svc --> DB --> ORM
+Svc --> Pipeline
 Pipeline --> Celery
 Pipeline --> Storage
 ```
 
 ### AI Processing Pipeline
 
-Audio uploads flow through a sequential Celery-based pipeline:
+Each recording passes through nine stages. Every run is pinned to the pipeline settings
+version that was active when it started, so a later settings change never alters a run in
+progress. A failed stage can be retried from the admin app.
+
+The target order (LangGraph, decision D24, selected with `ORCHESTRATOR=langgraph`):
+
+```mermaid
+graph LR
+UP["Upload"] --> PRE["1 preprocess"]
+PRE --> STT["2 stt"]
+STT --> SEG["3 segmentation"]
+SEG --> EXT["extract-audio"]
+EXT --> DIA["4 diarization<br/>(optional)"]
+DIA --> TRN["turns"]
+TRN --> ROL["roles"]
+ROL --> ANA["5 analyze"]
+ANA --> SCR["scoring"]
+SCR --> DONE["COMPLETED"]
+```
+
+| Stage | What it does |
+|-------|--------------|
+| `preprocess` | Convert to WAV, loudness-normalize, optional DeepFilterNet3 noise reduction, Silero VAD, silence detection, split into chunks of at most 10 minutes at speech boundaries |
+| `stt` | Speech-to-text on the chunks, with silence stripped first and timestamps mapped back |
+| `segmentation` | Split the recording into separate customer conversations: silence and greeting rules, an optional audio or text signal, and the language model |
+| `extract-audio` | Stitch the audio of each conversation |
+| `diarization` | Who spoke when. Skipped when the diarization provider is "none" |
+| `turns` | Build speaker turns from the transcript and speaker labels |
+| `roles` | Classify speakers as salesperson or customer, using voiceprint matching and the language model |
+| `analyze` | Language-model analysis of each conversation |
+| `scoring` | Score the salesperson |
+
+The legacy chain (`ORCHESTRATOR=legacy`, the current default) runs diarization, turns and
+roles right after `stt`, then segmentation and `extract-audio`. The stage code lives in
+`apps/api/src/workers/pipeline.py`; the graph order is in `apps/api/src/orchestration/stages.py`.
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client"
-participant API as "Recordings Endpoint"
-participant Pipe as "Pipeline Orchestrator"
-participant Pre as "Preprocessing"
-participant Trn as "Transcription"
-participant Seg as "Segmentation"
-participant Dir as "Diarization"
-participant Ana as "Analysis"
-participant Scr as "Scoring"
-Client->>API : "POST /v1/recordings/{id}/process"
-API->>Pipe : "Start pipeline chain"
-Pipe->>Pre : "Schedule preprocessing"
-Pre-->>Pipe : "Preprocessed media info"
-Pipe->>Trn : "Schedule transcription"
-Trn-->>Pipe : "Transcript segments"
-Pipe->>Seg : "Schedule segmentation"
-Seg-->>Pipe : "Segmented turns"
-Pipe->>Dir : "Schedule diarization"
-Dir-->>Pipe : "Speaker-labeled turns"
-Pipe->>Ana : "Schedule analysis"
-Ana-->>Pipe : "Insights payload"
-Pipe->>Scr : "Schedule scoring"
-Scr-->>Pipe : "Final metrics"
-Pipe-->>API : "Pipeline completed"
-API-->>Client : "202 Accepted"
+participant API as "Recordings endpoint"
+participant Orch as "Orchestrator"
+participant Wrk as "Stage workers"
+participant DB as "PostgreSQL"
+Client->>API: "Upload and start processing"
+API->>DB: "Pin the active settings version to the run"
+API->>Orch: "Enqueue the first stage"
+loop "each stage"
+Orch->>Wrk: "Run stage with the pinned settings"
+Wrk->>DB: "Save results and stage state"
+Wrk-->>Orch: "Done, or failed (retry from this stage)"
+end
+Orch-->>DB: "Recording COMPLETED"
 ```
 
-### Pipeline Data Flow
+### Admin pipeline settings
 
-```mermaid
-graph LR
-PRE["Preprocessing"] --> TRN["Transcription"]
-TRN --> SEG["Segmentation"]
-SEG --> DIR["Diarization"]
-DIR --> ANA["Analysis"]
-ANA --> SCR["Scoring"]
-PRE --> REC["Recording Model"]
-TRN --> TRNS["Transcript Model"]
-SEG --> CONV["Conversation Model"]
-DIR --> CONV
-ANA --> CONV
-SCR --> MET["Metrics Model"]
-```
+The admin app (`apps/admin`, Settings) edits the pipeline as saved, numbered versions. Tabs
+follow the stage order:
+
+| Tab | Controls |
+|-----|----------|
+| 1. Preprocessing | Noise reduction (DeepFilterNet3), speech detection (Silero VAD) with threshold, minimum speech, minimum silence and padding |
+| 2. Speech-to-text | Engine, model, decoding options, catalog of downloaded speech models |
+| 3. Conversation segmentation | Optional audio signal (pyannote segmentation) or text signal (multilingual sentence-transformers) and its thresholds |
+| 4. Speakers and voice | Diarization and voiceprint providers |
+| 5. Language model | Provider and sampling, shared by roles, segmentation, analysis and scoring |
+| Versions | Every saved version, with download and guarded delete |
+
+"Allow hosted closed-source providers" sits above the tabs because it gates speech-to-text,
+diarization and the language model. Local models are downloaded once from the admin app
+(or with `python -m src.ai.model_downloads`) and then selected. A model cannot be deleted
+while it, or another selected provider that shares its files, is in use.
 
 ---
 
@@ -317,10 +376,20 @@ Frontend: [http://localhost:3000](http://localhost:3000)
 | `src/models/` | SQLAlchemy ORM models |
 | `src/schemas/` | Pydantic request/response schemas |
 | `src/services/` | Business logic layer |
-| `src/ai/` | NVIDIA NIM API clients (STT, diarization, analysis, scoring) |
+| `src/ai/` | Model code: speech-to-text, diarization, voiceprint, VAD, denoise, segmentation signal, language-model clients |
+| `src/pipeline_config/` | Provider registry and validated pipeline settings |
+| `src/orchestration/` | LangGraph stage order and runner |
 | `src/workers/` | Celery tasks for the async processing pipeline |
 | `src/storage/` | File storage abstraction (local / S3) |
 | `alembic/` | Database migrations |
+
+### Admin app (`apps/admin/`)
+
+| Directory | Purpose |
+|-----------|---------|
+| `src/screens/` | Runs, Operations and pipeline Settings screens |
+| `src/components/` | Model download cards, stage stepper, brain settings, tables |
+| `src/api/` | API client and the generated `schema.d.ts` (run `npm run gen:api` after changing `apps/api/openapi.json`) |
 
 ### Frontend (`apps/web/`)
 
@@ -384,7 +453,9 @@ AWS_S3_ENDPOINT=<optional-endpoint-for-r2>
 
 ## Tech Stack
 
-**Backend:** FastAPI · SQLAlchemy (async) · Celery · Redis · PostgreSQL + pgvector · Alembic · NVIDIA NIM APIs · pydub
+**Backend:** FastAPI · SQLAlchemy (async) · Celery · Redis · LangGraph · PostgreSQL + pgvector · Alembic · ffmpeg · Silero VAD · DeepFilterNet3 · sherpa-onnx · faster-whisper / MLX / Parakeet / GGUF · sentence-transformers · hosted or open-weight LLMs
+
+**Admin and mobile:** React + Vite + Tauri (admin) · Expo / React Native (mobile)
 
 **Frontend:** Next.js 16 · React 19 · Tailwind CSS 4 · shadcn/ui · TanStack Query · Zustand · Recharts
 

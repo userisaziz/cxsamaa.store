@@ -208,7 +208,7 @@ _PROVIDERS: tuple[Provider, ...] = (
         license="Apache-2.0",
         implemented=True,
     ),
-    # Segmentation signals (run after transcription, in the segmentation stage, D24)
+    # Segmentation signals (run after transcription and before diarization, D24)
     _p(
         Component.SEGMENTATION_SIGNAL,
         "none",

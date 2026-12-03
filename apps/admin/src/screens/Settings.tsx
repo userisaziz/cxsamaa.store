@@ -22,8 +22,8 @@ type ProviderField = { name: keyof Settings; component: string; label: string; o
 const TABS: { id: Tab; label: string; hint: string }[] = [
   { id: "pre", label: "1. Preprocessing", hint: "Clean-up before transcription: noise reduction and speech detection." },
   { id: "stt", label: "2. Speech-to-text", hint: "How speech becomes text: the engine, the model and how it decodes." },
-  { id: "voice", label: "3. Speakers and voice", hint: "Who spoke when (diarization), and matching a voice to a salesperson." },
-  { id: "seg", label: "4. Conversation segmentation", hint: "Where one customer conversation ends and the next begins. Runs on the transcript after speakers are labelled." },
+  { id: "seg", label: "3. Conversation segmentation", hint: "Where one customer conversation ends and the next begins. Runs on the transcript, before speakers are separated." },
+  { id: "voice", label: "4. Speakers and voice", hint: "Who spoke when (diarization), and matching a voice to a salesperson." },
   { id: "llm", label: "5. Language model", hint: "Used by four stages: speaker roles, conversation segmentation, analysis and scoring. These run in different steps of the pipeline but share one model." },
   { id: "versions", label: "Versions", hint: "Every saved version, with download and guarded delete." },
 ];
