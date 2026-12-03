@@ -96,10 +96,16 @@ async def create_pending_voiceprint(
         raise EnrollmentError("Consent must be granted before enrollment")
     if not all(key_belongs_to(k, salesperson_id) for k in keys):
         raise EnrollmentError("Sample keys must belong to this salesperson")
+    from src.ai.voiceprint import engine_for_provider
+    from src.services.pipeline_settings import get_active_settings
+
+    engine = engine_for_provider(
+        (await get_active_settings(db)).settings.voiceprint_provider
+    )
     row = SpeakerVoiceprint(
         id=uuid.uuid4(),
         salesperson_id=salesperson_id,
-        engine="pyannote",
+        engine=engine,
         status="pending",
         sample_count=len(keys),
         notes="\n".join(keys),
@@ -110,4 +116,6 @@ async def create_pending_voiceprint(
 
 
 def sample_keys_of(voiceprint: SpeakerVoiceprint) -> list[str]:
-    return [k for k in (voiceprint.notes or "").split("\n") if k]
+    """Sample file keys kept in ``notes``. Other lines (such as an error) are ignored."""
+    prefix = f"{ENROLLMENT_PREFIX}/"
+    return [k for k in (voiceprint.notes or "").split("\n") if k.startswith(prefix)]

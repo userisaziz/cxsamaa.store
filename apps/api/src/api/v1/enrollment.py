@@ -2,6 +2,7 @@
 
 import uuid
 
+from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
@@ -110,6 +111,47 @@ async def upload_url(
         UPLOAD_EXPIRES,
     )
     return UploadUrlOut(key=key, upload_url=url, expires_in=UPLOAD_EXPIRES)
+
+
+class SampleIn(BaseModel):
+    salesperson_id: uuid.UUID
+    key: str = Field(min_length=10, max_length=300)
+    data_base64: str = Field(min_length=4, max_length=8_000_000)
+
+
+@router.post("/samples", status_code=201)
+async def upload_sample_local(
+    body: SampleIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Development only: store one sample when storage is local.
+
+    Local storage has no presigned URL, so the phone sends the sample here. Production
+    uses the presigned PUT from /upload-url and this route returns 404.
+    """
+    import base64
+    import binascii
+
+    from src.config import settings
+    from src.storage.local import get_storage
+
+    if settings.storage_backend != "local":
+        raise HTTPException(status_code=404, detail="Not found")
+    await _authorize(db, user, body.salesperson_id)
+    if await svc.current_consent(db, body.salesperson_id) != "granted":
+        raise _bad("Consent must be granted before uploading samples", status.HTTP_409_CONFLICT)
+    expected_prefix = f"{svc.ENROLLMENT_PREFIX}/{body.salesperson_id}/"
+    if not body.key.startswith(expected_prefix) or ".." in body.key:
+        raise _bad("Sample key is not in this salesperson's enrollment folder")
+    try:
+        data = base64.b64decode(body.data_base64, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise _bad("Sample is not valid base64") from exc
+    if not data or len(data) > 10 * 1024 * 1024:
+        raise _bad("Sample must be between 1 byte and 10 MB")
+    await run_in_threadpool(get_storage().upload_sync, data, body.key)
+    return {"key": body.key, "bytes": len(data)}
 
 
 @router.post("/complete", response_model=EnrollmentStatusOut, status_code=202)

@@ -27,16 +27,20 @@ from src.services.pipeline_progress import (
 class TestPipelineConfiguration:
     """Test pipeline stage configuration is correct."""
     
-    def test_pipeline_has_9_stages_when_diarization_enabled(self):
-        """Pipeline should have 9 stages when diarization is enabled."""
-        from src.config import settings
-        if settings.enable_diarization:
-            assert len(STAGES) == 9, f"Expected 9 stages, got {len(STAGES)}"
-        else:
-            assert len(STAGES) == 9, "STAGES constant should always define 9 stages"
-            active = get_active_stages()
-            assert len(active) == 8, f"Expected 8 active stages when diarization disabled, got {len(active)}"
-    
+    def test_pipeline_has_9_stages_when_diarization_enabled(self, monkeypatch):
+        """Diarization follows the run's settings: 9 stages on, 8 off."""
+        from src.services import pipeline_settings
+
+        assert len(STAGES) == 9, "STAGES constant should always define 9 stages"
+        monkeypatch.setattr(
+            pipeline_settings, "diarization_enabled_sync", lambda recording_id=None: True
+        )
+        assert len(get_active_stages()) == 9
+        monkeypatch.setattr(
+            pipeline_settings, "diarization_enabled_sync", lambda recording_id=None: False
+        )
+        assert len(get_active_stages()) == 8
+
     def test_stage_names_are_valid(self):
         """All stage names should be non-empty strings."""
         for path, func, status in STAGES:
@@ -44,10 +48,8 @@ class TestPipelineConfiguration:
             assert callable(func), f"Stage {path} function is not callable"
             assert isinstance(status, str) and len(status) > 0
     
-    def test_stage_order_is_correct(self):
+    def test_stage_order_is_correct(self, monkeypatch):
         """Stages should be in correct execution order."""
-        from src.config import settings
-        
         expected_order_full = [
             "preprocess",
             "stt",
@@ -72,14 +74,17 @@ class TestPipelineConfiguration:
             "scoring",
         ]
         
-        active_stages = get_active_stages()
-        actual_order = [path.split("/")[-1] for path, _, _ in active_stages]
-        
-        if settings.enable_diarization:
-            assert actual_order == expected_order_full, f"Stage order mismatch: {actual_order}"
-        else:
-            assert actual_order == expected_order_no_diar, f"Stage order mismatch: {actual_order}"
-    
+        from src.services import pipeline_settings
+
+        def order_with(enabled, monkeypatch):
+            monkeypatch.setattr(
+                pipeline_settings, "diarization_enabled_sync", lambda rid=None: enabled
+            )
+            return [path.split("/")[-1] for path, _, _ in get_active_stages()]
+
+        assert order_with(True, monkeypatch) == expected_order_full
+        assert order_with(False, monkeypatch) == expected_order_no_diar
+
     def test_status_labels_match_enum(self):
         """All status labels should be valid RecordingStatus enum values."""
         valid_statuses = {s.value for s in RecordingStatus}

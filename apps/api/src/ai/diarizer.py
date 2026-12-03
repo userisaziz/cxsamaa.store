@@ -7,6 +7,7 @@ import threading
 import typing
 from typing import Any, Optional
 
+from src.ai.model_downloads import ModelNotDownloaded
 from src.ai.nvidia_client import NVIDIAAPIError, nvidia_client
 from src.config import settings
 
@@ -59,8 +60,15 @@ def diarize_audio(
     audio_bytes: bytes,
     filename: str = "audio.wav",
     return_embeddings: bool = False,
+    provider: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Diarize speakers using pyannote.audio (primary) or NVIDIA NeMo (fallback).
+    """Diarize speakers with the chosen provider.
+
+    ``provider`` is the run's ``diarization_provider`` setting:
+    ``3dspeaker_cam`` runs the open sherpa-onnx models on CPU, ``nemo_sortformer`` runs
+    NVIDIA Sortformer through ONNX Runtime, ``pyannote_community_1``
+    runs pyannote. ``None`` keeps the old behaviour (pyannote when enabled by env).
+    Any failure returns an empty list so the worker falls back to rule-based labels.
 
     Pyannote.audio provides superior accuracy for multilingual retail sales audio:
     - Better handling of overlapping speech
@@ -85,8 +93,36 @@ def diarize_audio(
             ...
         ]
     """
+    if provider == "3dspeaker_cam":
+        try:
+            from src.ai.diarization_sherpa import diarize_segments
+
+            segments = diarize_segments(audio_bytes, return_embeddings=return_embeddings)
+            logger.info("Sherpa diarization: %d segments", len(segments))
+            return segments
+        except ModelNotDownloaded:
+            raise  # a setup problem: fail the stage loudly, do not guess speakers
+        except Exception as e:
+            logger.error("Sherpa diarization failed: %s", e, exc_info=True)
+            return []
+
+    if provider == "nemo_sortformer":
+        try:
+            from src.ai.diarization_sortformer import diarize_segments
+
+            segments = diarize_segments(audio_bytes, return_embeddings=return_embeddings)
+            logger.info("Sortformer diarization: %d segments", len(segments))
+            return segments
+        except ModelNotDownloaded:
+            raise
+        except Exception as e:
+            logger.error("Sortformer diarization failed: %s", e, exc_info=True)
+            return []
+
     # Try pyannote.audio (if enabled and available)
-    if settings.diarization_use_pyannote:
+    if provider in (None, "pyannote_community_1") and (
+        provider == "pyannote_community_1" or settings.diarization_use_pyannote
+    ):
         try:
             diarizer = _get_pyannote_diarizer()
             if diarizer:

@@ -7,7 +7,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from src.ai.diarizer import assign_speaker_labels, diarize_audio as diarize_audio_api
-from src.ai.speaker_reconciliation import apply_speaker_mapping, reconcile_speakers_across_chunks
+from src.ai.model_downloads import ModelNotDownloaded
+from src.ai.speaker_reconciliation import (
+    apply_speaker_mapping,
+    reconcile_speakers_across_chunks,
+    threshold_for,
+)
 from src.config import settings
 from src.models.recording import RecordingStatus
 from src.models.transcript import TranscriptSegment, WordTranscript
@@ -20,6 +25,13 @@ from src.workers.preprocessing import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _provider(recording_id: str) -> str:
+    """Diarization provider pinned to this recording's run."""
+    from src.services.pipeline_settings import get_run_settings_sync
+
+    return get_run_settings_sync(recording_id).diarization_provider
 
 # Module-level engine — reused across task invocations in the same worker process.
 # Celery workers are long-lived processes, so creating an engine per DB call
@@ -125,8 +137,8 @@ def diarize_audio(recording_id: str) -> str:
         logger.info("[%s] Downloading preprocessed audio for diarization", recording_id)
         audio_data = storage.download_sync(preprocessed_key)
 
-        logger.info("[%s] Running diarization (pyannote.audio primary)", recording_id)
-        speaker_segments = diarize_audio_api(audio_data)
+        logger.info("[%s] Running diarization", recording_id)
+        speaker_segments = diarize_audio_api(audio_data, provider=_provider(recording_id))
         logger.info(
             "[%s] Diarization produced %d speaker segments",
             recording_id,
@@ -225,7 +237,9 @@ def diarize_chunk(recording_id: str, chunk_index: int, chunk_file: str):
         chunk_key = f"preprocessed/{recording_id}/chunks/{chunk_file}"
         chunk_data = storage.download_sync(chunk_key)
 
-        speaker_segments = diarize_audio_api(chunk_data, return_embeddings=True)
+        speaker_segments = diarize_audio_api(
+            chunk_data, return_embeddings=True, provider=_provider(recording_id)
+        )
 
         logger.info(
             "[%s] Chunk %d: %d speaker segments (with embeddings)",
@@ -237,6 +251,8 @@ def diarize_chunk(recording_id: str, chunk_index: int, chunk_file: str):
             "speaker_segments": speaker_segments,
             "failed": False,
         }
+    except ModelNotDownloaded:
+        raise
     except Exception as exc:
         # Return sentinel instead of raising — prevents chain error
         logger.error(
@@ -294,6 +310,7 @@ def merge_diarization_results(chunk_results: list, recording_id: str):
 
         speaker_mapping = reconcile_speakers_across_chunks(
             ordered_segments, ordered_offsets,
+            threshold=threshold_for(_provider(recording_id)),
         )
         all_speaker_segments = apply_speaker_mapping(
             ordered_segments, speaker_mapping, ordered_offsets,

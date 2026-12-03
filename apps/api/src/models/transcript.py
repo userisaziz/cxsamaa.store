@@ -39,7 +39,8 @@ class WordTranscript(Base):
     word: Mapped[str] = mapped_column(String(100), nullable=False)
     start_time: Mapped[float] = mapped_column(Float, nullable=False)
     end_time: Mapped[float] = mapped_column(Float, nullable=False)
-    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    # Empty when the speech model does not report word confidence.
+    confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     speaker_label: Mapped[str] = mapped_column(String(20), nullable=False)
     embedding = mapped_column(Vector(768), nullable=True)
 
@@ -116,7 +117,7 @@ class SpeakerVoiceprint(Base):
     )
     engine: Mapped[str] = mapped_column(
         String(50), nullable=False, default="pyannote",
-        comment="Voiceprint engine: pyannote, resemblyzer"
+        comment="Voiceprint engine: pyannote, resemblyzer, 3dspeaker_eres2netv2, wespeaker_resnet293"
     )
     voiceprint_bytes: Mapped[bytes | None] = mapped_column(
         LargeBinary, nullable=True,
@@ -135,7 +136,7 @@ class SpeakerVoiceprint(Base):
         comment="Number of audio samples used for enrollment"
     )
     notes: Mapped[str | None] = mapped_column(
-        String(500), nullable=True,
+        Text, nullable=True,
         comment="Optional notes about enrollment"
     )
     created_at: Mapped[datetime] = mapped_column(

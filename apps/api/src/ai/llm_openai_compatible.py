@@ -22,6 +22,8 @@ class OpenAICompatibleLLM:
         api_key: str = "",
         timeout: float = 120.0,
         transport: httpx.BaseTransport | None = None,
+        default_temperature: float = 0.1,
+        default_max_tokens: int = 1024,
     ):
         if not base_url.startswith(("http://", "https://")):
             raise ValueError("base_url must start with http:// or https://")
@@ -29,6 +31,8 @@ class OpenAICompatibleLLM:
             raise ValueError("model is required")
         self.base_url = base_url.rstrip("/")
         self.model = model
+        self.default_temperature = default_temperature
+        self.default_max_tokens = default_max_tokens
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"

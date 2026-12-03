@@ -116,7 +116,7 @@ class Settings(BaseSettings):
     app_port: int = 8000
 
     # CORS
-    cors_origins: str = "http://localhost:3000,https://*.ngrok-free.dev"
+    cors_origins: str = "http://localhost:3000,https://*.ngrok-free.dev,http://localhost:8081"
 
     @property
     def cors_origin_list(self) -> list[str]:

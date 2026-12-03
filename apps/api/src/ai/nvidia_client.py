@@ -261,10 +261,11 @@ class NVIDIAClient:
         run_llm = current_run_llm()
         if run_llm is not None:
             try:
+                # The run's admin settings decide sampling for the open-weight brain.
                 return run_llm.chat(
                     messages,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
+                    temperature=run_llm.default_temperature,
+                    max_tokens=run_llm.default_max_tokens,
                     response_format=response_format,
                 )
             except LLMError as exc:

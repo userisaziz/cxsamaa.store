@@ -224,3 +224,27 @@ def test_operator_cannot_manage_enrollment(test_client, as_user, mock_db):
         f"{BASE}/consent", json={"salesperson_id": str(uuid.uuid4())}
     )
     assert resp.status_code == 403
+
+
+def test_consistent_samples_pass_the_voice_check():
+    import numpy as np
+
+    from src.workers.enrollment_worker import consistency_check
+
+    base = np.array([1.0, 0.0, 0.0])
+    vectors = [base + np.array([0, 0.05 * i, 0]) for i in range(5)]
+    ok, scores = consistency_check(vectors)
+    assert ok
+    assert min(scores) > 0.95
+
+
+def test_one_different_voice_fails_the_voice_check():
+    import numpy as np
+
+    from src.workers.enrollment_worker import consistency_check
+
+    same = np.array([1.0, 0.0, 0.0])
+    other = np.array([0.0, 1.0, 0.0])
+    ok, scores = consistency_check([same, same, same, same, other])
+    assert not ok
+    assert scores[-1] < 0.85

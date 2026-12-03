@@ -69,6 +69,7 @@ Rules:
 def analyze_conversation(
     conversation_segments: list[dict[str, Any]],
     max_retries: int = 2,
+    min_confidence: int = MIN_CONFIDENCE_THRESHOLD,
 ) -> dict[str, Any] | None:
     """Analyze a single conversation using Llama 3.3 70B.
 
@@ -118,11 +119,11 @@ def analyze_conversation(
                 return None
 
             # Enforce minimum confidence threshold (PRD AI-06)
-            if analysis["confidence"] < MIN_CONFIDENCE_THRESHOLD:
+            if analysis["confidence"] < min_confidence:
                 logger.warning(
                     "Analysis confidence %d below threshold %d — discarding",
                     analysis["confidence"],
-                    MIN_CONFIDENCE_THRESHOLD,
+                    min_confidence,
                 )
                 return None
 

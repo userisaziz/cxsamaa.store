@@ -2,6 +2,7 @@ import enum
 import uuid
 from datetime import datetime
 
+from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy import BigInteger, DateTime, Enum, Float, ForeignKey, Integer, String, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -94,6 +95,7 @@ class Recording(Base):
         state = self.pipeline_state or {}
         state.update(updates)
         self.pipeline_state = state
+        flag_modified(self, "pipeline_state")
 
     def mark_stage_complete(self, stage_name: str) -> None:
         """Mark a pipeline stage as completed."""
@@ -113,6 +115,7 @@ class Recording(Base):
         state["failed_stage"] = None
         state["error_message"] = None
         self.pipeline_state = state
+        flag_modified(self, "pipeline_state")
 
     def mark_stage_failed(self, stage_name: str, error: str) -> None:
         """Mark a pipeline stage as failed."""
@@ -121,6 +124,7 @@ class Recording(Base):
         state["error_message"] = error
         state["current_stage"] = "FAILED"
         self.pipeline_state = state
+        flag_modified(self, "pipeline_state")
 
     def is_stage_completed(self, stage_name: str) -> bool:
         """Check if a stage has been completed."""

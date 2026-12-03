@@ -21,6 +21,7 @@ class UserResponse(BaseModel):
     role: str
     brand_id: uuid.UUID | None = None
     store_id: uuid.UUID | None = None
+    salesperson_id: uuid.UUID | None = None
 
     model_config = {"from_attributes": True}
 

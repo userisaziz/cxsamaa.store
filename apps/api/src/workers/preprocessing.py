@@ -766,8 +766,10 @@ def preprocess_audio(recording_id: str) -> str:
             if settings.vad_use_silero and settings.vad_driven_chunking:
                 logger.info("[%s] Detecting speech segments via Silero VAD", recording_id)
                 try:
-                    from src.ai.vad import detect_speech_segments_from_file
-                    vad_segments = detect_speech_segments_from_file(output_path)
+                    from src.ai.vad import detect_speech_segments_from_file, vad_params_for_run
+                    vad_segments = detect_speech_segments_from_file(
+                        output_path, vad_params_for_run(recording_id)
+                    )
                     logger.info(
                         "[%s] VAD: %d speech segments detected (%.1fs total speech)",
                         recording_id,

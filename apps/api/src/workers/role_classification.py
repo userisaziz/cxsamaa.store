@@ -104,6 +104,22 @@ def classify_speaker_roles(recording_id: str) -> str:
         # Classify speaker roles
         classifications = _classify_speaker_roles_llm(conversation_turns, use_llm=True)
 
+        # An enrolled voiceprint is stronger evidence than the words, so a clear
+        # match decides who the salesperson is. Anything unclear leaves the roles.
+        try:
+            from src.services.voiceprint_roles import voiceprint_roles
+
+            by_voice = voiceprint_roles(recording_id, conversation_turns)
+            if by_voice:
+                classifications = {**(classifications or {}), **by_voice}
+                logger.info("[%s] Roles set from the enrolled voiceprint", recording_id)
+        except Exception:
+            logger.warning(
+                "[%s] Voiceprint role check failed; keeping text roles",
+                recording_id,
+                exc_info=True,
+            )
+
         if not classifications:
             logger.warning("[%s] No role classifications produced — leaving existing roles", recording_id)
 

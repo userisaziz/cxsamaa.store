@@ -5,6 +5,7 @@ from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.services.audio_format import short_format
 from src.models.recording import Recording, RecordingStatus
 from src.storage.local import get_storage
 from src.config import settings
@@ -69,7 +70,7 @@ async def generate_presigned_upload_url(
         file_url=file_key,
         file_size=None,
         duration_seconds=None,
-        format=content_type,
+        format=short_format(content_type, file_key),
         status=RecordingStatus.PENDING_UPLOAD,
         recorded_at=datetime.fromisoformat(recorded_at) if recorded_at else None,
     )

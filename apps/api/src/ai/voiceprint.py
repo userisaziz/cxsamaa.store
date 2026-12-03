@@ -33,7 +33,22 @@ SIMILARITY_THRESHOLD = 0.80
 ENGINE_DIMENSIONS = {
     "pyannote": 512,
     "resemblyzer": 256,
+    "3dspeaker_eres2netv2": 192,
+    "wespeaker_resnet293": 256,
 }
+
+# Pipeline setting (voiceprint_provider) -> the engine name a voiceprint row stores.
+PROVIDER_ENGINES = {
+    "pyannote_embedding": "pyannote",
+    "resemblyzer": "resemblyzer",
+    "3dspeaker_eres2netv2": "3dspeaker_eres2netv2",
+    "wespeaker_resnet293": "wespeaker_resnet293",
+}
+
+
+def engine_for_provider(provider: str) -> str:
+    """Engine name to enroll and match with for a ``voiceprint_provider`` setting."""
+    return PROVIDER_ENGINES.get(provider, "pyannote")
 
 # Thread-safe engine initialization
 _pyannote_model = None
@@ -136,39 +151,50 @@ def extract_embedding_pyannote(audio_bytes: bytes, sample_rate: int = 16000) -> 
 # Resemblyzer Engine (fallback, free, pip install resemblyzer)
 # ──────────────────────────────────────────────────────────────
 
-def extract_embedding_resemblyzer(audio_bytes: bytes, sample_rate: int = 16000) -> np.ndarray | None:
-    """Extract a speaker embedding using Resemblyzer (open source).
+_resemblyzer_encoder = None
+_resemblyzer_lock = threading.Lock()
 
-    Args:
-        audio_bytes: Raw 16kHz mono WAV audio bytes
-        sample_rate: Audio sample rate
+
+def _get_resemblyzer_encoder():
+    """Load the Resemblyzer encoder once; loading it per sample is slow."""
+    global _resemblyzer_encoder
+    with _resemblyzer_lock:
+        if _resemblyzer_encoder is None:
+            from resemblyzer import VoiceEncoder
+
+            _resemblyzer_encoder = VoiceEncoder("cpu", verbose=False)
+        return _resemblyzer_encoder
+
+
+def extract_embedding_resemblyzer(audio_bytes: bytes, sample_rate: int = 16000) -> np.ndarray | None:
+    """Extract a speaker embedding using Resemblyzer (open source, MIT).
+
+    Resemblyzer reads audio from a file path, so the bytes go to a temporary WAV.
 
     Returns:
-        256-dim numpy embedding vector, or None on failure
+        256-dim normalised embedding, or None on failure
     """
     try:
-        from resemblyzer import VoiceEncoder, preprocess_wav
-        import io
-
-        # Load and preprocess audio
-        wav = preprocess_wav(io.BytesIO(audio_bytes))
-
-        # Encode
-        encoder = VoiceEncoder()
-        embedding = encoder.embed_utterance(wav)
-
-        # Normalize
+        from resemblyzer import preprocess_wav
+    except ImportError:
+        logger.warning("Resemblyzer not installed. uv add resemblyzer")
+        return None
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            tmp.write(audio_bytes)
+            tmp_path = tmp.name
+        wav = preprocess_wav(Path(tmp_path))
+        embedding = _get_resemblyzer_encoder().embed_utterance(wav)
         vec = embedding / (np.linalg.norm(embedding) + 1e-8)
-
         logger.info("Extracted resemblyzer embedding: shape=%s", vec.shape)
         return vec
-
-    except ImportError:
-        logger.warning("Resemblyzer not installed. pip install resemblyzer")
-        return None
     except Exception as e:
         logger.error("Resemblyzer embedding extraction failed: %s", e)
         return None
+    finally:
+        if tmp_path:
+            Path(tmp_path).unlink(missing_ok=True)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -192,6 +218,11 @@ def extract_embedding(
     Returns:
         Normalized embedding vector, or None if all engines fail
     """
+    if engine in ENGINE_DIMENSIONS and engine not in ("pyannote", "resemblyzer"):
+        # Vectors from different models cannot be compared, so no fallback here.
+        from src.ai.voiceprint_sherpa import extract_embedding_sherpa
+
+        return extract_embedding_sherpa(audio_bytes, engine)
     if engine == "pyannote":
         vec = extract_embedding_pyannote(audio_bytes, sample_rate)
         if vec is not None:

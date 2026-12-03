@@ -119,11 +119,19 @@ _PROVIDERS: tuple[Provider, ...] = (
     ),
     _p(
         Component.STT,
+        "local_model",
+        "Speech model from the catalog (added in the admin app)",
+        open_source=True,
+        license="depends on the model added",
+        implemented=True,
+    ),
+    _p(
+        Component.STT,
         "parakeet",
-        "NVIDIA Parakeet (NeMo)",
+        "NVIDIA Parakeet TDT 0.6B v2 (English, sherpa-onnx)",
         open_source=True,
         license="CC-BY-4.0 weights",
-        implemented=False,
+        implemented=True,
     ),
     # Diarization
     _p(
@@ -154,18 +162,18 @@ _PROVIDERS: tuple[Provider, ...] = (
     _p(
         Component.DIARIZATION,
         "nemo_sortformer",
-        "NeMo Sortformer",
+        "NVIDIA Sortformer 4spk v2 (ONNX, CPU, up to 4 speakers per window)",
         open_source=True,
-        license="Apache-2.0",
-        implemented=False,
+        license="CC-BY-4.0 (ONNX export of NVIDIA's weights)",
+        implemented=True,
     ),
     _p(
         Component.DIARIZATION,
         "3dspeaker_cam",
-        "3D-Speaker CAM++",
+        "3D-Speaker CAM++ (CPU, no token)",
         open_source=True,
-        license="Apache-2.0",
-        implemented=False,
+        license="Apache-2.0 (CAM++), MIT (pyannote segmentation 3.0)",
+        implemented=True,
     ),
     # Voiceprint
     _p(
@@ -190,7 +198,7 @@ _PROVIDERS: tuple[Provider, ...] = (
         "3D-Speaker ERes2NetV2",
         open_source=True,
         license="Apache-2.0",
-        implemented=False,
+        implemented=True,
     ),
     _p(
         Component.VOICEPRINT,
@@ -198,9 +206,9 @@ _PROVIDERS: tuple[Provider, ...] = (
         "WeSpeaker ResNet293",
         open_source=True,
         license="Apache-2.0",
-        implemented=False,
+        implemented=True,
     ),
-    # Segmentation signals (pre-diarization, D24)
+    # Segmentation signals (run after transcription, in the segmentation stage, D24)
     _p(
         Component.SEGMENTATION_SIGNAL,
         "none",
@@ -212,18 +220,18 @@ _PROVIDERS: tuple[Provider, ...] = (
     _p(
         Component.SEGMENTATION_SIGNAL,
         "pyannote_segmentation_3",
-        "pyannote segmentation-3.0",
+        "pyannote segmentation-3.0 (audio: pauses and new voices)",
         open_source=True,
         license="MIT code; check weights",
-        implemented=False,
+        implemented=True,
     ),
     _p(
         Component.SEGMENTATION_SIGNAL,
         "sentence_transformers_multilingual",
-        "Multilingual sentence-transformers",
+        "Multilingual sentence-transformers (text: topic changes)",
         open_source=True,
         license="Apache-2.0",
-        implemented=False,
+        implemented=True,
     ),
     # LLM
     _p(
@@ -301,11 +309,27 @@ _GPU_INFO: dict[str, tuple[str, str]] = {
     ),
     "resemblyzer": ("none", "Small model, CPU only."),
     "silero_v5": ("none", "Tiny VAD model, CPU only."),
+    "pyannote_segmentation_3": (
+        "none",
+        "Open ONNX models through sherpa-onnx. CPU only, about 1 second per 18 seconds of audio.",
+    ),
+    "sentence_transformers_multilingual": (
+        "none",
+        "About 120M parameters, CPU only. Downloads about 470 MB on first use.",
+    ),
+    "parakeet": (
+        "optional",
+        "Runs on CPU through sherpa-onnx, about 1 second for 18 seconds of speech.",
+    ),
     "deepfilternet3": (
         "optional",
         "Runs on CPU. Runs in its own environment (numpy<2), see apps/denoiser.",
     ),
     "deepseek": ("none", "Hosted API. No local accelerator."),
+    "nemo_sortformer": (
+        "none",
+        "Runs on CPU through ONNX Runtime, about 20 seconds for 5 minutes of audio. 470 MB download.",
+    ),
     "nvidia_nim_llm": ("none", "Hosted API. No local accelerator."),
     "nvidia_nim_diarization": ("none", "Hosted API. No local accelerator."),
     "openai_compatible_open_weights": (

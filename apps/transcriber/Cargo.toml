@@ -1,0 +1,21 @@
+[package]
+name = "samaa-transcriber"
+version = "0.1.0"
+edition = "2021"
+description = "Runs one GGUF speech model on one WAV file and prints JSON. Used as an isolated subprocess by the API worker."
+
+[[bin]]
+name = "samaa-transcriber"
+path = "src/main.rs"
+
+[dependencies]
+transcribe-cpp = { version = "0.4.2", default-features = false }
+hound = "3"
+serde_json = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+transcribe-cpp = { version = "0.4.2", default-features = false, features = ["metal"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"

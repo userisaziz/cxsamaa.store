@@ -60,13 +60,16 @@ STAGES = [
 STAGE_PATH_TO_INDEX = {path: i for i, (path, _, _) in enumerate(STAGES)}
 
 
-def get_active_stages() -> list[tuple]:
+def get_active_stages(recording_id: str | None = None) -> list[tuple]:
     """Get pipeline stages, optionally excluding diarization.
-    
-    When enable_diarization=False, the diarization stage is removed from the pipeline.
-    This allows faster processing when speaker identification isn't needed.
+
+    The diarization stage runs when the run's settings choose a diarization
+    provider other than "none". Pass ``recording_id`` to use the settings pinned
+    to that run; without it the active settings are used.
     """
-    if settings.enable_diarization:
+    from src.services.pipeline_settings import diarization_enabled_sync
+
+    if diarization_enabled_sync(recording_id):
         return STAGES
     
     # Skip diarization stage (index 2)
@@ -144,7 +147,7 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
             enqueue_next=enqueue_stage_by_name,
         )
 
-    active_stages = get_active_stages()
+    active_stages = get_active_stages(recording_id)
     
     if stage_index >= len(active_stages):
         log_pipeline_complete(recording_id, len(active_stages))
@@ -205,17 +208,32 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
         with_run_context(func)(recording_id)
         _update_status(recording_id, status_label)
         log_stage_complete(recording_id, stage_name, len(active_stages), stage_index)
+        # Speech models are the largest memory users and later stages do not need
+        # them, so release them as soon as transcription is done.
+        if stage_name == "stt":
+            _release_models_safely()
 
         # Handle next stage enqueue
         if stage_index + 1 < len(active_stages):
             enqueue_next_stage_dev_or_prod(recording_id, pipeline_version, stage_index + 1)
         else:
             log_pipeline_complete(recording_id, len(active_stages))
+            _release_models_safely()
             logger.info("[%s] Pipeline completed", recording_id)
 
     except (PipelineHalted, Exception) as e:
         _handle_stage_failure(recording_id, stage_name, path, e, stage_index)
         raise
+
+
+def _release_models_safely() -> None:
+    """Free cached speech models. A failure here must never fail the run."""
+    try:
+        from src.ai.model_cache import release_models
+
+        release_models()
+    except Exception:  # memory release is best effort
+        logger.warning("Could not release cached models", exc_info=True)
 
 
 def _handle_stage_failure(recording_id: str, stage_name: str, path: str, error: Exception, stage_index: int) -> None:
@@ -310,11 +328,17 @@ def _enqueue_cloud_task(
     )
 
 
-def enqueue_first_stage(recording_id: str, pipeline_version: str = "v1") -> None:
-    """Kick off the pipeline from the FastAPI upload endpoint."""
+def enqueue_first_stage(
+    recording_id: str, pipeline_version: str = "v1", force_rerun: bool = False
+) -> None:
+    """Kick off the pipeline from the FastAPI upload endpoint.
+
+    ``force_rerun`` makes the run pick up the active settings again instead of
+    keeping the version pinned by an earlier run.
+    """
     if settings.app_env == "development":
         from src.workers.pipeline_worker import execute_stage
-        execute_stage.delay(recording_id, pipeline_version, 0, False)
+        execute_stage.delay(recording_id, pipeline_version, 0, force_rerun)
         logger.info("[%s] Enqueued first stage via Celery", recording_id)
     else:
         enqueue_next_stage_cloud_tasks(recording_id, pipeline_version, "/stage/preprocess")
@@ -347,7 +371,7 @@ def enqueue_next_stage_dev_or_prod(
     force_rerun: bool = False,
 ) -> None:
     """Handle next stage enqueue for both dev and prod environments."""
-    active_stages = get_active_stages()
+    active_stages = get_active_stages(recording_id)
     
     if settings.app_env == "development":
         enqueue_next_stage_celery(recording_id, pipeline_version, next_index, force_rerun)

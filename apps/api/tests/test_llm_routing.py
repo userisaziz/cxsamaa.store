@@ -46,14 +46,18 @@ def test_context_with_hosted_llm_uses_default_client():
 
 
 def test_chat_completion_routes_to_the_run_llm():
+    """The run's admin settings decide sampling for the open-weight brain."""
     fake = MagicMock()
     fake.chat.return_value = "routed"
+    fake.default_temperature = 0.2
+    fake.default_max_tokens = 512
     with patch.object(llm_context, "current_run_llm", return_value=fake):
         out = NVIDIAClient().chat_completion(
-            [{"role": "user", "content": "hi"}], temperature=0.2
+            [{"role": "user", "content": "hi"}], temperature=0.9, max_tokens=4096
         )
     assert out == "routed"
     assert fake.chat.call_args.kwargs["temperature"] == 0.2
+    assert fake.chat.call_args.kwargs["max_tokens"] == 512
 
 
 def test_llm_errors_surface_as_the_existing_error_type():

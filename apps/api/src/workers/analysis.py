@@ -4,6 +4,7 @@ import uuid
 
 from src.ai.analyzer import analyze_conversation as analyze_conversation_ai
 from src.ai.analyzer import MIN_CONFIDENCE_THRESHOLD
+from src.workers.pipeline_control import PipelineHalted
 from src.config import settings
 from src.models.conversation import Conversation, ConversationAnalysis
 from src.models.recording import RecordingStatus
@@ -151,6 +152,9 @@ def analyze_conversations(recording_id: str) -> str:
     Returns:
         recording_id for the next pipeline stage
     """
+    from src.services.pipeline_settings import get_run_settings_sync
+
+    min_confidence = get_run_settings_sync(recording_id).analysis_min_confidence
     logger.info("[%s] Starting conversation analysis", recording_id)
     _update_recording_status_sync(recording_id, RecordingStatus.ANALYZING)
 
@@ -188,19 +192,19 @@ def analyze_conversations(recording_id: str) -> str:
                 continue
 
             # Analyze conversation
-            analysis = analyze_conversation_ai(segments)
+            analysis = analyze_conversation_ai(segments, min_confidence=min_confidence)
             if analysis is None:
                 logger.warning("[%s] Analysis failed for conversation %s", recording_id, conv_id)
                 failed_count += 1
                 continue
 
             # Check confidence threshold before storing
-            if analysis.get("confidence", 0) < MIN_CONFIDENCE_THRESHOLD:
+            if analysis.get("confidence", 0) < min_confidence:
                 logger.warning(
                     "[%s] Analysis confidence %d%% below threshold %d%% — skipping",
                     recording_id,
                     analysis.get("confidence"),
-                    MIN_CONFIDENCE_THRESHOLD,
+                    min_confidence,
                 )
                 failed_count += 1
                 continue
@@ -230,12 +234,26 @@ def analyze_conversations(recording_id: str) -> str:
             len(conversations),
         )
         
+        # A run with no usable analysis must not look finished.
+        if conversations and analyzed_count == 0:
+            from src.workers.pipeline_control import fail_and_halt
+
+            fail_and_halt(
+                recording_id,
+                f"Analysis gave no result for any of {len(conversations)} "
+                f"conversations. Either the language model failed or every result "
+                f"was below the minimum confidence of {min_confidence}. Check the "
+                "language model in Settings, or lower the minimum confidence.",
+            )
+
         # Mark stage complete in pipeline_state
         from src.services.pipeline_state import mark_stage_complete_sync
         mark_stage_complete_sync(recording_id, "analyze")
 
         return recording_id
 
+    except PipelineHalted:
+        raise
     except Exception as exc:
         logger.error("[%s] Analysis failed: %s", recording_id, exc, exc_info=True)
         _update_recording_status_sync(recording_id, RecordingStatus.FAILED, str(exc))

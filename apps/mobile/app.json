@@ -12,13 +12,19 @@
     "ios": {
       "bundleIdentifier": "store.cxsamaa.mobile",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Record voice samples to enrol your voiceprint."
+        "NSMicrophoneUsageDescription": "Record voice samples and your sales conversations.",
+        "UIBackgroundModes": [
+          "audio"
+        ]
       }
     },
     "android": {
       "package": "store.cxsamaa.mobile",
       "permissions": [
-        "RECORD_AUDIO"
+        "RECORD_AUDIO",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_MICROPHONE",
+        "POST_NOTIFICATIONS"
       ]
     },
     "web": {

@@ -28,6 +28,16 @@ PROVIDERS: dict[str, tuple[str, str, str]] = {
         "transcribe_audio_mlx_whisper",
         "MLX Whisper",
     ),
+    "parakeet": (
+        "src.ai.stt_parakeet",
+        "transcribe_audio_parakeet",
+        "NVIDIA Parakeet TDT (sherpa-onnx)",
+    ),
+    "local_model": (
+        "src.ai.stt_local",
+        "transcribe_local",
+        "Speech model from the catalog",
+    ),
 }
 
 # Admin-selected provider key (pipeline_config registry) -> PROVIDERS key.
@@ -36,6 +46,8 @@ PIPELINE_STT_KEYS: dict[str, str] = {
     "nvidia_riva": "riva",
     "faster_whisper": "faster_whisper",
     "mlx_whisper": "mlx_whisper",
+    "parakeet": "parakeet",
+    "local_model": "local_model",
 }
 
 
@@ -45,6 +57,8 @@ def _faster_whisper_options(active) -> dict[str, Any]:
         "device": active.stt_device,
         "compute_type": active.stt_compute_type,
         "language": active.stt_language,
+        "beam_size": active.stt_beam_size,
+        "initial_prompt": active.stt_initial_prompt,
     }
 
 
@@ -53,6 +67,10 @@ def _primary_options(primary: str, active) -> dict[str, Any] | None:
         return _faster_whisper_options(active)
     if primary == "mlx_whisper":
         return {"model_size": active.stt_model, "language": active.stt_language}
+    if primary == "parakeet":
+        return {"language": active.stt_language}
+    if primary == "local_model":
+        return {"name": active.stt_model, "language": active.stt_language}
     return None
 
 

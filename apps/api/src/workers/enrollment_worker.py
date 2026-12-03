@@ -20,6 +20,24 @@ def average_embedding(vectors: list[np.ndarray]) -> np.ndarray:
     return (mean / (np.linalg.norm(mean) or 1.0)).astype(np.float32)
 
 
+# Each sample must sound like the average of all samples. Measured on synthetic
+# voices: one speaker stays at 0.96 or above, a different voice among five drops to
+# about 0.68, and two mixed voices give 0.79 to 0.92. Tune it on real recordings.
+MIN_SAMPLE_CONSISTENCY = 0.85
+
+
+def consistency_check(vectors: list) -> tuple[bool, list[float]]:
+    """Whether every sample is close to the average voice, and each sample's score."""
+    stack = np.asarray(vectors, dtype=np.float32)
+    mean = stack.mean(axis=0)
+    norm = np.linalg.norm(mean)
+    scores = [
+        float(np.dot(v, mean) / (np.linalg.norm(v) * norm)) if norm else 0.0
+        for v in stack
+    ]
+    return all(s >= MIN_SAMPLE_CONSISTENCY for s in scores), scores
+
+
 def compute_enrollment_sync(voiceprint_id: str) -> str:
     """Download samples, extract embeddings, store the voiceprint. Returns status."""
     import uuid
@@ -44,6 +62,16 @@ def compute_enrollment_sync(voiceprint_id: str) -> str:
                     vectors.append(np.asarray(vec, dtype=np.float32))
             if not vectors:
                 raise RuntimeError("No usable embeddings from the samples")
+            consistent, scores = consistency_check(vectors)
+            if not consistent:
+                odd = [
+                    i + 1 for i, s in enumerate(scores) if s < MIN_SAMPLE_CONSISTENCY
+                ]
+                raise RuntimeError(
+                    "The samples do not sound like one person "
+                    f"(sample {', '.join(map(str, odd))} differs). "
+                    "Record every sample in your own voice."
+                )
             mean = average_embedding(vectors)
             vp.voiceprint_bytes = mean.tobytes()
             vp.status = "enrolled"
@@ -51,7 +79,9 @@ def compute_enrollment_sync(voiceprint_id: str) -> str:
         except Exception as exc:  # noqa: BLE001 - recorded on the row, not raised
             logger.error("Enrollment %s failed: %s", voiceprint_id, exc)
             vp.status = "failed"
-            vp.notes = f"failed: {exc}"
+            # Keep the sample keys in notes so a retry can still find the audio.
+            kept = "\n".join(sample_keys_of(vp))
+            vp.notes = "\n".join(x for x in (kept, f"error: {exc}") if x)
         session.commit()
         return vp.status
 

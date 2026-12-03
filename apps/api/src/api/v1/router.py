@@ -18,7 +18,10 @@ from src.api.v1.stores import router as stores_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 
+from src.api.v1.model_catalog import router as model_catalog_router
+
 api_v1_router.include_router(auth_router)
+api_v1_router.include_router(model_catalog_router)
 api_v1_router.include_router(brands_router)
 api_v1_router.include_router(stores_router)
 api_v1_router.include_router(salespeople_router)

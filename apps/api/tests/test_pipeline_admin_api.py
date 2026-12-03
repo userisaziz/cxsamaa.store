@@ -81,9 +81,16 @@ def test_put_valid_settings_saves_and_returns_new_version(
     assert mock_save.await_args.kwargs["actor_id"] == operator_session.id
 
 
-def test_put_not_implemented_provider_is_rejected(test_client, operator_session):
+def test_put_not_implemented_provider_is_rejected(test_client, operator_session, monkeypatch):
+    from src.pipeline_config import registry
+
+    key = (registry.Component.DIARIZATION, "planned_engine")
+    monkeypatch.setitem(
+        registry._BY_KEY, key,
+        registry.Provider(key[0], "planned_engine", "Planned", True, "n/a", False),
+    )
     body = PipelineSettings().model_dump()
-    body["stt_provider"] = "parakeet"
+    body["diarization_provider"] = "planned_engine"
     with patch("src.api.v1.pipeline_admin.save_settings", new=AsyncMock()) as mock_save:
         resp = test_client.put(f"{BASE}/settings", json=body)
     assert resp.status_code == 422

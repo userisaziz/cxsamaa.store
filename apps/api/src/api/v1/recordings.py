@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 import logging
 
@@ -5,9 +6,9 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import FileResponse
 
-from src.api.deps import require_authenticated, require_brand_admin_up, require_operator_up, require_salesperson_up
+from src.api.deps import require_authenticated, require_brand_admin_up, require_operator_up, require_salesperson_up, require_uploader
 from src.database import get_db
-from src.models.user import User
+from src.models.user import User, UserRole
 from src.schemas.recording import (
     PaginatedRecordingsResponse,
     RecordingResponse,
@@ -55,6 +56,12 @@ async def list_recordings_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_authenticated),
 ):
+    # A salesperson sees only their own recordings, whatever filter they send.
+    if _user.role == UserRole.SALESPERSON:
+        if not _user.salesperson_id:
+            raise HTTPException(status_code=403, detail="No salesperson record linked to this account")
+        salesperson_id = str(_user.salesperson_id)
+
     date_from_dt = None
     date_to_dt = None
     if date_from:
@@ -85,12 +92,16 @@ async def upload_recording_endpoint(
     salesperson_id: str = Form(...),
     recorded_at: str | None = Form(None),
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(require_operator_up),
+    user: User = Depends(require_uploader),
 ):
     """Legacy endpoint: Upload via server proxy (kept for backwards compatibility).
     
     For large files, use /presign-upload instead for direct-to-R2 upload.
     """
+    # A salesperson may upload only for their own salesperson record.
+    if user.role == UserRole.SALESPERSON and str(user.salesperson_id) != salesperson_id:
+        raise HTTPException(status_code=403, detail="Salespeople can only upload their own recordings")
+
     recorded_at_dt = None
     if recorded_at:
         try:
@@ -117,7 +128,7 @@ async def upload_recording_endpoint(
 async def presign_upload_endpoint(
     body: PresignedUploadRequest,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(require_operator_up),
+    user: User = Depends(require_uploader),
 ):
     """Generate a pre-signed URL for direct browser-to-R2 upload.
     
@@ -129,6 +140,20 @@ async def presign_upload_endpoint(
     2. Frontend PUTs file directly to upload_url (R2)
     3. Frontend calls /confirm-upload with recording_id
     """
+    # A salesperson may upload only for their own salesperson record.
+    if user.role == UserRole.SALESPERSON and str(user.salesperson_id) != body.salesperson_id:
+        raise HTTPException(status_code=403, detail="Salespeople can only upload their own recordings")
+
+    # Local storage cannot hand out an upload address. Refuse before creating a
+    # recording, so the caller can send the file through /recordings/upload instead.
+    from src.config import settings as app_settings
+
+    if app_settings.storage_backend == "local":
+        raise HTTPException(
+            status_code=409,
+            detail="Direct upload is not available with local storage. Use /recordings/upload.",
+        )
+
     try:
         result = await generate_presigned_upload_url(
             db=db,
@@ -147,13 +172,19 @@ async def confirm_upload_endpoint(
     recording_id: str,
     body: ConfirmUploadRequest,
     db: AsyncSession = Depends(get_db),
-    _user: User = Depends(require_operator_up),
+    user: User = Depends(require_uploader),
 ):
     """Confirm a direct-to-R2 upload and start the processing pipeline.
     
     Called by the frontend after successfully uploading a file directly to R2
     using a pre-signed URL.
     """
+    # A salesperson may confirm only a recording uploaded for themselves.
+    if user.role == UserRole.SALESPERSON:
+        owned = await get_recording(db, recording_id)
+        if owned is None or str(owned.salesperson_id) != str(user.salesperson_id):
+            raise HTTPException(status_code=403, detail="Salespeople can only confirm their own recordings")
+
     try:
         result = await confirm_upload(
             db=db,
@@ -212,6 +243,22 @@ async def start_pipeline_endpoint(
                    f"Complete the upload first.",
         )
     
+    # A forced rerun must redo every stage, so forget which ones finished.
+    if force_rerun:
+        from sqlalchemy.orm.attributes import flag_modified
+
+        state = dict(recording.pipeline_state or {})
+        state.update(
+            completed_stages=[],
+            stage_timestamps={},
+            failed_stage=None,
+            error_message=None,
+            current_stage="UPLOADED",
+        )
+        recording.pipeline_state = state
+        flag_modified(recording, "pipeline_state")
+        await db.commit()
+
     # Reset any non-terminal status to UPLOADED before starting pipeline
     # This handles recovery from stuck intermediate states (PREPROCESSING, TRANSCRIBING, etc.)
     processing_statuses = [
@@ -235,21 +282,18 @@ async def start_pipeline_endpoint(
         "current_stage": "QUEUED",
         "last_updated_by": str(user.id)
     })
-    
+
     # Commit before dispatching pipeline to avoid race condition
     await db.commit()
-    
+
     # Start pipeline (dev: run directly, prod: enqueue via Cloud Tasks)
     try:
         if settings.app_env == "development":
-            from src.workers.pipeline import run_stage
-            import threading
-            thread = threading.Thread(
-                target=run_stage,
-                args=(recording_id, settings.pipeline_version, 0, force_rerun),
-                daemon=True,
-            )
-            thread.start()
+            # Stages run in the Celery worker, not in this API process, so the
+            # API stays small and model memory is freed with the worker.
+            from src.workers.pipeline import enqueue_first_stage
+
+            enqueue_first_stage(recording_id, settings.pipeline_version, force_rerun)
         else:
             from src.workers.pipeline import enqueue_first_stage
             enqueue_first_stage(recording_id, settings.pipeline_version)
@@ -664,6 +708,90 @@ async def get_active_pipeline_recordings(
         }
         for r in recordings
     ]
+
+
+@router.get("/{recording_id}/chunks")
+async def get_recording_chunks(
+    recording_id: str,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_authenticated),
+):
+    """Chunk boundaries from preprocessing, for the admin chunk view."""
+    from src.services.recording_views import chunk_rows
+
+    recording = await get_recording(db, recording_id)
+    if not recording:
+        raise HTTPException(status_code=404, detail="Recording not found")
+    manifest = recording.chunk_manifest or {}
+    return {
+        "needs_chunking": bool(manifest.get("needs_chunking", False)),
+        "duration_seconds": round((manifest.get("duration_ms") or 0) / 1000, 3),
+        "chunks": chunk_rows(manifest),
+    }
+
+
+@router.get("/{recording_id}/pipeline-detail")
+async def get_recording_pipeline_detail(
+    recording_id: str,
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_authenticated),
+):
+    """VAD regions, chunks, speaker turns with roles, words and per-speaker totals."""
+    from src.services.pipeline_detail import build_pipeline_detail
+
+    try:
+        rid = uuid.UUID(recording_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Recording not found") from exc
+    detail = await build_pipeline_detail(db, rid)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Recording not found")
+    return detail
+
+
+@router.get("/{recording_id}/waveform")
+async def get_recording_waveform(
+    recording_id: str,
+    bins: int = Query(600, ge=10, le=2000),
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_authenticated),
+):
+    """Amplitude peaks of the original upload, for the waveform view. Computed on request."""
+    import asyncio
+    import os
+    import tempfile
+
+    from src.services.recording_views import clamp_bins, decode_to_pcm, peaks_from_pcm
+
+    recording = await get_recording(db, recording_id)
+    if not recording:
+        raise HTTPException(status_code=404, detail="Recording not found")
+
+    storage = get_storage()
+    cleanup = None
+    if hasattr(storage, "base_dir"):
+        path = storage.base_dir / recording.file_url
+        if not path.exists():
+            raise HTTPException(status_code=404, detail="Audio file not found")
+        source = str(path)
+    else:
+        data = await storage.download(recording.file_url)
+        tmp = tempfile.NamedTemporaryFile(suffix=".audio", delete=False)
+        tmp.write(data)
+        tmp.close()
+        source = cleanup = tmp.name
+
+    try:
+        pcm = await asyncio.to_thread(decode_to_pcm, source)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=422, detail=f"Could not decode audio: {exc}") from exc
+    finally:
+        if cleanup and os.path.exists(cleanup):
+            os.unlink(cleanup)
+
+    bins = clamp_bins(bins)
+    duration = round(len(pcm) / 2 / 8000, 3)
+    return {"duration_seconds": duration, "bins": bins, "peaks": peaks_from_pcm(pcm, bins)}
 
 
 @router.get("/{recording_id}/audio")

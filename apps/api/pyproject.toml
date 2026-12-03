@@ -28,6 +28,10 @@ dependencies = [
     "av>=13.1,<14",
     "mlx-whisper>=0.4.3 ; sys_platform == 'darwin'",
     "croniter>=7.0.0",
+    "sherpa-onnx>=2.0.3",
+    "onnxruntime>=1.18",
+    "resemblyzer>=0.1.4",
+    "sentence-transformers>=6.3.0",
 ]
 
 [project.optional-dependencies]

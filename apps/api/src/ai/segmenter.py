@@ -92,6 +92,7 @@ _COMPILED_QUESTION = [re.compile(p, re.IGNORECASE) for p in DIRECT_QUESTION_PATT
 def segment_conversations(
     transcript_segments: list[dict[str, Any]],
     silence_gaps: list[tuple[float, float]] | None = None,
+    boundary_hints: list[Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Segment a flat list of transcript segments into discrete conversations.
 
@@ -121,7 +122,8 @@ def segment_conversations(
 
     # Step 1: Try LLM-based segmentation first (handles single-segment, multi-speaker,
     # and continuous speech cases that deterministic rules miss)
-    conversations = _llm_segmentation(transcript_segments)
+    hints = boundary_hints or []
+    conversations = _llm_segmentation(transcript_segments, hints)
     if conversations:
         logger.info(f"LLM segmentation produced {len(conversations)} conversations")
         return conversations
@@ -129,7 +131,11 @@ def segment_conversations(
     logger.info("LLM segmentation returned 0 conversations — falling back to deterministic rules")
 
     # Step 2: Fallback to deterministic rules (silence gaps, greetings, farewells)
-    boundaries = _find_boundaries(transcript_segments, silence_gaps or [])
+    boundaries = _find_boundaries(
+        transcript_segments,
+        silence_gaps or [],
+        {h.after_index for h in hints},
+    )
 
     # Step 2b: Merge adjacent farewell+greeting boundaries.
     boundaries = _merge_farewell_greeting_boundaries(
@@ -155,6 +161,7 @@ def segment_conversations(
 def _find_boundaries(
     segments: list[dict],
     silence_gaps: list[tuple[float, float]],
+    hinted: set[int] | None = None,
 ) -> list[int]:
     """Find indices where conversation boundaries occur.
 
@@ -205,6 +212,11 @@ def _find_boundaries(
                     is_boundary = True
                     logger.debug(f"  Boundary at segment {i}: preprocessing silence gap {gap_duration:.1f}s")
                     break
+
+        # Rule 5: a segmentation signal (audio or text) suggested a boundary here
+        if hinted and i in hinted:
+            is_boundary = True
+            logger.debug(f"  Boundary at segment {i}: segmentation signal hint")
 
         if is_boundary:
             boundaries.append(i)
@@ -352,8 +364,23 @@ def _text_matches_patterns(text: str, patterns: list[str]) -> bool:
     return False
 
 
+def _hint_block(segments: list[dict[str, Any]], hints: list[Any]) -> str:
+    """Prompt text that lists where a segmentation signal suspects a new customer."""
+    if not hints:
+        return ""
+    lines = []
+    for h in hints:
+        seg = segments[h.after_index]
+        lines.append(f"- after {seg['end']:.1f}s ({h.reason.replace('_', ' ')})")
+    return (
+        "SIGNALS FROM AUDIO AND TEXT ANALYSIS (suggested points where a new customer "
+        "may begin; use them as evidence, not as orders):\n" + "\n".join(lines) + "\n\n"
+    )
+
+
 def _llm_segmentation(
     transcript_segments: list[dict[str, Any]],
+    hints: list[Any] | None = None,
 ) -> list[dict[str, Any]]:
     """LLM-based intelligent conversation segmentation.
 
@@ -408,7 +435,7 @@ CRITICAL RULES FOR DETECTING CONVERSATIONS:
    - Transaction completions: payment discussion, wrapping items, final price agreement = conversation ending
    - Speaker changes: new voice pattern asking unrelated questions = new conversation starting
 
-TRANSCRIPT:
+{_hint_block(transcript_segments, hints or [])}TRANSCRIPT:
 {full_text}
 
 Respond in JSON format:
@@ -521,7 +548,8 @@ Focus on speaker changes, topic shifts, transaction patterns, and contextual flo
 
     except Exception as e:
         logger.error(f"LLM segmentation failed: {e}", exc_info=True)
-        # Fallback: create single conversation from entire recording
-        logger.warning("Creating single conversation from entire recording as fallback")
-        single_conv = _make_single_conversation(transcript_segments)
-        return [single_conv] if single_conv else []
+        # Return nothing so the caller falls back to the deterministic rules, which
+        # use silences, greetings, farewells and any segmentation-signal hints. The
+        # rules still give one conversation when they find no boundary.
+        logger.warning("Falling back to rule-based segmentation")
+        return []

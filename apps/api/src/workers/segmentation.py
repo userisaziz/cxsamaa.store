@@ -100,6 +100,35 @@ from src.workers.retry import pipeline_retry
 
 
 @pipeline_retry
+def _signal_hints(recording_id: str, segments: list[dict]) -> list:
+    """Boundary hints from the run's segmentation signal, or none.
+
+    The signal only adds evidence, so a failure here is logged and the run goes on
+    with the base rules.
+    """
+    from src.ai.segmentation_signal import hints_from_audio, hints_from_text
+    from src.services.pipeline_settings import get_run_settings_sync
+    from src.storage.local import get_storage
+
+    cfg = get_run_settings_sync(recording_id)
+    provider = cfg.segmentation_signal_provider
+    if provider == "none":
+        return []
+    try:
+        if provider == "pyannote_segmentation_3":
+            audio = get_storage().download_sync(f"preprocessed/{recording_id}/audio.wav")
+            hints = hints_from_audio(audio, segments, cfg.segmentation_min_pause_seconds)
+        elif provider == "sentence_transformers_multilingual":
+            hints = hints_from_text(segments, cfg.segmentation_topic_threshold)
+        else:
+            return []
+    except Exception:
+        logger.warning("[%s] Segmentation signal %s failed; using base rules", recording_id, provider, exc_info=True)
+        return []
+    logger.info("[%s] Segmentation signal %s gave %d hints: %s", recording_id, provider, len(hints), [(h.after_index, h.reason) for h in hints])
+    return hints
+
+
 def segment_conversations(recording_id: str) -> str:
     """Segment recording into discrete customer conversations.
 
@@ -132,7 +161,12 @@ def segment_conversations(recording_id: str) -> str:
             logger.info("[%s] Using %d silence gaps from preprocessing", recording_id, len(silence_gaps))
 
         # Run segmentation
-        conversations = segment_conversations_ai(labeled_segments, silence_gaps=silence_gaps if silence_gaps else None)
+        hints = _signal_hints(recording_id, labeled_segments)
+        conversations = segment_conversations_ai(
+            labeled_segments,
+            silence_gaps=silence_gaps if silence_gaps else None,
+            boundary_hints=hints,
+        )
 
         if not conversations:
             logger.warning("[%s] No conversations detected after segmentation", recording_id)

@@ -6,6 +6,7 @@ with idempotency checks for granular stage tracking and recovery.
 import logging
 from datetime import datetime, timezone
 
+from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
@@ -81,6 +82,7 @@ async def mark_stage_complete(db: AsyncSession, recording_id: str, stage_name: s
     
     recording.mark_stage_complete(stage_name)
     recording.pipeline_state["last_updated_by"] = updated_by
+    flag_modified(recording, "pipeline_state")
     await db.flush()
     await db.refresh(recording)
     
@@ -99,11 +101,13 @@ async def mark_stage_failed(db: AsyncSession, recording_id: str, stage_name: str
     
     recording.mark_stage_failed(stage_name, error)
     recording.pipeline_state["last_updated_by"] = updated_by
+    flag_modified(recording, "pipeline_state")
     
     # Increment retry count for this stage
     retry_count = recording.pipeline_state.get("retry_count", {})
     retry_count[stage_name] = retry_count.get(stage_name, 0) + 1
     recording.pipeline_state["retry_count"] = retry_count
+    flag_modified(recording, "pipeline_state")
     
     await db.flush()
     await db.refresh(recording)
@@ -223,6 +227,7 @@ def mark_stage_complete_sync(recording_id: str, stage_name: str, updated_by: str
         
         recording.mark_stage_complete(stage_name)
         recording.pipeline_state["last_updated_by"] = updated_by
+        flag_modified(recording, "pipeline_state")
         session.commit()
         
         logger.info("[%s] Marked stage '%s' as completed (sync)", recording_id, stage_name)
@@ -244,11 +249,13 @@ def mark_stage_failed_sync(recording_id: str, stage_name: str, error: str, updat
         
         recording.mark_stage_failed(stage_name, error)
         recording.pipeline_state["last_updated_by"] = updated_by
+        flag_modified(recording, "pipeline_state")
         
         # Increment retry count
         retry_count = recording.pipeline_state.get("retry_count", {})
         retry_count[stage_name] = retry_count.get(stage_name, 0) + 1
         recording.pipeline_state["retry_count"] = retry_count
+        flag_modified(recording, "pipeline_state")
         
         session.commit()
         

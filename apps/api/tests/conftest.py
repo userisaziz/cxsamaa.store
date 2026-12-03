@@ -45,6 +45,7 @@ def sample_user():
     user.role = UserRole.SALESPERSON
     user.brand_id = uuid.uuid4()
     user.store_id = uuid.uuid4()
+    user.salesperson_id = uuid.uuid4()
     user.password_hash = "$2b$12$LQvRlCUmKJz.0XyRz3qWGOvBvQ8xYz9kR0pLmN2oQ3rS4tU5vW6x"
     user.is_active = True
     return user

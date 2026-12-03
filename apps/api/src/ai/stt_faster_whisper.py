@@ -78,6 +78,8 @@ def transcribe_audio_faster_whisper(
     device: str = "cpu",
     compute_type: str = "int8",
     language: Optional[str] = None,
+    beam_size: int = 5,
+    initial_prompt: Optional[str] = None,
 ) -> dict[str, Any]:
     """Transcribe audio bytes with a local faster-whisper model."""
     model = get_model(model_size, device, compute_type)
@@ -88,6 +90,8 @@ def transcribe_audio_faster_whisper(
         segments, _info = model.transcribe(
             path,
             language=language,
+            beam_size=beam_size,
+            initial_prompt=initial_prompt or None,
             word_timestamps=True,
             vad_filter=False,  # VAD already ran in preprocessing
         )

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from src.models.conversation import Conversation, ConversationAnalysis
+from src.services.audio_format import short_format
 from src.models.recording import Recording, RecordingStatus
 from src.models.transcript import TranscriptSegment, SpeakerRole, SpeakerRoleCorrection
 from src.schemas.recording import (
@@ -157,7 +158,7 @@ async def upload_recording(
         file_url=file_url,
         file_size=file_size,
         duration_seconds=None,
-        format=file.content_type,
+        format=short_format(file.content_type, file.filename),
         status=RecordingStatus.UPLOADED,
         recorded_at=recorded_at,
     )

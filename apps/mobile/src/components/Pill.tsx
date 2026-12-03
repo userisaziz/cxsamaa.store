@@ -8,12 +8,13 @@ interface Props extends Omit<PressableProps, "style" | "children"> {
   variant?: Variant;
 }
 
-/** The brand button: an ink pill for the primary action, a hairline outline for the rest. */
+/** ElevenLabs buttons: a near-black ink pill for the primary action, a transparent outline pill for the rest. */
 export function Pill({ label, variant = "outline", disabled, ...rest }: Props) {
   const primary = variant === "primary";
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       style={({ pressed }) => [
         styles.base,
@@ -36,11 +37,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  primary: { backgroundColor: colors.primaryPill },
-  outline: { borderWidth: 1, borderColor: colors.hairlineStrong, backgroundColor: "transparent" },
-  disabled: { opacity: 0.4 },
+  primary: { backgroundColor: colors.primary },
+  outline: { borderWidth: 1, borderColor: colors.ruleStrong, backgroundColor: "transparent" },
+  disabled: { opacity: 0.45 },
   pressed: { opacity: 0.85 },
-  label: { fontSize: 15, fontWeight: "500", fontFamily: fonts.body },
-  labelPrimary: { color: colors.onPrimary },
+  label: { fontSize: 16, fontWeight: "500", fontFamily: fonts.body },
+  labelPrimary: { color: colors.accentInk },
   labelOutline: { color: colors.ink },
 });

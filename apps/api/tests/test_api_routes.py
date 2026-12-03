@@ -25,6 +25,8 @@ def auth_client(mock_db):
     mock_user.role = UserRole.SALESPERSON
     mock_user.brand_id = uuid.uuid4()
     mock_user.store_id = uuid.uuid4()
+    # A salesperson is limited to their own recordings, so the link must be real.
+    mock_user.salesperson_id = uuid.uuid4()
     mock_user.is_active = True
 
     def override_get_db():

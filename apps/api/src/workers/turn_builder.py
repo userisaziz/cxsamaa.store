@@ -101,8 +101,9 @@ def build_conversation_turns(recording_id: str) -> str:
         logger.info("[%s] Building turns from %d words", recording_id, len(word_transcripts))
         
         # Log if diarization was skipped (all speakers will be UNKNOWN)
-        from src.config import settings
-        if not settings.enable_diarization:
+        from src.services.pipeline_settings import diarization_enabled_sync
+
+        if not diarization_enabled_sync(recording_id):
             logger.info(
                 "[%s] Pyannote diarization disabled — using STT-level speaker labels "
                 "from Deepgram built-in diarizer",

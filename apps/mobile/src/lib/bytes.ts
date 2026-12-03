@@ -17,3 +17,13 @@ export function base64ToBytes(b64: string): Uint8Array {
   }
   return Uint8Array.from(out);
 }
+
+/** Base64 of raw bytes, for JSON bodies. Built in chunks so large samples do not overflow the stack. */
+export function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return globalThis.btoa(binary);
+}

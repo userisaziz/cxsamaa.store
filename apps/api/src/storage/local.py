@@ -37,6 +37,12 @@ class LocalStorage(StorageBackend):
         file_path.write_bytes(file_data)
         return destination
 
+    def download_file_sync(self, source: str, dest_path: str) -> None:
+        """Copy a stored file to dest_path without loading it into memory."""
+        import shutil
+
+        shutil.copyfile(self.base_dir / source, dest_path)
+
     def download_sync(self, source: str) -> bytes:
         file_path = self.base_dir / source
         return file_path.read_bytes()

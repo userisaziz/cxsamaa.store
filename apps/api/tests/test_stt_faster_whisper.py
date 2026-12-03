@@ -64,6 +64,8 @@ def test_dispatcher_routes_to_faster_whisper_with_admin_options():
         device="cpu",
         compute_type="int8",
         language="en",
+        beam_size=5,
+        initial_prompt=None,
     )
 
 

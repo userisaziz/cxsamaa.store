@@ -42,11 +42,26 @@ def with_run_context(func: Callable[[str], None]) -> Callable[[str], None]:
     return wrapper
 
 
-def _make_client(base_url: str, model: str, api_key: str) -> OpenAICompatibleLLM:
-    key = (base_url, model)
+def _make_client(
+    base_url: str,
+    model: str,
+    api_key: str,
+    *,
+    timeout: float,
+    temperature: float,
+    max_tokens: int,
+) -> OpenAICompatibleLLM:
+    key = (base_url, model, timeout, temperature, max_tokens)
     with _lock:
         if key not in _clients:
-            _clients[key] = OpenAICompatibleLLM(base_url, model, api_key=api_key)
+            _clients[key] = OpenAICompatibleLLM(
+                base_url,
+                model,
+                api_key=api_key,
+                timeout=timeout,
+                default_temperature=temperature,
+                default_max_tokens=max_tokens,
+            )
         return _clients[key]
 
 
@@ -55,10 +70,17 @@ def current_run_llm() -> OpenAICompatibleLLM | None:
     recording_id = _current_recording.get()
     if recording_id is None:
         return None
-    from src.config import settings as env
+    from src.services.llm_catalog import resolve_api_key
     from src.services.pipeline_settings import get_run_settings_sync
 
     active = get_run_settings_sync(recording_id)
     if active.llm_provider != "openai_compatible_open_weights":
         return None
-    return _make_client(active.llm_base_url, active.llm_model, env.llm_open_api_key)
+    return _make_client(
+        active.llm_base_url,
+        active.llm_model,
+        resolve_api_key(active.llm_base_url, active.llm_model),
+        timeout=float(active.llm_timeout_seconds),
+        temperature=active.llm_temperature,
+        max_tokens=active.llm_max_tokens,
+    )

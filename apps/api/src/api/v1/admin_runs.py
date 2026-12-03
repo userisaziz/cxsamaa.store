@@ -18,6 +18,7 @@ from src.database import get_db
 from src.models.recording import Recording, RecordingStatus
 from src.models.user import User
 from src.orchestration.checkpointer import make_postgres_checkpointer
+from src.services.pipeline_settings import diarization_enabled_sync
 from src.orchestration.stages import graph_stage_names
 from src.schemas.admin_runs import (
     RawObjectOut,
@@ -39,7 +40,7 @@ def _process_controller() -> RunController:
     """One controller per process: one Postgres connection, setup() run once."""
     return build_controller(
         make_postgres_checkpointer(settings.database_url_sync),
-        graph_stage_names(settings.enable_diarization),
+        graph_stage_names(diarization_enabled_sync()),
     )
 
 

@@ -1,3 +1,4 @@
+import pytest
 """Stage names and the D24 order used by the LangGraph pipeline."""
 
 from src.orchestration.stages import ALL_STAGE_NAMES, GRAPH_ORDER, graph_stage_names
@@ -27,9 +28,13 @@ def test_disabled_diarization_is_removed_without_reordering_the_rest():
     assert names == [n for n in GRAPH_ORDER if n != "diarization"]
 
 
-def test_langgraph_stage_tuples_follow_the_graph_order():
-    from src.config import settings
+@pytest.mark.parametrize("enabled", [True, False])
+def test_langgraph_stage_tuples_follow_the_graph_order(monkeypatch, enabled):
+    """The stage list follows the settings' diarization choice, not an env flag."""
+    from src.services import pipeline_settings
     from src.workers.pipeline import langgraph_stages
 
+    monkeypatch.setattr(pipeline_settings, "diarization_enabled_sync", lambda rid=None: enabled)
     names = [path.rsplit("/", 1)[-1] for path, _, _ in langgraph_stages()]
-    assert names == graph_stage_names(settings.enable_diarization)
+    assert names == graph_stage_names(enabled)
+    assert ("diarization" in names) is enabled

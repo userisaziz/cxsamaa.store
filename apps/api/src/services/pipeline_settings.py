@@ -11,10 +11,11 @@ import uuid
 from dataclasses import dataclass
 from functools import lru_cache
 
-from sqlalchemy import desc, select, update
+from sqlalchemy import desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.pipeline_settings import AdminAuditLog, PipelineSettingsVersion
+from src.models.recording import Recording
 from src.pipeline_config.settings import PipelineSettings
 
 
@@ -97,6 +98,57 @@ async def save_settings(
     return ActiveSettings(version=next_version, settings=settings)
 
 
+class SettingsError(Exception):
+    """A change that is not allowed; the message says why."""
+
+
+async def delete_version(
+    db: AsyncSession, version: int, actor_id: uuid.UUID | None
+) -> None:
+    """Delete an inactive version that no recording ran with.
+
+    The active version is never deleted. A version that a recording pinned is
+    kept, because that run's settings must stay reproducible. The delete is
+    audited.
+    """
+    row = (
+        await db.execute(
+            select(PipelineSettingsVersion).where(
+                PipelineSettingsVersion.version == version
+            )
+        )
+    ).scalar_one_or_none()
+    if row is None:
+        raise LookupError(f"Settings version {version} not found")
+    if row.is_active:
+        raise SettingsError(
+            "The active version cannot be deleted. Save a newer version first."
+        )
+    used = (
+        await db.execute(
+            select(func.count())
+            .select_from(Recording)
+            .where(Recording.pipeline_state["settings_version"].astext == str(version))
+        )
+    ).scalar_one()
+    if used:
+        raise SettingsError(
+            f"{used} recording(s) ran with version {version}. Keep its settings."
+        )
+    db.add(
+        AdminAuditLog(
+            id=uuid.uuid4(),
+            actor_id=actor_id,
+            action="delete",
+            entity="pipeline_settings",
+            entity_id=str(version),
+            payload={"settings": row.settings},
+        )
+    )
+    await db.delete(row)
+    await db.flush()
+
+
 # ---------------------------------------------------------------------------
 # Sync access for worker code
 #
@@ -117,7 +169,7 @@ def _sync_session_factory():
 
 
 def get_active_snapshot_sync() -> tuple[int, PipelineSettings]:
-    """Return ``(version, settings)`` of the active version (sync). Defaults if none saved."""
+    """Return ``(version, settings)`` of the active version. Defaults if none saved."""
     with _sync_session_factory()() as session:
         row = session.execute(
             select(PipelineSettingsVersion).where(
@@ -174,8 +226,22 @@ def pin_settings_version_sync(recording_id: str, repin: bool = False) -> int:
 
 
 def get_pinned_version_sync(recording_id: str) -> int:
-    """Return the version pinned to a recording. Pins the active one if none is pinned."""
+    """Return the version pinned to a recording, pinning the active one if none."""
     return pin_settings_version_sync(recording_id, repin=False)
+
+
+def diarization_enabled_sync(recording_id: str | None = None) -> bool:
+    """Whether the diarization stage runs, from settings and not an environment flag.
+
+    With a recording id this is the version pinned to that run; without one it is
+    the active version. Diarization is on whenever its provider is not "none".
+    """
+    settings = (
+        get_run_settings_sync(recording_id)
+        if recording_id
+        else get_active_snapshot_sync()[1]
+    )
+    return settings.diarization_provider != "none"
 
 
 def get_run_settings_sync(recording_id: str) -> PipelineSettings:

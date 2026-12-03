@@ -35,6 +35,16 @@ logger = logging.getLogger(__name__)
 # Higher = more aggressive (more merges, may collapse distinct speakers)
 RECONCILIATION_THRESHOLD = 0.55
 
+# CAM++ (3dspeaker_cam) vectors sit closer together: the same person measures
+# 0.02-0.07 apart across chunks and different people about 0.2 or more. At 0.55
+# every speaker merged into one; at 0.25 and above two real speakers merge.
+CAM_RECONCILIATION_THRESHOLD = 0.2
+
+
+def threshold_for(provider: str | None) -> float:
+    """Clustering threshold that suits the voice vectors this provider makes."""
+    return CAM_RECONCILIATION_THRESHOLD if provider in ("3dspeaker_cam", "nemo_sortformer") else RECONCILIATION_THRESHOLD
+
 
 def _cosine_distance_matrix(embeddings: np.ndarray) -> np.ndarray:
     """Compute pairwise cosine distance matrix for a set of embeddings."""

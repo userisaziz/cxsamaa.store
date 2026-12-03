@@ -51,7 +51,38 @@ def _get_silero_vad_model():
         return None, None
 
 
-def detect_speech_segments(audio_bytes: bytes) -> list[dict[str, float]]:
+def vad_params_for_run(recording_id: str) -> dict:
+    """VAD tuning from the settings version pinned to the run.
+
+    Falls back to the environment values if the settings cannot be loaded.
+    """
+    try:
+        from src.services.pipeline_settings import get_run_settings_sync
+
+        cfg = get_run_settings_sync(recording_id)
+        return {
+            "threshold": cfg.vad_threshold,
+            "min_speech_duration_ms": cfg.vad_min_speech_duration_ms,
+            "min_silence_duration_ms": cfg.vad_min_silence_duration_ms,
+            "speech_pad_ms": cfg.vad_speech_pad_ms,
+        }
+    except Exception:
+        logger.warning("[%s] VAD settings unavailable; using environment values", recording_id, exc_info=True)
+        return {}
+
+
+def _silero_kwargs(params: dict | None) -> dict:
+    """Silero arguments: run settings first, environment values as the fallback."""
+    p = params or {}
+    return {
+        "threshold": p.get("threshold", settings.vad_threshold),
+        "min_speech_duration_ms": p.get("min_speech_duration_ms", settings.vad_min_speech_duration_ms),
+        "min_silence_duration_ms": p.get("min_silence_duration_ms", settings.vad_min_silence_duration_ms),
+        "speech_pad_ms": p.get("speech_pad_ms", 30),  # Silero's own default
+    }
+
+
+def detect_speech_segments(audio_bytes: bytes, params: dict | None = None) -> list[dict[str, float]]:
     """Detect speech-active regions in audio using Silero VAD.
 
     Args:
@@ -96,10 +127,8 @@ def detect_speech_segments(audio_bytes: bytes) -> list[dict[str, float]]:
         speech_timestamps = get_speech_timestamps(
             wav,
             model,
-            threshold=settings.vad_threshold,
-            min_speech_duration_ms=settings.vad_min_speech_duration_ms,
+            **_silero_kwargs(params),
             max_speech_duration_s=float("inf"),  # No max limit
-            min_silence_duration_ms=settings.vad_min_silence_duration_ms,
             sampling_rate=sr,
         )
 
@@ -175,7 +204,7 @@ def extract_speech_regions(audio_bytes: bytes, speech_segments: list[dict]) -> b
         Path(tmp_path).unlink(missing_ok=True)
 
 
-def vad_filter_audio(audio_bytes: bytes) -> tuple[bytes, list[dict]]:
+def vad_filter_audio(audio_bytes: bytes, params: dict | None = None) -> tuple[bytes, list[dict]]:
     """Combined VAD filter: detect speech, extract regions, return filtered audio + segments.
 
     This is the primary entry point for transcription-time VAD filtering.
@@ -193,7 +222,7 @@ def vad_filter_audio(audio_bytes: bytes) -> tuple[bytes, list[dict]]:
     if not settings.vad_use_silero or not settings.vad_filter_before_stt:
         return audio_bytes, []
 
-    speech_segments = detect_speech_segments(audio_bytes)
+    speech_segments = detect_speech_segments(audio_bytes, params)
 
     if not speech_segments:
         logger.info("VAD: no speech segments detected — using original audio")
@@ -220,7 +249,7 @@ def vad_filter_audio(audio_bytes: bytes) -> tuple[bytes, list[dict]]:
     return filtered, speech_segments
 
 
-def detect_speech_segments_from_file(file_path: str) -> list[dict[str, float]]:
+def detect_speech_segments_from_file(file_path: str, params: dict | None = None) -> list[dict[str, float]]:
     """Detect speech-active regions from an audio file on disk.
 
     Optimized for preprocessing: reads directly from disk via torchaudio,
@@ -254,10 +283,8 @@ def detect_speech_segments_from_file(file_path: str) -> list[dict[str, float]]:
         speech_timestamps = get_speech_timestamps(
             wav,
             model,
-            threshold=settings.vad_threshold,
-            min_speech_duration_ms=settings.vad_min_speech_duration_ms,
-            max_speech_duration_s=float("inf"),
-            min_silence_duration_ms=settings.vad_min_silence_duration_ms,
+            **_silero_kwargs(params),
+            max_speech_duration_s=float("inf"),  # No max limit
             sampling_rate=sr,
         )
 

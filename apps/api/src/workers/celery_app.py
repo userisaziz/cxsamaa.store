@@ -26,6 +26,8 @@ app.conf.update(
 # Auto-discover tasks in workers module
 # Note: Explicitly import worker modules to register tasks
 import src.workers.pipeline_worker  # noqa: F401
+import src.workers.enrollment_worker  # noqa: F401  (voiceprint enrolment task)
+import src.workers.model_download  # noqa: F401  (speech model downloads)
 
 @app.on_after_configure.connect
 def on_after_configure(sender, **kwargs):

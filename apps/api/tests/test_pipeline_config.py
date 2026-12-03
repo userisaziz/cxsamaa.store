@@ -22,9 +22,21 @@ def test_seed_matches_what_the_code_runs_today():
     assert settings.allow_hosted_closed_providers is True
 
 
-def test_not_implemented_provider_rejected():
+@pytest.fixture
+def planned_provider(monkeypatch):
+    """A listed-but-not-built provider. Every real one is built now, so fake one."""
+    from src.pipeline_config import registry
+
+    key = (registry.Component.DIARIZATION, "planned_engine")
+    monkeypatch.setitem(
+        registry._BY_KEY, key,
+        registry.Provider(key[0], "planned_engine", "Planned", True, "n/a", False),
+    )
+
+
+def test_not_implemented_provider_rejected(planned_provider):
     with pytest.raises(ValidationError, match="not implemented yet"):
-        PipelineSettings(stt_provider="parakeet")
+        PipelineSettings(diarization_provider="planned_engine")
 
 
 def test_hosted_closed_provider_rejected_when_not_allowed():

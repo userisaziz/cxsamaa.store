@@ -44,6 +44,7 @@ async def login(request: LoginRequest, db: AsyncSession = Depends(get_db)):
             role=user.role.value,
             brand_id=str(user.brand_id) if user.brand_id else None,
             store_id=str(user.store_id) if user.store_id else None,
+            salesperson_id=str(user.salesperson_id) if user.salesperson_id else None,
         ),
     )
 

@@ -62,6 +62,10 @@ require_salesperson_up = RoleChecker([
 ])
 # Pipeline control - OPERATOR and SUPER_ADMIN only (not BRAND_ADMIN)
 require_operator = RoleChecker([UserRole.OPERATOR])
+# Recording upload: operators, admins, and a salesperson for their own record.
+require_uploader = RoleChecker([
+    UserRole.SUPER_ADMIN, UserRole.OPERATOR, UserRole.SALESPERSON
+])
 require_operator_up = RoleChecker([
     UserRole.SUPER_ADMIN, UserRole.OPERATOR
 ])

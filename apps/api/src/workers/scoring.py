@@ -9,7 +9,7 @@ from src.models.conversation import Conversation, ConversationAnalysis
 from src.models.metrics import DailyMetrics
 from src.models.recording import Recording, RecordingStatus
 from src.models.transcript import TranscriptSegment
-from src.workers.pipeline_control import PipelineHalted
+from src.workers.pipeline_control import PipelineHalted, fail_and_halt
 from src.workers.preprocessing import (
     _get_recording_sync,
     _update_recording_status_sync,
@@ -303,6 +303,14 @@ def score_salesperson(recording_id: str) -> str:
             len(conversations),
         )
         
+        # A run that scored nothing must not look finished.
+        if conversations and scored_count == 0:
+            fail_and_halt(
+                recording_id,
+                f"Scoring failed for all {len(conversations)} conversations. "
+                "Check the language model connection in Settings.",
+            )
+
         # Mark stage complete in pipeline_state
         from src.services.pipeline_state import mark_stage_complete_sync
         mark_stage_complete_sync(recording_id, "scoring")
