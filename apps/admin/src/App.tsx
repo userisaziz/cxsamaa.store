@@ -1,86 +1,110 @@
-import { useState } from "react";
-import { api, errorText, getBaseUrl, getToken, setBaseUrl, setToken } from "./api/client";
-import Runs from "./screens/Runs";
-import SettingsScreen from "./screens/Settings";
-import { AuditLog, ReviewQueue, ScheduleScreen } from "./screens/Operations";
+import { useEffect, useMemo, useState } from "react";
+import { getToken, setToken } from "./api/client";
+import { Sidebar, type Page } from "./components/Sidebar";
+import { Range, Topbar } from "./components/Topbar";
+import Analytics from "./pages/Analytics";
+import Brands from "./pages/Brands";
+import Coaching from "./pages/Coaching";
+import Devices from "./pages/Devices";
+import Insights from "./pages/Insights";
+import { InteractionDetail, InteractionsList } from "./pages/Interactions";
+import Onboarding from "./pages/Onboarding";
+import Overview from "./pages/Overview";
+import Recordings from "./pages/Recordings";
+import Salespeople from "./pages/Salespeople";
+import SettingsPage from "./pages/SettingsPage";
+import SignIn from "./pages/SignIn";
+import Stores from "./pages/Stores";
+import TeamAccess from "./pages/TeamAccess";
 
-const TABS = {
-  Runs,
-  Settings: SettingsScreen,
-  Review: ReviewQueue,
-  Schedule: ScheduleScreen,
-  Audit: AuditLog,
-} as const;
-type TabName = keyof typeof TABS;
+const TITLES: Record<Page, string> = {
+  overview: "Overview", analytics: "Analytics", insights: "AI Insights",
+  brands: "Brands", stores: "Stores", salespeople: "Salespeople", onboarding: "Onboarding",
+  interactions: "Interactions", recordings: "Recordings", coaching: "Coaching",
+  devices: "Devices & Hubs", team: "Team & Access", settings: "Settings",
+};
+const GROUP: Record<Page, string> = {
+  overview: "Workspace", analytics: "Workspace", insights: "Workspace",
+  brands: "Organization", stores: "Organization", salespeople: "Organization", onboarding: "Organization",
+  interactions: "Intelligence", recordings: "Intelligence", coaching: "Intelligence",
+  devices: "System", team: "System", settings: "System",
+};
+
+function pageFromHash(): Page {
+  const h = window.location.hash.replace(/^#\/?/, "") as Page;
+  return h in TITLES ? h : "overview";
+}
 
 export default function App() {
-  const [tab, setTab] = useState<TabName>("Runs");
-  const [base, setBase] = useState(getBaseUrl());
-  const [token, setTok] = useState(getToken());
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loginMessage, setLoginMessage] = useState("");
-  const Screen = TABS[tab];
+  const [signedIn, setSignedIn] = useState(Boolean(getToken()));
+  const [page, setPage] = useState<Page>(pageFromHash());
+  const [range, setRange] = useState<Range>("7d");
+  const [openInteraction, setOpenInteraction] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const scope = "All brands · All stores";
 
-  async function signIn() {
-    setBaseUrl(base);
-    try {
-      const out = await api<{ access_token: string }>("POST", "/auth/login", { email, password });
-      setToken(out.access_token);
-      setTok(out.access_token);
-      setLoginMessage("Signed in.");
-      setPassword("");
-    } catch (e) {
-      setLoginMessage(errorText(e));
-    }
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  function go(p: Page) {
+    setOpenInteraction(null);
+    window.location.hash = `/${p}`;
+    setPage(p);
+  }
+
+  const crumbs = useMemo(() => {
+    const base = ["Samaa", GROUP[page], TITLES[page]];
+    if (page === "interactions" && openInteraction) return [...base, openInteraction];
+    return base;
+  }, [page, openInteraction]);
+
+  if (!signedIn) {
+    return <SignIn onSignedIn={() => setSignedIn(true)} />;
+  }
+
+  function signOut() {
+    setToken("");
+    setSignedIn(false);
+  }
+
+  let body: React.ReactNode;
+  switch (page) {
+    case "overview": body = <Overview range={range} scope={scope} onOpenInsights={() => go("insights")} onOpenOnboarding={() => go("onboarding")} />; break;
+    case "analytics": body = <Analytics range={range} scope={scope} />; break;
+    case "insights": body = <Insights />; break;
+    case "brands": body = <Brands onOpenOnboarding={() => go("onboarding")} />; break;
+    case "stores": body = <Stores onOpenOnboarding={() => go("onboarding")} />; break;
+    case "salespeople": body = <Salespeople onOpenOnboarding={() => go("onboarding")} />; break;
+    case "onboarding": body = <Onboarding />; break;
+    case "interactions":
+      body = openInteraction
+        ? <InteractionDetail id={openInteraction} onBack={() => setOpenInteraction(null)} />
+        : <InteractionsList onOpen={(id) => setOpenInteraction(id)} />;
+      break;
+    case "recordings": body = <Recordings />; break;
+    case "coaching": body = <Coaching onOpenInteraction={(id) => { setOpenInteraction(id); go("interactions"); }} />; break;
+    case "devices": body = <Devices />; break;
+    case "team": body = <TeamAccess />; break;
+    case "settings": body = <SettingsPage />; break;
   }
 
   return (
-    <div className="app">
-      <nav>
-        {(Object.keys(TABS) as TabName[]).map((name) => (
-          <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
-            {name}
-          </button>
-        ))}
-      </nav>
-      <details open>
-        <summary>Connection</summary>
-        <label>
-          API base{" "}
-          <input value={base} onChange={(e) => setBase(e.target.value)} onBlur={() => setBaseUrl(base)} />
-        </label>{" "}
-        <div>
-          <label>
-            Email{" "}
-            <input value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
-          </label>{" "}
-          <label>
-            Password{" "}
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-          </label>{" "}
-          <button onClick={signIn}>Sign in</button>{" "}
-          <span>{token ? "Signed in" : "Not signed in"}</span>
-          {loginMessage && <span role="status"> {loginMessage}</span>}
-        </div>
-        <label>
-          Or paste a token{" "}
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setTok(e.target.value)}
-            onBlur={() => setToken(token)}
-          />
-        </label>
-      </details>
-      <main>
-        <Screen />
-      </main>
+    <div className="shell">
+      <Sidebar page={page} onNavigate={go} open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <div className="main">
+        <Topbar
+          title={TITLES[page]}
+          crumbs={crumbs}
+          range={page === "overview" || page === "analytics" ? range : undefined}
+          onRange={setRange}
+          onMenu={() => setMenuOpen((m) => !m)}
+          right={<button className="btn sm" onClick={signOut}>Sign out</button>}
+        />
+        <div className="content" id="main">{body}</div>
+      </div>
     </div>
   );
 }

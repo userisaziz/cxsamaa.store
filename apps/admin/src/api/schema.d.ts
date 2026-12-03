@@ -370,6 +370,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Users */
+        get: operations["get_users_api_v1_admin_users_get"];
+        put?: never;
+        /** Post Invite */
+        post: operations["post_invite_api_v1_admin_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/overview": {
         parameters: {
             query?: never;
@@ -2427,6 +2445,49 @@ export interface components {
             /** Upload Url */
             upload_url: string;
         };
+        /** UserInviteIn */
+        UserInviteIn: {
+            /** Brand Id */
+            brand_id?: string | null;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            role: components["schemas"]["UserRole"];
+            /** Salesperson Id */
+            salesperson_id?: string | null;
+            /** Store Id */
+            store_id?: string | null;
+        };
+        /** UserInviteOut */
+        UserInviteOut: {
+            /** Temporary Password */
+            temporary_password: string;
+            user: components["schemas"]["UserOut"];
+        };
+        /** UserOut */
+        UserOut: {
+            /** Brand Id */
+            brand_id: string | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            role: components["schemas"]["UserRole"];
+            /** Salesperson Id */
+            salesperson_id: string | null;
+            /** Store Id */
+            store_id: string | null;
+        };
         /** UserResponse */
         UserResponse: {
             /** Brand Id */
@@ -2445,6 +2506,11 @@ export interface components {
             /** Store Id */
             store_id?: string | null;
         };
+        /**
+         * UserRole
+         * @enum {string}
+         */
+        UserRole: "SUPER_ADMIN" | "BRAND_ADMIN" | "STORE_MANAGER" | "SALESPERSON" | "OPERATOR";
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -3170,6 +3236,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThresholdsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_users_api_v1_admin_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"][];
+                };
+            };
+        };
+    };
+    post_invite_api_v1_admin_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserInviteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserInviteOut"];
                 };
             };
             /** @description Validation Error */
