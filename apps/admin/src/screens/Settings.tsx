@@ -6,6 +6,7 @@ import { SpeakerModels, type SpeakerModelRow } from "../components/SpeakerModels
 import { SpeechModels, type SpeechModelRow } from "../components/SpeechModels";
 import { ErrorState, Skeleton } from "../components/ui";
 import { downloadJson } from "../lib/download";
+import { PRESET_VALUES, reasonFor, suggestionsFor, weakChoiceNote } from "../lib/recommended";
 import { useApi } from "../lib/useApi";
 
 type Catalog = Schemas["CatalogOut"];
@@ -40,6 +41,11 @@ const TAB_FIELDS: Partial<Record<Tab, ProviderField[]>> = {
     { name: "voiceprint_provider", component: "voiceprint", label: "Voiceprint matching" },
   ],
 };
+
+const RECOMMENDED_FIELDS: Record<string, { key: string }[]> = Object.fromEntries(
+  ["denoise_provider", "vad_provider", "segmentation_signal_provider", "diarization_provider", "voiceprint_provider"].map((f) => [f, suggestionsFor(f)]),
+);
+const ALL_FIELDS: ProviderField[] = Object.values(TAB_FIELDS).flatMap((f) => f ?? []);
 
 export default function SettingsScreen() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -111,8 +117,13 @@ export default function SettingsScreen() {
   const providerSelect = (f: ProviderField) => {
     const all: Provider[] = catalog.components[f.component] ?? [];
     // Show only the allowed providers, plus the one already chosen so it is never hidden.
-    const options = f.only ? all.filter((p) => f.only!.includes(p.key) || p.key === draft[f.name]) : all;
+    const options = [...(f.only ? all.filter((p) => f.only!.includes(p.key) || p.key === draft[f.name]) : all)];
+    const field = String(f.name);
+    const rank = (k: string) => { const i = suggestionsFor(field).findIndex((s) => s.key === k); return i < 0 ? 99 : i; };
+    options.sort((a, b) => rank(a.key) - rank(b.key));
     const current = options.find((o) => o.key === draft[f.name]);
+    const why = reasonFor(field, String(draft[f.name]));
+    const weak = weakChoiceNote(field, String(draft[f.name]));
     const hint = current ? `${current.gpu === "none" ? "No accelerator needed" : `GPU: ${current.gpu}`}. ${current.gpu_note}` : "";
     return (
       <label className="field" key={String(f.name)}>
@@ -121,6 +132,7 @@ export default function SettingsScreen() {
           {options.map((p) => (
             <option key={p.key} value={p.key} disabled={!p.implemented || needsDownload(p.key)}>
               {p.label}
+              {rank(p.key) < 99 ? " (Recommended)" : ""}
               {p.hosted_closed ? " (hosted, closed)" : ""}
               {p.implemented ? "" : " (not implemented yet)"}
               {p.implemented && needsDownload(p.key) ? " (download it below first)" : ""}
@@ -128,6 +140,8 @@ export default function SettingsScreen() {
           ))}
         </select>
         {hint && <span className="field-hint">{hint}</span>}
+        {why && <span className="field-hint rec-why">Recommended for retail: {why}</span>}
+        {weak && <span className="field-hint field-warn" role="note">{weak}</span>}
       </label>
     );
   };
@@ -155,6 +169,28 @@ export default function SettingsScreen() {
   const preFields = TAB_FIELDS.pre ?? [];
   const segFields = TAB_FIELDS.seg ?? [];
   const voiceFields = TAB_FIELDS.voice ?? [];
+  /** Fills the fields with the retail suggestions that can run here. Nothing is saved. */
+  function applyPreset() {
+    const next: Partial<Settings> = { ...PRESET_VALUES };
+    const skipped: string[] = [];
+    for (const [field, list] of Object.entries(RECOMMENDED_FIELDS)) {
+      const component = ALL_FIELDS.find((f) => String(f.name) === field)?.component ?? "";
+      const usable = list.find((s) => {
+        const p = (catalog!.components[component] ?? []).find((x) => x.key === s.key);
+        return !!p && p.implemented && !needsDownload(s.key);
+      });
+      if (usable) (next as Record<string, unknown>)[field] = usable.key;
+      else skipped.push(field.replace("_provider", "").replace(/_/g, " "));
+    }
+    const turbo = readyModels.find((m) => /large-v3-turbo/.test(m.name));
+    if (turbo) { next.stt_provider = "local_model"; next.stt_model = turbo.name; }
+    patch(next);
+    setNotice({
+      tone: "ok",
+      text: skipped.length ? `Retail preset filled. Not available yet, left as is: ${skipped.join(", ")}. Review, then save.` : "Retail preset filled. Review, then save.",
+    });
+  }
+
   const currentTab = TABS.find((t) => t.id === tab) ?? TABS[0];
 
   return (
@@ -167,6 +203,9 @@ export default function SettingsScreen() {
         </label>
 
         <div className="row" style={{ gap: 8 }}>
+          <button className="btn" onClick={applyPreset} title="Fills every tab with the settings suggested for retail stores. Nothing is saved until you save.">
+            Apply retail recommended preset
+          </button>
           {notice && (
             <span role="status" className={notice.tone === "error" ? "notice notice-danger" : "muted small"}>{notice.text}</span>
           )}

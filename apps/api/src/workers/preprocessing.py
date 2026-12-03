@@ -763,13 +763,14 @@ def preprocess_audio(recording_id: str) -> str:
             #    for chunk splitting. Falls back gracefully if torch unavailable.
             # ------------------------------------------------------------------
             vad_segments: list[dict] = []
-            if settings.vad_use_silero and settings.vad_driven_chunking:
+            from src.ai.vad_provider import detect_for_run, uses_catalog_vad
+
+            if (
+                settings.vad_use_silero or uses_catalog_vad(recording_id)
+            ) and settings.vad_driven_chunking:
                 logger.info("[%s] Detecting speech segments via Silero VAD", recording_id)
                 try:
-                    from src.ai.vad import detect_speech_segments_from_file, vad_params_for_run
-                    vad_segments = detect_speech_segments_from_file(
-                        output_path, vad_params_for_run(recording_id)
-                    )
+                    vad_segments = detect_for_run(recording_id, output_path)
                     logger.info(
                         "[%s] VAD: %d speech segments detected (%.1fs total speech)",
                         recording_id,

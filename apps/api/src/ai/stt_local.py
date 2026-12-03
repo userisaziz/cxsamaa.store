@@ -28,7 +28,7 @@ def _model_row(name: str):
         row = session.execute(
             select(SpeechModel).where(SpeechModel.name == name)
         ).scalar_one_or_none()
-        if row is None:
+        if row is None or row.kind != "stt":
             raise LookupError(f"Speech model '{name}' is not in the catalog")
         if row.status != "ready":
             raise RuntimeError(f"Speech model '{name}' is not ready ({row.status})")
@@ -118,8 +118,10 @@ def transcribe_local(
     family, model = _load(name)
     if family == "gguf":
         from src.ai import gguf_engine
+        from src.services.speech_catalog import catalog_snapshot
 
-        return gguf_engine.transcribe(audio_bytes, model, language)
+        _family, snapshot, file = catalog_snapshot(name, "stt")
+        return gguf_engine.transcribe(audio_bytes, snapshot, language, file)
     if family == "whisper":
         import os
         import tempfile

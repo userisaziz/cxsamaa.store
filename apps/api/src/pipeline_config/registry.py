@@ -82,6 +82,14 @@ _PROVIDERS: tuple[Provider, ...] = (
         license="MIT",
         implemented=True,
     ),
+    _p(
+        Component.PREPROCESS_VAD,
+        "catalog_vad",
+        "Voice detection model from the catalog (added in the admin app)",
+        open_source=True,
+        license="depends on the model added",
+        implemented=True,
+    ),
     # STT
     _p(
         Component.STT,
@@ -169,6 +177,14 @@ _PROVIDERS: tuple[Provider, ...] = (
     ),
     _p(
         Component.DIARIZATION,
+        "catalog_diarizer",
+        "Diarization model from the catalog (added in the admin app)",
+        open_source=True,
+        license="depends on the model added",
+        implemented=True,
+    ),
+    _p(
+        Component.DIARIZATION,
         "3dspeaker_cam",
         "3D-Speaker CAM++ (CPU, no token)",
         open_source=True,
@@ -176,6 +192,14 @@ _PROVIDERS: tuple[Provider, ...] = (
         implemented=True,
     ),
     # Voiceprint
+    _p(
+        Component.VOICEPRINT,
+        "catalog_embedding",
+        "Speaker model from the catalog (added in the admin app)",
+        open_source=True,
+        license="depends on the model added",
+        implemented=True,
+    ),
     _p(
         Component.VOICEPRINT,
         "pyannote_embedding",

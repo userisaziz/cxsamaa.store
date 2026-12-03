@@ -61,6 +61,7 @@ def diarize_audio(
     filename: str = "audio.wav",
     return_embeddings: bool = False,
     provider: str | None = None,
+    model: str | None = None,
 ) -> list[dict[str, Any]]:
     """Diarize speakers with the chosen provider.
 
@@ -105,6 +106,18 @@ def diarize_audio(
         except Exception as e:
             logger.error("Sherpa diarization failed: %s", e, exc_info=True)
             return []
+
+    if provider == "catalog_diarizer":
+        # A diarizer model added in the admin app; ``model`` is its catalog name.
+        from src.ai import gguf_engine
+        from src.services.speech_catalog import catalog_snapshot
+
+        if not model:
+            raise RuntimeError("No diarization model is selected in Settings")
+        _family, snapshot, file = catalog_snapshot(model, "diarizer")
+        segments = gguf_engine.diarize(audio_bytes, snapshot, file)
+        logger.info("Catalog diarizer %s: %d segments", model, len(segments))
+        return segments
 
     if provider == "nemo_sortformer":
         try:

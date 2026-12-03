@@ -1,3 +1,4 @@
+import { reasonFor } from "../lib/recommended";
 import { useState } from "react";
 import { api, errorText } from "../api/client";
 import { DeleteButton } from "./Destructive";
@@ -69,7 +70,7 @@ export function SpeakerModels({
                   <tr key={m.key}>
                     <td>
                       <div style={{ fontWeight: 500 }}>
-                        {m.label}{inUse ? <span className="badge ok" style={{ marginLeft: 8 }}>In use</span> : null}
+                        {m.label}{inUse ? <span className="badge ok" style={{ marginLeft: 8 }}>In use</span> : null}{reasonFor(m.setting, m.key) ? <span className="badge rec" style={{ marginLeft: 8 }} title={reasonFor(m.setting, m.key) ?? ""}>Recommended</span> : null}
                       </div>
                       <div className="muted small">{m.note}</div>
                     </td>

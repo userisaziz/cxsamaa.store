@@ -33,6 +33,13 @@ def _provider(recording_id: str) -> str:
 
     return get_run_settings_sync(recording_id).diarization_provider
 
+
+def _model(recording_id: str) -> str:
+    """Catalog diarization model pinned to this recording's run, if any."""
+    from src.services.pipeline_settings import get_run_settings_sync
+
+    return get_run_settings_sync(recording_id).diarization_model
+
 # Module-level engine — reused across task invocations in the same worker process.
 # Celery workers are long-lived processes, so creating an engine per DB call
 # wastes connections and adds latency.
@@ -138,7 +145,11 @@ def diarize_audio(recording_id: str) -> str:
         audio_data = storage.download_sync(preprocessed_key)
 
         logger.info("[%s] Running diarization", recording_id)
-        speaker_segments = diarize_audio_api(audio_data, provider=_provider(recording_id))
+        speaker_segments = diarize_audio_api(
+            audio_data,
+            provider=_provider(recording_id),
+            model=_model(recording_id),
+        )
         logger.info(
             "[%s] Diarization produced %d speaker segments",
             recording_id,
@@ -238,7 +249,10 @@ def diarize_chunk(recording_id: str, chunk_index: int, chunk_file: str):
         chunk_data = storage.download_sync(chunk_key)
 
         speaker_segments = diarize_audio_api(
-            chunk_data, return_embeddings=True, provider=_provider(recording_id)
+            chunk_data,
+            return_embeddings=True,
+            provider=_provider(recording_id),
+            model=_model(recording_id),
         )
 
         logger.info(

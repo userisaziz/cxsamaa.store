@@ -74,23 +74,35 @@ async def update_settings(
 
     Runs already started keep the version they began with.
     """
-    if body.stt_provider == "local_model":
+    # Every catalog model the version names must be ready and be for that step.
+    wanted = body.catalog_models_in_use()
+    if wanted:
         from sqlalchemy import select
 
         from src.models.model_catalog import SpeechModel
 
         found = await db.execute(
-            select(SpeechModel).where(SpeechModel.name == body.stt_model)
+            select(SpeechModel).where(SpeechModel.name.in_(list(wanted)))
         )
-        row = found.scalar_one_or_none()
-        if row is None or row.status != "ready":
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    f"Speech model '{body.stt_model}' is not ready. "
-                    "Add it and wait for the download."
-                ),
-            )
+        rows = {r.name: r for r in found.scalars().all()}
+        for model_name, kind in wanted.items():
+            row = rows.get(model_name)
+            if row is None or row.kind != kind:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        f"There is no {kind} model called '{model_name}' "
+                        "in the catalog."
+                    ),
+                )
+            if row.status != "ready":
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        f"'{model_name}' is not ready ({row.status}). "
+                        "Wait for the download."
+                    ),
+                )
     if body.stt_provider in stt_models.ENGINE_LABEL:
         try:
             downloaded = stt_models.is_downloaded(body.stt_provider, body.stt_model)
