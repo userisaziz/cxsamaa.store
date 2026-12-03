@@ -15,7 +15,7 @@ interface KPICardProps {
 
 export function KPICard({ title, value, description, icon: Icon, trend }: KPICardProps) {
   return (
-    <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-shadow duration-200">
+    <Card className="shadow-none transition-colors duration-200">
       <CardHeader className="flex flex-row items-center justify-between pb-1">
         <CardTitle className="text-sm font-medium text-steel">{title}</CardTitle>
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-green-soft">

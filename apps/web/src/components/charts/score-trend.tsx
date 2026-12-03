@@ -35,7 +35,7 @@ export function ScoreTrend({ data, title = "Score Trend" }: ScoreTrendProps) {
   const hasData = data.length > 0 && data.some((d) => d.avg_score != null);
 
   return (
-    <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+    <Card className="shadow-none">
       <CardHeader>
         <CardTitle className="text-sm font-medium text-steel">{title}</CardTitle>
       </CardHeader>

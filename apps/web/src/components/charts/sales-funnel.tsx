@@ -94,7 +94,7 @@ export function SalesFunnel({
   const leakPrev = leakIdx > 0 ? stages[leakIdx - 1] : null;
 
   return (
-    <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)] overflow-hidden">
+    <Card className="shadow-none overflow-hidden">
       {/* Header */}
       <CardHeader className="py-4 px-5 border-b border-border/40">
         <div className="flex items-center justify-between">
@@ -102,7 +102,7 @@ export function SalesFunnel({
             {title}
           </CardTitle>
           {hasData && (
-            <span className="text-[11px] font-mono text-steel/50 bg-stone/10 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] text-steel/50 bg-stone/10 px-2 py-0.5 rounded-full">
               {data.length} stages
             </span>
           )}
@@ -136,7 +136,7 @@ export function SalesFunnel({
                           {stage.stage}
                         </span>
                         {isLeak && (
-                          <span className="shrink-0 text-[10px] font-mono px-1.5 py-px rounded-[3px]" style={PILL_STYLES.bad}>
+                          <span className="shrink-0 text-[10px] px-1.5 py-px rounded-[3px]" style={PILL_STYLES.bad}>
                             drop
                           </span>
                         )}
@@ -177,7 +177,7 @@ export function SalesFunnel({
                         <div className="flex items-center gap-2">
                           <div className="flex-1 h-px bg-border/40" />
                           <span
-                            className="text-[11px] font-mono px-2 py-0.5 rounded-full whitespace-nowrap"
+                            className="text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap"
                             style={PILL_STYLES[getPillVariant(stage.dropRate)]}
                           >
                             {nextStage.convRate.toFixed(0)}% continue · {fmt(stage.dropped)} lost
@@ -195,7 +195,7 @@ export function SalesFunnel({
             {/* Footer stats */}
             <div className="grid grid-cols-3 border-t border-border/40">
               <div className="px-5 py-4 border-r border-border/40">
-                <p className="text-[11px] uppercase tracking-wider text-steel/50 mb-1">
+                <p className="text-[11px]   text-steel/50 mb-1">
                   Deal closure rate
                 </p>
                 <p className="text-xl font-medium font-mono tabular-nums" style={{ color: "oklch(0.65 0.2 165)" }}>
@@ -207,7 +207,7 @@ export function SalesFunnel({
               </div>
 
               <div className="px-5 py-4 border-r border-border/40">
-                <p className="text-[11px] uppercase tracking-wider text-steel/50 mb-1">
+                <p className="text-[11px]   text-steel/50 mb-1">
                   Total conversations
                 </p>
                 <p className="text-xl font-medium font-mono text-steel tabular-nums">
@@ -219,7 +219,7 @@ export function SalesFunnel({
               </div>
 
               <div className="px-5 py-4">
-                <p className="text-[11px] uppercase tracking-wider text-steel/50 mb-1">
+                <p className="text-[11px]   text-steel/50 mb-1">
                   Biggest drop-off
                 </p>
                 {leakStage && leakPrev ? (
@@ -232,7 +232,7 @@ export function SalesFunnel({
                     </p>
                   </>
                 ) : (
-                  <p className="text-[13px] text-steel/30">—</p>
+                  <p className="text-[13px] text-steel/30">none</p>
                 )}
               </div>
             </div>

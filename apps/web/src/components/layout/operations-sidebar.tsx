@@ -56,7 +56,7 @@ export function OperationsSidebar() {
         </div>
         <div className="flex flex-col">
           <span className="text-lg font-semibold tracking-tight text-ink">CXSAMAA</span>
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-steel">Operations</span>
+          <span className="text-[10px] font-semibold   text-steel">Operations</span>
         </div>
       </div>
 
@@ -64,7 +64,7 @@ export function OperationsSidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4">
-        <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-widest text-steel">
+        <p className="px-3 mb-2 text-[11px] font-semibold   text-steel">
           Navigation
         </p>
         <div className="space-y-0.5">
@@ -102,7 +102,7 @@ export function OperationsSidebar() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-ink">{user?.full_name}</p>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-steel">Operations</p>
+            <p className="text-[11px] font-semibold   text-steel">Operations</p>
           </div>
         </div>
         <Button

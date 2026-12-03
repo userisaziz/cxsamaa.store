@@ -111,7 +111,7 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4">
-        <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-widest text-steel">
+        <p className="px-3 mb-2 text-[11px] font-semibold   text-steel">
           Navigation
         </p>
         <div className="space-y-0.5">
@@ -146,7 +146,7 @@ export function Sidebar() {
           </div>
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink truncate">{user?.full_name}</p>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-steel truncate">
+            <p className="text-[11px] font-semibold   text-steel truncate">
               {user?.role}
             </p>
           </div>

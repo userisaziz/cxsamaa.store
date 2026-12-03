@@ -50,7 +50,7 @@ function SectionCard({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+    <Card className="shadow-none">
       <CardHeader
         className="cursor-pointer select-none pb-3"
         onClick={() => setOpen((p) => !p)}
@@ -131,13 +131,13 @@ export function AnalysisDetail({ conversation, analysis }: AnalysisDetailProps) 
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel w-[120px]">
+                  <TableHead className="text-[11px] font-semibold   text-steel w-[120px]">
                     Category
                   </TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">
+                  <TableHead className="text-[11px] font-semibold   text-steel">
                     Issue
                   </TableHead>
-                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-steel">
+                  <TableHead className="text-[11px] font-semibold   text-steel">
                     Response
                   </TableHead>
                 </TableRow>
@@ -161,7 +161,7 @@ export function AnalysisDetail({ conversation, analysis }: AnalysisDetailProps) 
                   return (
                     <TableRow key={i}>
                       <TableCell>
-                        <Badge variant="outline" className="text-[11px] font-mono">
+                        <Badge variant="outline" className="text-[11px]">
                           Other
                         </Badge>
                       </TableCell>

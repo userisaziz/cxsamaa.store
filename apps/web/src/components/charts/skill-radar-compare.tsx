@@ -45,7 +45,7 @@ export function SkillRadarCompare({ data, title = "Skill Comparison" }: SkillRad
   });
 
   return (
-    <Card className="shadow-[0_1px_3px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)]">
+    <Card className="shadow-none">
       <CardHeader>
         <CardTitle className="text-sm font-medium text-steel">{title}</CardTitle>
       </CardHeader>

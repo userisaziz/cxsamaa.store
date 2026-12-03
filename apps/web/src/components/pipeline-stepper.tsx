@@ -113,7 +113,7 @@ export function PipelineStepper({ pipelineState, compact = false }: PipelineStep
                 return (
                   <div
                     key={stage}
-                    className="bg-brand-green-deep transition-all duration-300"
+                    className="bg-brand-green-deep transition-[color,background-color,border-color,opacity,transform] duration-300"
                     style={{ width }}
                   />
                 );
@@ -122,7 +122,7 @@ export function PipelineStepper({ pipelineState, compact = false }: PipelineStep
                 return (
                   <div
                     key={stage}
-                    className="bg-destructive transition-all duration-300"
+                    className="bg-destructive transition-[color,background-color,border-color,opacity,transform] duration-300"
                     style={{ width }}
                   />
                 );
@@ -131,7 +131,7 @@ export function PipelineStepper({ pipelineState, compact = false }: PipelineStep
                 return (
                   <div
                     key={stage}
-                    className="bg-gradient-to-r from-brand-tag to-brand-green animate-pulse transition-all duration-300"
+                    className="bg-gradient-to-r from-brand-tag to-brand-green animate-pulse transition-[color,background-color,border-color,opacity,transform] duration-300"
                     style={{ width }}
                   />
                 );
@@ -139,7 +139,7 @@ export function PipelineStepper({ pipelineState, compact = false }: PipelineStep
               return (
                 <div
                   key={stage}
-                  className="bg-surface transition-all duration-300"
+                  className="bg-surface transition-[color,background-color,border-color,opacity,transform] duration-300"
                   style={{ width }}
                 />
               );
@@ -166,7 +166,7 @@ export function PipelineStepper({ pipelineState, compact = false }: PipelineStep
               title={`${STAGE_LABELS[stage]}${failed ? ` - Failed: ${errorMessage}` : ""}`}
             >
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 ${
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-[color,background-color,border-color,opacity,transform] duration-200 ${
                   completed
                     ? "bg-brand-green-soft"
                     : failed

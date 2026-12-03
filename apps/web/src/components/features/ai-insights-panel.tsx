@@ -59,7 +59,7 @@ export function AIInsightsPanel({
         return (
           <Card
             key={conv.id}
-            className={`cursor-pointer transition-all ${
+            className={`cursor-pointer transition-[color,background-color,border-color,opacity,transform] ${
               isActive ? "ring-2 ring-brand-green" : ""
             }`}
             onClick={() => onConversationClick?.(conv)}
@@ -67,7 +67,7 @@ export function AIInsightsPanel({
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm">
-                  Conversation · {formatTime(conv.start_time)} – {formatTime(conv.end_time)}
+                  Conversation at {formatTime(conv.start_time)} to {formatTime(conv.end_time)}
                 </CardTitle>
                 {analysis?.confidence != null && (
                   <Badge variant="outline" className="text-xs">

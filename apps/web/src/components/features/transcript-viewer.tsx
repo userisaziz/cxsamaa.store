@@ -5,7 +5,7 @@ import type { TranscriptSegment, Conversation } from "@samaa/shared";
 import { cn } from "@/lib/utils";
 import { ArrowLeftRight } from "lucide-react";
 
-/** Role-based color palette — salesperson gets brand green, customer gets blue. */
+/** Role-based color palette, salesperson gets brand green, customer gets blue. */
 const ROLE_COLORS: Record<string, string> = {
   salesperson: "text-brand-green-deep",
   customer: "text-blue-600",

@@ -75,7 +75,7 @@ export function ConversationDrawer({ conversation, open, onOpenChange, salespers
           <>
             <SheetHeader className="mb-6">
               <SheetTitle className="text-lg">
-                Conversation · {formatTime(conversation.start_time)} – {formatTime(conversation.end_time)}
+                Conversation at {formatTime(conversation.start_time)} to {formatTime(conversation.end_time)}
               </SheetTitle>
               <SheetDescription className="text-sm">
                 {conversation.segment_count} transcript segments · {Math.round(conversation.end_time - conversation.start_time)}s duration
@@ -202,7 +202,7 @@ export function ConversationDrawer({ conversation, open, onOpenChange, salespers
                           </div>
                           <div className="h-2 w-full rounded-full bg-canvas border border-hairline/50 overflow-hidden">
                             <div 
-                              className={`h-full rounded-full transition-all duration-300 ${scoreColor}`}
+                              className={`h-full rounded-full transition-[color,background-color,border-color,opacity,transform] duration-300 ${scoreColor}`}
                               style={{ width: `${score}%` }}
                             />
                           </div>

@@ -57,7 +57,7 @@ export function ConversationTimeline({
               <TooltipTrigger
                 render={<button
                   className={cn(
-                    "absolute top-1 h-8 rounded-sm transition-all cursor-pointer",
+                    "absolute top-1 h-8 rounded-sm transition-[color,background-color,border-color,opacity,transform] cursor-pointer",
                     barColor,
                     isActive ? "ring-2 ring-brand-green ring-offset-1 opacity-100" : "opacity-70",
                   )}
@@ -67,7 +67,7 @@ export function ConversationTimeline({
               />
               <TooltipContent>
                 <p className="text-xs">
-                  {formatTime(conv.start_time)} – {formatTime(conv.end_time)}
+                  {formatTime(conv.start_time)} to {formatTime(conv.end_time)}
                 </p>
                 {conv.summary && <p className="text-xs text-muted-foreground mt-1 max-w-[200px] truncate">{conv.summary}</p>}
                 {outcome && <p className="text-xs mt-1">Outcome: {outcome.replace(/_/g, " ")}</p>}
