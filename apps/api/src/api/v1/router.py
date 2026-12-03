@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from src.api.v1.admin_ops import router as admin_ops_router
+from src.api.v1.admin_users import router as admin_users_router
 from src.api.v1.enrollment import admin as enrollment_admin_router
 from src.api.v1.enrollment import router as enrollment_router
 from src.api.v1.admin_runs import router as admin_runs_router
@@ -29,5 +30,6 @@ api_v1_router.include_router(hierarchy_router)
 api_v1_router.include_router(pipeline_admin_router)
 api_v1_router.include_router(admin_runs_router)
 api_v1_router.include_router(admin_ops_router)
+api_v1_router.include_router(admin_users_router)
 api_v1_router.include_router(enrollment_router)
 api_v1_router.include_router(enrollment_admin_router)

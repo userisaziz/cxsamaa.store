@@ -2932,6 +2932,169 @@
     "title": "UploadUrlOut",
     "type": "object"
    },
+   "UserInviteIn": {
+    "properties": {
+     "brand_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand Id"
+     },
+     "email": {
+      "maxLength": 255,
+      "minLength": 5,
+      "title": "Email",
+      "type": "string"
+     },
+     "full_name": {
+      "maxLength": 255,
+      "minLength": 2,
+      "title": "Full Name",
+      "type": "string"
+     },
+     "role": {
+      "$ref": "#/components/schemas/UserRole"
+     },
+     "salesperson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Salesperson Id"
+     },
+     "store_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Store Id"
+     }
+    },
+    "required": [
+     "email",
+     "full_name",
+     "role"
+    ],
+    "title": "UserInviteIn",
+    "type": "object"
+   },
+   "UserInviteOut": {
+    "properties": {
+     "temporary_password": {
+      "title": "Temporary Password",
+      "type": "string"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "required": [
+     "user",
+     "temporary_password"
+    ],
+    "title": "UserInviteOut",
+    "type": "object"
+   },
+   "UserOut": {
+    "properties": {
+     "brand_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand Id"
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     },
+     "email": {
+      "title": "Email",
+      "type": "string"
+     },
+     "full_name": {
+      "title": "Full Name",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "is_active": {
+      "title": "Is Active",
+      "type": "boolean"
+     },
+     "role": {
+      "$ref": "#/components/schemas/UserRole"
+     },
+     "salesperson_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Salesperson Id"
+     },
+     "store_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Store Id"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "full_name",
+     "role",
+     "brand_id",
+     "store_id",
+     "salesperson_id",
+     "is_active"
+    ],
+    "title": "UserOut",
+    "type": "object"
+   },
    "UserResponse": {
     "properties": {
      "brand_id": {
@@ -2984,6 +3147,17 @@
     ],
     "title": "UserResponse",
     "type": "object"
+   },
+   "UserRole": {
+    "enum": [
+     "SUPER_ADMIN",
+     "BRAND_ADMIN",
+     "STORE_MANAGER",
+     "SALESPERSON",
+     "OPERATOR"
+    ],
+    "title": "UserRole",
+    "type": "string"
    },
    "ValidationError": {
     "properties": {
@@ -4198,6 +4372,80 @@
     "summary": "Put Store Thresholds",
     "tags": [
      "Admin operations"
+    ]
+   }
+  },
+  "/api/v1/admin/users": {
+   "get": {
+    "operationId": "get_users_api_v1_admin_users_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/UserOut"
+         },
+         "title": "Response Get Users Api V1 Admin Users Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Users",
+    "tags": [
+     "Admin users"
+    ]
+   },
+   "post": {
+    "operationId": "post_invite_api_v1_admin_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserInviteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserInviteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Post Invite",
+    "tags": [
+     "Admin users"
     ]
    }
   },
