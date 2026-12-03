@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, errorText } from "../api/client";
 import { AuditTable } from "../components/AuditTable";
+import { EnrollmentAdmin } from "../components/EnrollmentAdmin";
 import { Card, CardHead, EmptyState, ErrorState, PageHead, Skeleton, StatusBadge } from "../components/ui";
 import { useApi } from "../lib/useApi";
 import type { AppUser, Brand, Store, UserRole } from "../lib/types";
@@ -102,6 +103,9 @@ export default function TeamAccess() {
         </Card>
       </div>
 
+      <div style={{ marginTop: 16 }}>
+        <EnrollmentAdmin />
+      </div>
       <div style={{ marginTop: 16 }}>
         <AuditTable />
       </div>

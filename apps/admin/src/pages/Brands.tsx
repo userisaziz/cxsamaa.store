@@ -1,11 +1,12 @@
-import { Plus, Search } from "lucide-react";
+import { Download, Plus, Search } from "lucide-react";
+import { downloadCsv } from "../lib/csv";
 import { useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import { Card, CardHead, EmptyState, ErrorState, PageHead, Skeleton } from "../components/ui";
 import { useApi } from "../lib/useApi";
 import type { Brand, Store } from "../lib/types";
 
-export default function Brands({ onOpenOnboarding }: { onOpenOnboarding: () => void }) {
+export default function Brands({ onOpenOnboarding, onOpen }: { onOpenOnboarding: () => void; onOpen: (id: string) => void }) {
   const brands = useApi<Brand[]>("/brands");
   const stores = useApi<Store[]>("/stores");
   const [query, setQuery] = useState("");
@@ -51,10 +52,15 @@ export default function Brands({ onOpenOnboarding }: { onOpenOnboarding: () => v
             title="All brands"
             sub={brands.data ? `${brands.data.length} brand${brands.data.length === 1 ? "" : "s"}` : "Loading brands"}
             actions={
-              <label className="search" style={{ minWidth: 200 }}>
-                <Search size={16} aria-hidden="true" />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search brands" aria-label="Search brands" />
-              </label>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <label className="search" style={{ minWidth: 200 }}>
+                  <Search size={16} aria-hidden="true" />
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search brands" aria-label="Search brands" />
+                </label>
+                <button className="btn sm" disabled={rows.length === 0} onClick={() => downloadCsv("brands.csv", rows.map((b) => ({ name: b.name, description: b.description, stores: storeCount[b.id] ?? 0 })))}>
+                  <Download size={14} aria-hidden="true" /> Export CSV
+                </button>
+              </div>
             }
           />
           {brands.loading && <Skeleton />}
@@ -69,7 +75,7 @@ export default function Brands({ onOpenOnboarding }: { onOpenOnboarding: () => v
                 <tbody>
                   {rows.map((b) => (
                     <tr key={b.id}>
-                      <td style={{ fontWeight: 500 }}>{b.name}</td>
+                      <td><button className="row-link" onClick={() => onOpen(b.id)}>{b.name}</button></td>
                       <td className="muted">{b.description ?? "No description"}</td>
                       <td className="num">{storeCount[b.id] ?? 0}</td>
                     </tr>

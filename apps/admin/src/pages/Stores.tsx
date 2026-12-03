@@ -1,11 +1,12 @@
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
+import { downloadCsv } from "../lib/csv";
 import { useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import { Card, CardHead, EmptyState, ErrorState, PageHead, Skeleton, StatusBadge } from "../components/ui";
 import { useApi } from "../lib/useApi";
 import type { Brand, Salesperson, Store } from "../lib/types";
 
-export default function Stores({ onOpenOnboarding }: { onOpenOnboarding: () => void }) {
+export default function Stores({ onOpenOnboarding, onOpen }: { onOpenOnboarding: () => void; onOpen: (id: string) => void }) {
   const stores = useApi<Store[]>("/stores");
   const brands = useApi<Brand[]>("/brands");
   const people = useApi<Salesperson[]>("/salespeople");
@@ -57,6 +58,9 @@ export default function Stores({ onOpenOnboarding }: { onOpenOnboarding: () => v
                 <option value="all">All brands</option>
                 {(brands.data ?? []).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
+              <button className="btn sm" disabled={rows.length === 0} onClick={() => downloadCsv("stores.csv", rows.map((s) => ({ store: s.name, brand: brandName[s.brand_id] ?? "", location: s.location, salespeople: staffCount[s.id] ?? 0 })))}>
+                <Download size={14} aria-hidden="true" /> Export CSV
+              </button>
             </div>
           }
         />
@@ -72,7 +76,7 @@ export default function Stores({ onOpenOnboarding }: { onOpenOnboarding: () => v
                   const people = staffCount[s.id] ?? 0;
                   return (
                     <tr key={s.id}>
-                      <td style={{ fontWeight: 500 }}>{s.name}</td>
+                      <td><button className="row-link" onClick={() => onOpen(s.id)}>{s.name}</button></td>
                       <td>{brandName[s.brand_id] ?? "—"}</td>
                       <td className="muted">{s.location ?? "No location"}</td>
                       <td className="num">{people}</td>

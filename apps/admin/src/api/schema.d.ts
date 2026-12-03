@@ -503,7 +503,8 @@ export interface paths {
         /** Update Brand Detail */
         put: operations["update_brand_detail_api_v1_brands__brand_id__put"];
         post?: never;
-        delete?: never;
+        /** Remove Brand */
+        delete: operations["remove_brand_api_v1_brands__brand_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1180,9 +1181,11 @@ export interface paths {
         };
         /** Get Salesperson Detail */
         get: operations["get_salesperson_detail_api_v1_salespeople__salesperson_id__get"];
-        put?: never;
+        /** Put Salesperson */
+        put: operations["put_salesperson_api_v1_salespeople__salesperson_id__put"];
         post?: never;
-        delete?: never;
+        /** Remove Salesperson */
+        delete: operations["remove_salesperson_api_v1_salespeople__salesperson_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1252,9 +1255,11 @@ export interface paths {
         };
         /** Get Store Detail */
         get: operations["get_store_detail_api_v1_stores__store_id__get"];
-        put?: never;
+        /** Put Store */
+        put: operations["put_store_api_v1_stores__store_id__put"];
         post?: never;
-        delete?: never;
+        /** Remove Store */
+        delete: operations["remove_store_api_v1_stores__store_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2135,6 +2140,19 @@ export interface components {
              */
             updated_at: string;
         };
+        /** SalespersonUpdate */
+        SalespersonUpdate: {
+            /** Device Number */
+            device_number?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Shift */
+            shift?: string | null;
+        };
         /** ScheduleIn */
         ScheduleIn: {
             /** Cron Expr */
@@ -2339,6 +2357,17 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Working Hours */
+            working_hours?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** StoreUpdate */
+        StoreUpdate: {
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name?: string | null;
             /** Working Hours */
             working_hours?: {
                 [key: string]: unknown;
@@ -3576,6 +3605,35 @@ export interface operations {
             };
         };
     };
+    remove_brand_api_v1_brands__brand_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_conversations_endpoint_api_v1_conversations_get: {
         parameters: {
             query?: {
@@ -4663,6 +4721,70 @@ export interface operations {
             };
         };
     };
+    put_salesperson_api_v1_salespeople__salesperson_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salesperson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalespersonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalespersonResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_salesperson_api_v1_salespeople__salesperson_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salesperson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_salesperson_performance_endpoint_api_v1_salespeople__salesperson_id__performance_get: {
         parameters: {
             query?: never;
@@ -4815,6 +4937,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StoreResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_store_api_v1_stores__store_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_store_api_v1_stores__store_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

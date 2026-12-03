@@ -5,7 +5,9 @@ import { ReviewQueue } from "../components/ReviewQueue";
 
 const STATUSES: DemoInsight["status"][] = ["new", "reviewing", "actioned", "dismissed"];
 
-export default function Insights() {
+const EVIDENCE: Record<string, string> = { i1: "INT-20412", i2: "INT-20411", i3: "INT-20406", i4: "INT-20399" };
+
+export default function Insights({ onOpenEvidence }: { onOpenEvidence: (interactionId: string) => void }) {
   const [filter, setFilter] = useState<DemoInsight["status"] | "all">("all");
   const [items, setItems] = useState(DEMO_INSIGHTS);
   const shown = useMemo(() => items.filter((i) => filter === "all" || i.status === filter), [items, filter]);
@@ -48,7 +50,7 @@ export default function Insights() {
                   {i.status !== "reviewing" && <button className="btn sm" onClick={() => setStatus(i.id, "reviewing")}>Start review</button>}
                   {i.status !== "actioned" && <button className="btn sm" onClick={() => setStatus(i.id, "actioned")}>Mark actioned</button>}
                   {i.status !== "dismissed" && <button className="btn sm" onClick={() => setStatus(i.id, "dismissed")}>Dismiss</button>}
-                  <button className="btn sm" disabled title="Interaction links open once the interaction API is connected">View evidence</button>
+                  <button className="btn sm" onClick={() => onOpenEvidence(EVIDENCE[i.id])}>View evidence</button>
                 </div>
               </div>
             </div>

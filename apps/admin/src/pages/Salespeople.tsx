@@ -1,11 +1,12 @@
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
+import { downloadCsv } from "../lib/csv";
 import { useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import { Card, CardHead, EmptyState, ErrorState, PageHead, Skeleton } from "../components/ui";
 import { useApi } from "../lib/useApi";
 import type { Salesperson, Store } from "../lib/types";
 
-export default function Salespeople({ onOpenOnboarding }: { onOpenOnboarding: () => void }) {
+export default function Salespeople({ onOpenOnboarding, onOpen }: { onOpenOnboarding: () => void; onOpen: (id: string) => void }) {
   const people = useApi<Salesperson[]>("/salespeople");
   const stores = useApi<Store[]>("/stores");
   const [query, setQuery] = useState("");
@@ -42,10 +43,15 @@ export default function Salespeople({ onOpenOnboarding }: { onOpenOnboarding: ()
           title="Roster"
           sub={people.data ? `${rows.length} shown` : "Loading roster"}
           actions={
-            <label className="search" style={{ minWidth: 200 }}>
-              <Search size={16} aria-hidden="true" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name" aria-label="Search salespeople" />
-            </label>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <label className="search" style={{ minWidth: 200 }}>
+                <Search size={16} aria-hidden="true" />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name" aria-label="Search salespeople" />
+              </label>
+              <button className="btn sm" disabled={rows.length === 0} onClick={() => downloadCsv("salespeople.csv", rows.map((p) => ({ name: p.name, store: storeName[p.store_id] ?? "", shift: p.shift, device: p.device_number, email: p.email })))}>
+                <Download size={14} aria-hidden="true" /> Export CSV
+              </button>
+            </div>
           }
         />
         {people.loading && <Skeleton />}
@@ -58,7 +64,7 @@ export default function Salespeople({ onOpenOnboarding }: { onOpenOnboarding: ()
               <tbody>
                 {rows.map((p) => (
                   <tr key={p.id}>
-                    <td style={{ fontWeight: 500 }}>{p.name}</td>
+                    <td><button className="row-link" onClick={() => onOpen(p.id)}>{p.name}</button></td>
                     <td>{storeName[p.store_id] ?? "—"}</td>
                     <td className="muted">{p.shift ?? "Not set"}</td>
                     <td className="muted">{p.device_number ?? "Not assigned"}</td>
