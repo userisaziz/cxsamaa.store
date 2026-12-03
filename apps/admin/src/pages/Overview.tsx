@@ -1,8 +1,11 @@
+import { useMemo } from "react";
 import { ArrowRight, Info } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardHead, Delta, DemoNotice, PageHead, StatusBadge } from "../components/ui";
 import type { Range } from "../components/Topbar";
 import { DEMO_INSIGHTS, DEMO_KPIS, DEMO_PROCESSING, DEMO_STORE_PERF, DEMO_VOLUME } from "../data/demo";
+import { useTable } from "../lib/table";
+import { NoMatches, SortTh, TableSearch } from "../components/TableTools";
 
 function greeting(now = new Date()): string {
   const h = now.getHours();
@@ -24,7 +27,7 @@ function Kpi({ label, value, delta, definition, suffix = "%", deltaSuffix = "%",
     <div className="card" style={{ padding: 18 }}>
       <div className="kpi-label">
         {label}
-        <span title={definition} aria-label={`Definition: ${definition}`} style={{ display: "inline-flex", color: "#748179" }}>
+        <span className="info" title={definition} aria-label={`Definition: ${definition}`}>
           <Info size={13} aria-hidden="true" />
         </span>
       </div>
@@ -45,6 +48,17 @@ export default function Overview({ range, scope, onOpenInsights, onOpenOnboardin
 }) {
   const k = DEMO_KPIS;
   const rangeLabel = { today: "today", "7d": "the last 7 days", "30d": "the last 30 days", custom: "the custom range" }[range];
+  type StoreCol = "store" | "interactions" | "greeting" | "trend";
+  const storeAccessors = useMemo(
+    () => ({
+      store: (s: (typeof DEMO_STORE_PERF)[number]) => s.store,
+      interactions: (s: (typeof DEMO_STORE_PERF)[number]) => s.interactions,
+      greeting: (s: (typeof DEMO_STORE_PERF)[number]) => s.greeting,
+      trend: (s: (typeof DEMO_STORE_PERF)[number]) => s.trend,
+    }),
+    [],
+  );
+  const table = useTable<(typeof DEMO_STORE_PERF)[number], StoreCol>(DEMO_STORE_PERF, storeAccessors, { key: "store", dir: "asc" });
   return (
     <>
       <PageHead
@@ -67,12 +81,12 @@ export default function Overview({ range, scope, onOpenInsights, onOpenOnboardin
           <div style={{ height: 300, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={DEMO_VOLUME} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="#eef2ef" vertical={false} />
+                <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
                 <XAxis dataKey="day" tick={{ fill: "#748179", fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: "#748179", fontSize: 12 }} axisLine={false} tickLine={false} width={40} />
                 <Tooltip
                   cursor={{ stroke: "#d3ddd7" }}
-                  contentStyle={{ borderRadius: 10, border: "1px solid #e4eaea", fontSize: 12 }}
+                  contentStyle={{ borderRadius: 10, border: "1px solid var(--border)", fontSize: 12 }}
                   formatter={(v: number) => [v.toLocaleString("en-IN"), "Interactions"]}
                 />
                 <Line type="monotone" dataKey="interactions" stroke="#3b8a65" strokeWidth={2.25} dot={{ r: 3, fill: "#3b8a65" }} activeDot={{ r: 5 }} />
@@ -89,7 +103,7 @@ export default function Overview({ range, scope, onOpenInsights, onOpenOnboardin
           />
           {DEMO_INSIGHTS.slice(0, 3).map((i) => (
             <div className="insight" key={i.id}>
-              <span className="insight-dot" aria-hidden="true" style={{ background: i.severity === "high" ? "#d59a32" : i.severity === "medium" ? "#c96a61" : "#3b8a65" }} />
+              <span className={`insight-dot ${i.severity === "high" ? "warn" : i.severity === "medium" ? "bad" : "ok"}`} aria-hidden="true" />
               <div style={{ minWidth: 0 }}>
                 <h3>{i.title}</h3>
                 <div className="meta">{i.scope}</div>
@@ -104,13 +118,20 @@ export default function Overview({ range, scope, onOpenInsights, onOpenOnboardin
       <div className="grid split-even" style={{ marginTop: 16 }}>
         <Card>
           <CardHead title="Store performance" sub="Compare conversation quality across locations" />
+          <TableSearch value={table.query} onChange={table.setQuery} label="Search stores" shown={table.shown} total={table.total} />
+          {table.view.length === 0 && <NoMatches onClear={() => table.setQuery("")} />}
           <div className="table-wrap">
             <table className="data">
               <thead>
-                <tr><th>Store</th><th className="num">Interactions</th><th className="num">Greeting</th><th className="num">Trend</th></tr>
+                <tr>
+                  <SortTh col="store" label="Store" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="interactions" label="Interactions" sort={table.sort} onSort={table.toggle} num />
+                  <SortTh col="greeting" label="Greeting" sort={table.sort} onSort={table.toggle} num />
+                  <SortTh col="trend" label="Trend" sort={table.sort} onSort={table.toggle} num />
+                </tr>
               </thead>
               <tbody>
-                {DEMO_STORE_PERF.map((s) => (
+                {table.view.map((s) => (
                   <tr key={s.store}>
                     <td>{s.store}</td>
                     <td className="num">{s.interactions}</td>
@@ -129,7 +150,7 @@ export default function Overview({ range, scope, onOpenInsights, onOpenOnboardin
             <div className="stat-row" key={p.label}>
               <span>{p.label}</span>
               <span className="stat-value">{p.value.toLocaleString("en-IN")}</span>
-              <span aria-label={p.tone} style={{ width: 10, height: 10, borderRadius: 999, background: p.tone === "ok" ? "#3b8a65" : p.tone === "warn" ? "#d59a32" : "#c96a61" }} />
+              <span className={`dot ${p.tone}`} aria-label={p.tone} />
             </div>
           ))}
           <div style={{ marginTop: 12 }}>

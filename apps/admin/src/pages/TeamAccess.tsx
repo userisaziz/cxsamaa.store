@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import { AuditTable } from "../components/AuditTable";
 import { EnrollmentAdmin } from "../components/EnrollmentAdmin";
 import { Card, CardHead, EmptyState, ErrorState, PageHead, Skeleton, StatusBadge } from "../components/ui";
 import { useApi } from "../lib/useApi";
+import { useTable } from "../lib/table";
+import { NoMatches, SortTh, TableSearch } from "../components/TableTools";
 import type { AppUser, Brand, Store, UserRole } from "../lib/types";
 import { ROLE_LABEL } from "../lib/types";
 
@@ -18,6 +20,17 @@ export default function TeamAccess() {
   const [storeId, setStoreId] = useState("");
   const [issued, setIssued] = useState<{ email: string; password: string } | null>(null);
   const [message, setMessage] = useState("");
+  type UserCol = "name" | "role" | "scope" | "status";
+  const userAccessors = useMemo(
+    () => ({
+      name: (u: AppUser) => `${u.full_name} ${u.email}`,
+      role: (u: AppUser) => ROLE_LABEL[u.role],
+      scope: (u: AppUser) => (u.store_id ? "One store" : u.brand_id ? "One brand" : "Organisation"),
+      status: (u: AppUser) => (u.is_active ? "Active" : "Inactive"),
+    }),
+    [],
+  );
+  const table = useTable<AppUser, UserCol>(users.data ?? [], userAccessors, { key: "name", dir: "asc" });
 
   async function invite() {
     setMessage("");
@@ -44,11 +57,20 @@ export default function TeamAccess() {
           {users.error && <ErrorState message={users.error} onRetry={users.retry} />}
           {users.data && users.data.length === 0 && <EmptyState title="No users yet" body="Invite a team member to get started." />}
           {users.data && users.data.length > 0 && (
+            <TableSearch value={table.query} onChange={table.setQuery} label="Search people" shown={table.shown} total={table.total} />
+          )}
+          {users.data && users.data.length > 0 && table.view.length === 0 && <NoMatches onClear={() => table.setQuery("")} />}
+          {table.view.length > 0 && (
             <div className="table-wrap">
               <table className="data">
-                <thead><tr><th>Name</th><th>Role</th><th>Scope</th><th>Status</th></tr></thead>
+                <thead><tr>
+                  <SortTh col="name" label="Name" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="role" label="Role" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="scope" label="Scope" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="status" label="Status" sort={table.sort} onSort={table.toggle} />
+                </tr></thead>
                 <tbody>
-                  {users.data.map((u) => (
+                  {table.view.map((u) => (
                     <tr key={u.id}>
                       <td><div style={{ fontWeight: 500 }}>{u.full_name}</div><div className="muted small">{u.email}</div></td>
                       <td>{ROLE_LABEL[u.role]}</td>

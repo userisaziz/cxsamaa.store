@@ -36,7 +36,7 @@ export default function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
           <input className="input" style={{ width: "100%", marginTop: 6 }} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
         <button className="btn primary" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
-        {message && <p role="alert" className="small" style={{ color: "#9a4138" }}>{message}</p>}
+        {message && <p role="alert" className="notice notice-danger">{message}</p>}
       </form>
     </main>
   );

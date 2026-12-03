@@ -1,8 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, errorText, type Schemas } from "../api/client";
+import { useTable } from "../lib/table";
+import { NoMatches, SortTh, TableSearch } from "../components/TableTools";
 
 type Raw = Schemas["RawObjectOut"];
 type RunStatus = Schemas["RunStatusOut"];
+
+const STAGES = [
+  "preprocess",
+  "stt",
+  "diarization",
+  "turns",
+  "roles",
+  "segmentation",
+  "extract-audio",
+  "analyze",
+  "scoring",
+];
+
+function bytes(n: number) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function Runs() {
   const [objects, setObjects] = useState<Raw[]>([]);
@@ -11,6 +31,17 @@ export default function Runs() {
   const [status, setStatus] = useState<RunStatus | null>(null);
   const [stage, setStage] = useState("");
   const [message, setMessage] = useState("");
+  type RawCol = "key" | "size" | "recording" | "new";
+  const accessors = useMemo(
+    () => ({
+      key: (o: Raw) => o.key,
+      size: (o: Raw) => o.size,
+      recording: (o: Raw) => o.recording_id ?? "",
+      new: (o: Raw) => (o.is_new ? 1 : 0),
+    }),
+    [],
+  );
+  const table = useTable<Raw, RawCol>(objects, accessors, { key: "key", dir: "asc" });
 
   async function refresh() {
     try {
@@ -60,71 +91,100 @@ export default function Runs() {
   }
 
   return (
-    <section>
-      <h2>Raw uploads</h2>
-      <button onClick={refresh}>Refresh</button>
-      <table>
-        <thead>
-          <tr>
-            <th />
-            <th>Key</th>
-            <th>Size</th>
-            <th>Recording</th>
-            <th>New</th>
-          </tr>
-        </thead>
-        <tbody>
-          {objects.map((o) => (
-            <tr key={o.key}>
-              <td>
-                <input
-                  type="checkbox"
-                  checked={selected.has(o.key)}
-                  onChange={(e) => {
-                    const next = new Set(selected);
-                    e.target.checked ? next.add(o.key) : next.delete(o.key);
-                    setSelected(next);
-                  }}
-                />
-              </td>
-              <td>{o.key}</td>
-              <td>{o.size}</td>
-              <td>{o.recording_id ?? "—"}</td>
-              <td>{o.is_new ? "yes" : "no"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <button onClick={startSelected}>Start selected</button>
+    <div className="stack-lg">
+      <section className="stack">
+        <div className="row-between">
+          <h3 style={{ fontSize: 14 }}>Raw uploads</h3>
+          <button className="btn sm" onClick={refresh}>Refresh</button>
+        </div>
+        {objects.length === 0 ? (
+          <p className="muted small">No uploads in storage yet.</p>
+        ) : (
+          <>
+          <TableSearch value={table.query} onChange={table.setQuery} label="Search uploads" shown={table.shown} total={table.total} />
+          {table.view.length === 0 && <NoMatches onClear={() => table.setQuery("")} />}
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th scope="col"><span className="sr-only">Select</span></th>
+                  <SortTh col="key" label="File" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="size" label="Size" sort={table.sort} onSort={table.toggle} num />
+                  <SortTh col="recording" label="Recording" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="new" label="New" sort={table.sort} onSort={table.toggle} />
+                </tr>
+              </thead>
+              <tbody>
+                {table.view.map((o) => (
+                  <tr key={o.key}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${o.key}`}
+                        checked={selected.has(o.key)}
+                        onChange={(e) => {
+                          const next = new Set(selected);
+                          e.target.checked ? next.add(o.key) : next.delete(o.key);
+                          setSelected(next);
+                        }}
+                      />
+                    </td>
+                    <td>{o.key}</td>
+                    <td className="num">{bytes(o.size)}</td>
+                    <td className="muted">{o.recording_id ? o.recording_id.slice(0, 8) : "Not recorded"}</td>
+                    <td>{o.is_new ? <span className="badge ok">new</span> : <span className="muted">no</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          </>
+        )}
+        <div>
+          <button className="btn primary" onClick={startSelected} disabled={objects.length === 0}>
+            Start selected
+          </button>
+        </div>
+      </section>
 
-      <h2>Run control</h2>
-      <label>
-        Recording id{" "}
-        <input value={recordingId} onChange={(e) => setRecordingId(e.target.value)} />
-      </label>
-      <div>
-        <button onClick={() => control("pause")}>Pause</button>{" "}
-        <button onClick={() => control("resume")}>Resume</button>{" "}
-        <button onClick={() => control("cancel")}>Cancel</button>
-      </div>
-      <label>
-        Rerun from stage{" "}
-        <select value={stage} onChange={(e) => setStage(e.target.value)}>
-          <option value="">—</option>
-          {["preprocess", "stt", "diarization", "turns", "roles", "segmentation", "extract-audio", "analyze", "scoring"].map(
-            (s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ),
-          )}
-        </select>
-      </label>{" "}
-      <button onClick={rerun}>Rerun</button>
-      {status && (
-        <pre>{JSON.stringify(status, null, 2)}</pre>
-      )}
-      {message && <p role="status">{message}</p>}
-    </section>
+      <section className="stack">
+        <h3 style={{ fontSize: 14 }}>Run control</h3>
+        <div className="stack">
+          <label className="stack" style={{ gap: 6 }}>
+            <span className="small muted">Recording id</span>
+            <input
+              className="input"
+              value={recordingId}
+              onChange={(e) => setRecordingId(e.target.value)}
+              placeholder="Paste a recording id"
+            />
+          </label>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <button className="btn" onClick={() => control("pause")}>Pause</button>
+            <button className="btn" onClick={() => control("resume")}>Resume</button>
+            <button className="btn danger" onClick={() => control("cancel")}>Cancel</button>
+          </div>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
+            <label className="stack" style={{ gap: 6 }}>
+              <span className="small muted">Rerun from stage</span>
+              <select className="select" value={stage} onChange={(e) => setStage(e.target.value)}>
+                <option value="">Choose a stage</option>
+                {STAGES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+            <button className="btn" onClick={rerun}>Rerun</button>
+          </div>
+        </div>
+        {status && (
+          <details>
+            <summary className="small muted">Last response</summary>
+            <pre className="code small" style={{ whiteSpace: "pre-wrap" }}>{JSON.stringify(status, null, 2)}</pre>
+          </details>
+        )}
+        {message && <p role="status" className="notice">{message}</p>}
+      </section>
+    </div>
   );
 }

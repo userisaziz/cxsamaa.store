@@ -13,6 +13,7 @@ import Onboarding from "./pages/Onboarding";
 import Overview from "./pages/Overview";
 import Recordings from "./pages/Recordings";
 import Salespeople from "./pages/Salespeople";
+import SchedulePage from "./pages/SchedulePage";
 import SettingsPage from "./pages/SettingsPage";
 import SignIn from "./pages/SignIn";
 import Stores from "./pages/Stores";
@@ -22,13 +23,13 @@ const TITLES: Record<Page, string> = {
   overview: "Overview", analytics: "Analytics", insights: "AI Insights",
   brands: "Brands", stores: "Stores", salespeople: "Salespeople", onboarding: "Onboarding",
   interactions: "Interactions", recordings: "Recordings", coaching: "Coaching",
-  devices: "Devices & Hubs", team: "Team & Access", settings: "Settings",
+  devices: "Devices & Hubs", team: "Team & Access", schedule: "Schedule", settings: "Settings",
 };
 const GROUP: Record<Page, string> = {
   overview: "Workspace", analytics: "Workspace", insights: "Workspace",
   brands: "Organization", stores: "Organization", salespeople: "Organization", onboarding: "Organization",
   interactions: "Intelligence", recordings: "Intelligence", coaching: "Intelligence",
-  devices: "System", team: "System", settings: "System",
+  devices: "System", team: "System", schedule: "System", settings: "System",
 };
 
 function pageFromHash(): Page {
@@ -103,6 +104,7 @@ export default function App() {
     case "coaching": body = <Coaching onOpenInteraction={(id) => { setOpenInteraction(id); go("interactions"); }} />; break;
     case "devices": body = <Devices />; break;
     case "team": body = <TeamAccess />; break;
+    case "schedule": body = <SchedulePage />; break;
     case "settings": body = <SettingsPage />; break;
   }
 

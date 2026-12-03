@@ -1,11 +1,11 @@
-import { BarChart3, Building2, GraduationCap, Headphones, LayoutDashboard, Mic, Rocket, Settings, ShieldCheck, Smartphone, Sparkles, Store, Users, Waves } from "lucide-react";
+import { BarChart3, Building2, CalendarClock, GraduationCap, Headphones, LayoutDashboard, Mic, Rocket, Settings, ShieldCheck, Smartphone, Sparkles, Store, Users, Waves } from "lucide-react";
 import type { ReactNode } from "react";
 
 export type Page =
   | "overview" | "analytics" | "insights"
   | "brands" | "stores" | "salespeople" | "onboarding"
   | "interactions" | "recordings" | "coaching"
-  | "devices" | "team" | "settings";
+  | "devices" | "team" | "schedule" | "settings";
 
 interface NavItem { id: Page; label: string; icon: ReactNode }
 export const NAV: { group: string; items: NavItem[] }[] = [
@@ -28,6 +28,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "System", items: [
     { id: "devices", label: "Devices & Hubs", icon: <Smartphone size={18} /> },
     { id: "team", label: "Team & Access", icon: <ShieldCheck size={18} /> },
+    { id: "schedule", label: "Schedule", icon: <CalendarClock size={18} /> },
     { id: "settings", label: "Settings", icon: <Settings size={18} /> },
   ] },
 ];
@@ -42,6 +43,7 @@ export function Sidebar({ page, onNavigate, open, onClose }: { page: Page; onNav
           <div className="brand-sub">Retail intelligence</div>
         </div>
       </div>
+      <div className="nav-scroll">
       {NAV.map((g) => (
         <nav className="nav-group" key={g.group} aria-label={g.group}>
           <div className="nav-label">{g.group}</div>
@@ -62,11 +64,12 @@ export function Sidebar({ page, onNavigate, open, onClose }: { page: Page; onNav
           ))}
         </nav>
       ))}
+      </div>
       <div className="sidebar-foot">
         <div className="avatar" aria-hidden="true"><Waves size={16} /></div>
         <div className="who">
-          <div style={{ color: "#fff", fontWeight: 500, fontSize: 13 }}>Admin workspace</div>
-          <div style={{ fontSize: 12, color: "#8ea597" }}>Full access</div>
+          <div className="who-name">Admin workspace</div>
+          <div className="who-role">Full access</div>
         </div>
       </div>
     </aside>

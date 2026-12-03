@@ -36,7 +36,7 @@ export function ReviewQueue() {
       <ul>
         {items.map((i) => (
           <li key={i.id}>
-            {i.kind} — score {String(i.payload["score"] ?? "?")} ({String(i.payload["reason"] ?? "")}){" "}
+            {i.kind}: score {String(i.payload["score"] ?? "?")} ({String(i.payload["reason"] ?? "")}){" "}
             <button onClick={() => resolve(i.id, "confirmed")}>Confirm</button>{" "}
             <button onClick={() => resolve(i.id, "rejected")}>Reject</button>{" "}
             <button onClick={() => resolve(i.id, "dismissed")}>Dismiss</button>
@@ -74,7 +74,7 @@ export function AuditLog() {
               <td>{r.created_at}</td>
               <td>{r.action}</td>
               <td>{r.entity}</td>
-              <td>{r.entity_id ?? "—"}</td>
+              <td>{r.entity_id ?? "Not recorded"}</td>
             </tr>
           ))}
         </tbody>
@@ -87,40 +87,49 @@ export function AuditLog() {
 export function ScheduleScreen() {
   const [sched, setSched] = useState<Schedule | null>(null);
   const [expr, setExpr] = useState("0 2 * * *");
-  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   useEffect(() => {
     api<Schedule>("GET", "/admin/schedule")
       .then((s) => {
         setSched(s);
         if (s.cron_expr) setExpr(s.cron_expr);
       })
-      .catch((e) => setMessage(errorText(e)));
+      .catch((e) => setMessage({ tone: "error", text: errorText(e) }));
   }, []);
 
   async function save(enabled: boolean) {
+    setSaving(true);
     try {
       setSched(await api<Schedule>("PUT", "/admin/schedule", { cron_expr: expr, enabled }));
-      setMessage("Schedule saved (UTC).");
+      setMessage({ tone: "ok", text: enabled ? "Automatic runs enabled." : "Automatic runs disabled." });
     } catch (e) {
-      setMessage(errorText(e));
+      setMessage({ tone: "error", text: errorText(e) });
+    } finally {
+      setSaving(false);
     }
   }
 
   return (
-    <section>
-      <h2>Schedule (UTC)</h2>
-      <label>
-        Cron{" "}
-        <input value={expr} onChange={(e) => setExpr(e.target.value)} />
-      </label>{" "}
-      <button onClick={() => save(true)}>Enable</button>{" "}
-      <button onClick={() => save(false)}>Disable</button>
-      {sched && (
-        <p>
-          Enabled: {String(sched.enabled)}, next run: {sched.next_run_at ?? "—"}
-        </p>
+    <div className="stack">
+      <label className="field">
+        <span className="field-label">Cron expression (UTC)</span>
+        <input className="input" value={expr} onChange={(e) => setExpr(e.target.value)} />
+        <span className="field-hint">Five fields: minute, hour, day, month, weekday. "0 2 * * *" runs daily at 02:00 UTC.</span>
+      </label>
+      <div className="form-actions">
+        <button className="btn primary" onClick={() => save(true)} disabled={saving}>Enable</button>
+        <button className="btn" onClick={() => save(false)} disabled={saving}>Disable</button>
+        <span className={sched?.enabled ? "badge ok" : "badge"}>{sched?.enabled ? "On" : "Off"}</span>
+      </div>
+      <p className="muted small">
+        Next run: {sched?.next_run_at ? new Date(sched.next_run_at).toUTCString() : "not scheduled"}
+      </p>
+      {message && (
+        <span role="status" className={message.tone === "error" ? "notice notice-danger" : "muted small"}>
+          {message.text}
+        </span>
       )}
-      {message && <p role="status">{message}</p>}
-    </section>
+    </div>
   );
 }

@@ -28,7 +28,7 @@ export function ReviewQueue() {
       {queue.data && queue.data.length === 0 && <EmptyState title="Nothing waiting for review" body="Uncertain matches will appear here." />}
       {queue.data && queue.data.map((item) => (
         <div key={item.id} className="insight">
-          <span className="insight-dot" aria-hidden="true" style={{ background: "#d59a32" }} />
+          <span className="insight-dot warn" aria-hidden="true" />
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <h3>{item.kind.replace(/_/g, " ")}</h3>

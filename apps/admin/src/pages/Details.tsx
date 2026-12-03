@@ -101,9 +101,9 @@ export function StoreDetail({ id, onBack, onOpenSalesperson }: { id: string; onB
       <BackLink onBack={onBack} label="All stores" />
       <PageHead title={store.data.name} sub={store.data.location ?? "No location recorded"} />
       <div className="grid kpis">
-        <Card><div className="kpi-label">Salespeople</div><div className="kpi-value">{metrics.data?.total_salespeople ?? "—"}</div></Card>
-        <Card><div className="kpi-label">Recordings</div><div className="kpi-value">{metrics.data?.total_recordings ?? "—"}</div></Card>
-        <Card><div className="kpi-label">Interactions</div><div className="kpi-value">{metrics.data?.total_conversations ?? "—"}</div></Card>
+        <Card><div className="kpi-label">Salespeople</div><div className="kpi-value">{metrics.data?.total_salespeople ?? "Not recorded"}</div></Card>
+        <Card><div className="kpi-label">Recordings</div><div className="kpi-value">{metrics.data?.total_recordings ?? "Not recorded"}</div></Card>
+        <Card><div className="kpi-label">Interactions</div><div className="kpi-value">{metrics.data?.total_conversations ?? "Not recorded"}</div></Card>
         <Card><div className="kpi-label">Average performance</div><div className="kpi-value" style={{ fontSize: 22 }}>{score(metrics.data?.avg_performance_score)}</div></Card>
       </div>
       <div className="grid split-2" style={{ marginTop: 16 }}>
@@ -204,7 +204,7 @@ export function SalespersonDetail({ id, onBack }: { id: string; onBack: () => vo
               {enrol.data.consent !== "granted" ? (
                 <button className="btn primary" onClick={async () => { try { await api("POST", "/enrollment/consent", { salesperson_id: id }); enrol.retry(); } catch (e) { setMessage(errorText(e)); } }}>Record consent</button>
               ) : (
-                <button className="btn" onClick={async () => { try { await api("POST", "/enrollment/withdraw", { salesperson_id: id }); enrol.retry(); } catch (e) { setMessage(errorText(e)); } }}>Withdraw consent and delete voiceprint</button>
+                <button className="btn" onClick={async () => { try { await api("POST", "/enrollment/withdraw", { salesperson_id: id }); enrol.retry(); } catch (e) { setMessage(errorText(e)); } }}>Withdraw consent</button>
               )}
               <button className="btn sm" onClick={() => downloadCsv(`salesperson-${id}.csv`, [{ salesperson_id: id, consent: enrol.data?.consent ?? "", voiceprint_status: enrol.data?.voiceprint_status ?? "" }])}>
                 <Download size={14} aria-hidden="true" /> Export status

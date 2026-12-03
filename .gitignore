@@ -78,3 +78,10 @@ Thumbs.db
 *.tar.bz2
 *.tar.xz
 *.tar.zst
+
+# Downloaded model weights
+apps/api/models/
+apps/transcriber/target/
+
+# Local uploads: recorded customer and salesperson audio
+apps/api/uploads/

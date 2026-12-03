@@ -43,9 +43,9 @@ export const DEMO_INSIGHTS: DemoInsight[] = [
 ];
 
 export const DEMO_STORE_PERF = [
-  { store: "Bengaluru — Indiranagar", interactions: 428, greeting: 91, trend: 12 },
-  { store: "Bengaluru — Koramangala", interactions: 392, greeting: 87, trend: 8 },
-  { store: "Mysuru — Central", interactions: 316, greeting: 82, trend: 4 },
+  { store: "Bengaluru, Indiranagar", interactions: 428, greeting: 91, trend: 12 },
+  { store: "Bengaluru, Koramangala", interactions: 392, greeting: 87, trend: 8 },
+  { store: "Mysuru, Central", interactions: 316, greeting: 82, trend: 4 },
 ];
 
 export const DEMO_PROCESSING = [

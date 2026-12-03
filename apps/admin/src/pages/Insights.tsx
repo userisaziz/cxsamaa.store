@@ -36,7 +36,7 @@ export default function Insights({ onOpenEvidence }: { onOpenEvidence: (interact
           {shown.length === 0 && <EmptyState title="Nothing in this status" body="Change the filter to see other insights." />}
           {shown.map((i) => (
             <div className="insight" key={i.id}>
-              <span className="insight-dot" aria-hidden="true" style={{ background: i.severity === "high" ? "#d59a32" : i.severity === "medium" ? "#c96a61" : "#3b8a65" }} />
+              <span className={`insight-dot ${i.severity === "high" ? "warn" : i.severity === "medium" ? "bad" : "ok"}`} aria-hidden="true" />
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                   <h3>{i.title}</h3>

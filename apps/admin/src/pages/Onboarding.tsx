@@ -53,7 +53,7 @@ export default function Onboarding() {
       <ol aria-label="Onboarding progress" style={{ display: "flex", gap: 8, listStyle: "none", padding: 0, margin: "0 0 20px", flexWrap: "wrap" }}>
         {STEPS.map((s, i) => (
           <li key={s} aria-current={s === step ? "step" : undefined}
-              className="badge" style={{ background: i <= index ? "var(--mint-soft)" : "#eef2ef", color: i <= index ? "var(--accent)" : "var(--ink-2)" }}>
+              className={`badge step ${i < index ? "done" : i === index ? "current" : ""}`}>
             {i < index ? <Check size={12} aria-hidden="true" /> : `${i + 1}.`} {s}
           </li>
         ))}
@@ -76,7 +76,7 @@ export default function Onboarding() {
                   setBrand(created);
                   setStep("Stores");
                 })}>
-                Create brand and continue
+                Create brand
               </button>
             </div>
           </div>

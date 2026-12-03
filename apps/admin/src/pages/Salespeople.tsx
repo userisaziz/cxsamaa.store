@@ -1,15 +1,16 @@
-import { Download, Search } from "lucide-react";
+import { Download } from "lucide-react";
 import { downloadCsv } from "../lib/csv";
 import { useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import { Card, CardHead, EmptyState, ErrorState, PageHead, Skeleton } from "../components/ui";
 import { useApi } from "../lib/useApi";
+import { useTable } from "../lib/table";
+import { NoMatches, SortTh, TableSearch } from "../components/TableTools";
 import type { Salesperson, Store } from "../lib/types";
 
 export default function Salespeople({ onOpenOnboarding, onOpen }: { onOpenOnboarding: () => void; onOpen: (id: string) => void }) {
   const people = useApi<Salesperson[]>("/salespeople");
   const stores = useApi<Store[]>("/stores");
-  const [query, setQuery] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [storeId, setStoreId] = useState("");
@@ -18,7 +19,19 @@ export default function Salespeople({ onOpenOnboarding, onOpen }: { onOpenOnboar
   const [message, setMessage] = useState("");
 
   const storeName = useMemo(() => Object.fromEntries((stores.data ?? []).map((s) => [s.id, s.name])), [stores.data]);
-  const rows = (people.data ?? []).filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
+  type PersonCol = "name" | "store" | "shift" | "device" | "email";
+  const accessors = useMemo(
+    () => ({
+      name: (p: Salesperson) => p.name,
+      store: (p: Salesperson) => storeName[p.store_id] ?? "",
+      shift: (p: Salesperson) => p.shift ?? "",
+      device: (p: Salesperson) => p.device_number ?? "",
+      email: (p: Salesperson) => p.email ?? "",
+    }),
+    [storeName],
+  );
+  const table = useTable<Salesperson, PersonCol>(people.data ?? [], accessors, { key: "name", dir: "asc" });
+  const rows = table.view;
 
   async function create() {
     if (!name.trim() || !storeId) return setMessage("Choose a store and enter a name.");
@@ -41,13 +54,9 @@ export default function Salespeople({ onOpenOnboarding, onOpen }: { onOpenOnboar
       <Card>
         <CardHead
           title="Roster"
-          sub={people.data ? `${rows.length} shown` : "Loading roster"}
+          sub={people.data ? `${table.shown} shown` : "Loading roster"}
           actions={
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <label className="search" style={{ minWidth: 200 }}>
-                <Search size={16} aria-hidden="true" />
-                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name" aria-label="Search salespeople" />
-              </label>
               <button className="btn sm" disabled={rows.length === 0} onClick={() => downloadCsv("salespeople.csv", rows.map((p) => ({ name: p.name, store: storeName[p.store_id] ?? "", shift: p.shift, device: p.device_number, email: p.email })))}>
                 <Download size={14} aria-hidden="true" /> Export CSV
               </button>
@@ -57,15 +66,23 @@ export default function Salespeople({ onOpenOnboarding, onOpen }: { onOpenOnboar
         {people.loading && <Skeleton />}
         {people.error && <ErrorState message={people.error} onRetry={people.retry} />}
         {people.data && rows.length === 0 && <EmptyState title="No salespeople to show" body="Add the first salesperson below." />}
+        {people.data && people.data.length > 0 && <TableSearch value={table.query} onChange={table.setQuery} label="Search by name" shown={table.shown} total={table.total} />}
+        {people.data && people.data.length > 0 && rows.length === 0 && <NoMatches onClear={() => table.setQuery("")} />}
         {rows.length > 0 && (
           <div className="table-wrap">
             <table className="data">
-              <thead><tr><th>Name</th><th>Store</th><th>Shift</th><th>Device</th><th>Email</th></tr></thead>
+              <thead><tr>
+                <SortTh col="name" label="Name" sort={table.sort} onSort={table.toggle} />
+                <SortTh col="store" label="Store" sort={table.sort} onSort={table.toggle} />
+                <SortTh col="shift" label="Shift" sort={table.sort} onSort={table.toggle} />
+                <SortTh col="device" label="Device" sort={table.sort} onSort={table.toggle} />
+                <SortTh col="email" label="Email" sort={table.sort} onSort={table.toggle} />
+              </tr></thead>
               <tbody>
                 {rows.map((p) => (
                   <tr key={p.id}>
                     <td><button className="row-link" onClick={() => onOpen(p.id)}>{p.name}</button></td>
-                    <td>{storeName[p.store_id] ?? "—"}</td>
+                    <td>{storeName[p.store_id] ?? "Not recorded"}</td>
                     <td className="muted">{p.shift ?? "Not set"}</td>
                     <td className="muted">{p.device_number ?? "Not assigned"}</td>
                     <td className="muted">{p.email ?? "No email"}</td>

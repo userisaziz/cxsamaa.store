@@ -58,3 +58,11 @@ export function errorText(e: unknown): string {
   if (e instanceof ApiError) return `HTTP ${e.status}: ${e.message}`;
   return e instanceof Error ? e.message : String(e);
 }
+
+/** Fetch a protected binary resource (audio) with the session token and return an object URL. */
+export async function apiBlobUrl(path: string): Promise<string> {
+  const token = getToken();
+  const res = await fetch(`${getBaseUrl()}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  return URL.createObjectURL(await res.blob());
+}

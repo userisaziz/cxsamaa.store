@@ -4,424 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/admin/audit-log": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Audit Log */
-        get: operations["get_audit_log_api_v1_admin_audit_log_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/enrollment/consents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Consents */
-        get: operations["list_consents_api_v1_admin_enrollment_consents_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/enrollment/voiceprints": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Voiceprints */
-        get: operations["list_voiceprints_api_v1_admin_enrollment_voiceprints_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/enrollment/voiceprints/{voiceprint_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Voiceprint */
-        delete: operations["delete_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/enrollment/voiceprints/{voiceprint_id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject Voiceprint */
-        post: operations["reject_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__reject_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/pipeline/catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Catalog
-         * @description Every component and its providers, with licence and implementation status.
-         */
-        get: operations["get_catalog_api_v1_admin_pipeline_catalog_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/pipeline/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Active Settings */
-        get: operations["read_active_settings_api_v1_admin_pipeline_settings_get"];
-        /**
-         * Update Settings
-         * @description Validate and save a new active version.
-         *
-         *     Runs already started keep the version they began with.
-         */
-        put: operations["update_settings_api_v1_admin_pipeline_settings_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/pipeline/settings/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Settings History */
-        get: operations["read_settings_history_api_v1_admin_pipeline_settings_history_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/review-queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Review Queue */
-        get: operations["get_review_queue_api_v1_admin_review_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/review-queue/{item_id}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Post Resolve */
-        post: operations["post_resolve_api_v1_admin_review_queue__item_id__resolve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start Runs
-         * @description Start processing for recordings. Recordings still uploading are skipped.
-         */
-        post: operations["start_runs_api_v1_admin_runs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/runs/raw-objects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Raw Objects
-         * @description List uploaded audio in storage and which recording, if any, uses each key.
-         */
-        get: operations["list_raw_objects_api_v1_admin_runs_raw_objects_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/runs/{recording_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Run */
-        get: operations["get_run_api_v1_admin_runs__recording_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/runs/{recording_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel Run */
-        post: operations["cancel_run_api_v1_admin_runs__recording_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/runs/{recording_id}/pause": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Pause Run */
-        post: operations["pause_run_api_v1_admin_runs__recording_id__pause_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/runs/{recording_id}/rerun-from/{stage}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Rerun From Stage
-         * @description Restart the run from ``stage``. Stages before it keep their results.
-         */
-        post: operations["rerun_from_stage_api_v1_admin_runs__recording_id__rerun_from__stage__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/runs/{recording_id}/resume": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resume Run
-         * @description Clear the pause and enqueue the stage the run stopped at.
-         */
-        post: operations["resume_run_api_v1_admin_runs__recording_id__resume_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/schedule": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Schedule */
-        get: operations["get_schedule_api_v1_admin_schedule_get"];
-        /** Put Schedule */
-        put: operations["put_schedule_api_v1_admin_schedule_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/schedule/tick": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Schedule Tick
-         * @description Called by Cloud Scheduler. Uses a shared token, not a user session.
-         */
-        post: operations["schedule_tick_api_v1_admin_schedule_tick_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/stores/{store_id}/thresholds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Store Thresholds */
-        get: operations["get_store_thresholds_api_v1_admin_stores__store_id__thresholds_get"];
-        /** Put Store Thresholds */
-        put: operations["put_store_thresholds_api_v1_admin_stores__store_id__thresholds_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Users */
-        get: operations["get_users_api_v1_admin_users_get"];
-        put?: never;
-        /** Post Invite */
-        post: operations["post_invite_api_v1_admin_users_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Analytics Overview */
-        get: operations["analytics_overview_api_v1_analytics_overview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/analytics/salespeople-comparison": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Analytics Salespeople Comparison */
-        get: operations["analytics_salespeople_comparison_api_v1_analytics_salespeople_comparison_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -433,6 +15,23 @@ export interface paths {
         put?: never;
         /** Login */
         post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Token */
+        post: operations["refresh_token_api_v1_auth_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -456,7 +55,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/refresh": {
+    "/api/v1/admin/models/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Speech Models */
+        get: operations["list_speech_models_api_v1_admin_models_speech_get"];
+        put?: never;
+        /**
+         * Add Speech Model
+         * @description Start a download from a Hugging Face repository. Poll the list for status.
+         */
+        post: operations["add_speech_model_api_v1_admin_models_speech_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/speech/{model_id}/recheck": {
         parameters: {
             query?: never;
             header?: never;
@@ -465,9 +85,141 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Refresh Token */
-        post: operations["refresh_token_api_v1_auth_refresh_post"];
+        /**
+         * Recheck Speech Model
+         * @description Verify and measure a model again without deleting it.
+         */
+        post: operations["recheck_speech_model_api_v1_admin_models_speech__model_id__recheck_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/speech/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Speech Model */
+        delete: operations["remove_speech_model_api_v1_admin_models_speech__model_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/speaker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Speaker Models
+         * @description Local models by group (speaker, preprocess or segmentation), with size.
+         */
+        get: operations["list_speaker_models_api_v1_admin_models_speaker_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/speaker/{key}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download Speaker Model
+         * @description Start a background download. Poll GET /speaker for the state.
+         */
+        post: operations["download_speaker_model_api_v1_admin_models_speaker__key__download_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/speaker/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Speaker Model */
+        delete: operations["remove_speaker_model_api_v1_admin_models_speaker__key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/llm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Llm Endpoints */
+        get: operations["list_llm_endpoints_api_v1_admin_models_llm_get"];
+        put?: never;
+        /** Add Llm Endpoint */
+        post: operations["add_llm_endpoint_api_v1_admin_models_llm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/llm/{endpoint_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Llm Endpoint
+         * @description Send a one-word prompt to the endpoint and record the result on the row.
+         */
+        post: operations["test_llm_endpoint_api_v1_admin_models_llm__endpoint_id__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/models/llm/{endpoint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Llm Endpoint */
+        delete: operations["remove_llm_endpoint_api_v1_admin_models_llm__endpoint_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -505,6 +257,622 @@ export interface paths {
         post?: never;
         /** Remove Brand */
         delete: operations["remove_brand_api_v1_brands__brand_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Stores */
+        get: operations["get_stores_api_v1_stores_get"];
+        put?: never;
+        /** Create New Store */
+        post: operations["create_new_store_api_v1_stores_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stores/{store_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Store Detail */
+        get: operations["get_store_detail_api_v1_stores__store_id__get"];
+        /** Put Store */
+        put: operations["put_store_api_v1_stores__store_id__put"];
+        post?: never;
+        /** Remove Store */
+        delete: operations["remove_store_api_v1_stores__store_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stores/{store_id}/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Store Metrics Endpoint */
+        get: operations["get_store_metrics_endpoint_api_v1_stores__store_id__metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/salespeople": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Salespeople */
+        get: operations["get_salespeople_api_v1_salespeople_get"];
+        put?: never;
+        /** Create New Salesperson */
+        post: operations["create_new_salesperson_api_v1_salespeople_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/salespeople/{salesperson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Salesperson Detail */
+        get: operations["get_salesperson_detail_api_v1_salespeople__salesperson_id__get"];
+        /** Put Salesperson */
+        put: operations["put_salesperson_api_v1_salespeople__salesperson_id__put"];
+        post?: never;
+        /** Remove Salesperson */
+        delete: operations["remove_salesperson_api_v1_salespeople__salesperson_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/salespeople/{salesperson_id}/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Salesperson Performance Endpoint */
+        get: operations["get_salesperson_performance_endpoint_api_v1_salespeople__salesperson_id__performance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Recordings Endpoint */
+        get: operations["list_recordings_endpoint_api_v1_recordings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Recording Endpoint
+         * @description Legacy endpoint: Upload via server proxy (kept for backwards compatibility).
+         *
+         *     For large files, use /presign-upload instead for direct-to-R2 upload.
+         */
+        post: operations["upload_recording_endpoint_api_v1_recordings_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/presign-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Presign Upload Endpoint
+         * @description Generate a pre-signed URL for direct browser-to-R2 upload.
+         *
+         *     This bypasses the API server, allowing large files (5TB max) to upload
+         *     directly to Cloudflare R2 without consuming server memory or bandwidth.
+         *
+         *     Flow:
+         *     1. Frontend calls this endpoint to get upload_url + recording_id
+         *     2. Frontend PUTs file directly to upload_url (R2)
+         *     3. Frontend calls /confirm-upload with recording_id
+         */
+        post: operations["presign_upload_endpoint_api_v1_recordings_presign_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/confirm-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Upload Endpoint
+         * @description Confirm a direct-to-R2 upload and start the processing pipeline.
+         *
+         *     Called by the frontend after successfully uploading a file directly to R2
+         *     using a pre-signed URL.
+         */
+        post: operations["confirm_upload_endpoint_api_v1_recordings__recording_id__confirm_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/start-pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Pipeline Endpoint
+         * @description Manually start or resume pipeline processing for a recording.
+         *
+         *     Supports:
+         *     - Starting processing for UPLOADED recordings (Upload Now, Process Later)
+         *     - Resuming from failed stage
+         *     - Force re-running entire pipeline (force_rerun=True)
+         */
+        post: operations["start_pipeline_endpoint_api_v1_recordings__recording_id__start_pipeline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/resume-pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume Pipeline From Stage
+         * @description Resume pipeline from a specific stage.
+         *
+         *     Resets the specified stage and all downstream stages,
+         *     then restarts processing from that stage.
+         *
+         *     Request body:
+         *     - from_stage: Stage name to resume from (e.g., "stt", "diarization")
+         */
+        post: operations["resume_pipeline_from_stage_api_v1_recordings__recording_id__resume_pipeline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/retry-failed-stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Failed Stage
+         * @description Smart retry: Auto-detect failed/stuck stage and resume from there.
+         *
+         *     This endpoint:
+         *     1. Reads pipeline_state to find the failed_stage or current_stage
+         *     2. Resets that stage (not downstream stages)
+         *     3. Restarts processing from that stage
+         *
+         *     Use this when:
+         *     - Pipeline failed at a specific stage
+         *     - Pipeline got stuck and needs to be restarted from current stage
+         *     - Worker crashed mid-stage and needs retry
+         */
+        post: operations["retry_failed_stage_api_v1_recordings__recording_id__retry_failed_stage_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/cancel-pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Pipeline
+         * @description Cancel active pipeline processing.
+         *
+         *     Marks recording as FAILED with 'Cancelled by user' message.
+         *     Stops further stage execution.
+         */
+        delete: operations["cancel_pipeline_api_v1_recordings__recording_id__cancel_pipeline_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Recording Endpoint */
+        get: operations["get_recording_endpoint_api_v1_recordings__recording_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Recording
+         * @description Delete a recording (and optionally its file from storage).
+         *
+         *     Use this to clean up:
+         *     - PENDING_UPLOAD recordings (dangling, no file)
+         *     - FAILED recordings (processing errors)
+         *     - COMPLETED recordings (if needed)
+         *
+         *     This removes the recording from the database and deletes the file from R2/local storage.
+         */
+        delete: operations["delete_recording_api_v1_recordings__recording_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/re-upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reupload Recording
+         * @description Generate a new presigned upload URL for a PENDING_UPLOAD or FAILED recording.
+         *
+         *     Use this to retry an upload that failed or was interrupted.
+         *     The recording stays in PENDING_UPLOAD status until confirm-upload is called.
+         *
+         *     Returns:
+         *     - upload_url: Pre-signed PUT URL for direct browser-to-R2 upload
+         *     - file_key: Storage key in R2
+         *     - recording_id: Same recording ID (reused)
+         */
+        post: operations["reupload_recording_api_v1_recordings__recording_id__re_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/pipeline-state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pipeline State Endpoint
+         * @description Get detailed pipeline state for a recording.
+         *
+         *     Returns:
+         *     - current_stage: Current processing stage
+         *     - completed_stages: List of completed stage names
+         *     - failed_stage: Which stage failed (if any)
+         *     - error_message: Error details (if failed)
+         *     - stage_timestamps: When each stage completed
+         *     - retry_count: How many times each stage has been retried
+         */
+        get: operations["get_pipeline_state_endpoint_api_v1_recordings__recording_id__pipeline_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/pipeline/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Active Pipeline Recordings
+         * @description Get all recordings currently in the pipeline with progress info.
+         *
+         *     Enhanced to include pipeline_state information for granular visibility.
+         */
+        get: operations["get_active_pipeline_recordings_api_v1_recordings_pipeline_active_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/chunks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recording Chunks
+         * @description Chunk boundaries from preprocessing, for the admin chunk view.
+         */
+        get: operations["get_recording_chunks_api_v1_recordings__recording_id__chunks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/pipeline-detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recording Pipeline Detail
+         * @description VAD regions, chunks, speaker turns with roles, words and per-speaker totals.
+         */
+        get: operations["get_recording_pipeline_detail_api_v1_recordings__recording_id__pipeline_detail_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/waveform": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Recording Waveform
+         * @description Amplitude peaks of the original upload, for the waveform view. Computed on request.
+         */
+        get: operations["get_recording_waveform_api_v1_recordings__recording_id__waveform_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream Recording Audio */
+        get: operations["stream_recording_audio_api_v1_recordings__recording_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Recording Status Endpoint */
+        get: operations["get_recording_status_endpoint_api_v1_recordings__recording_id__status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Recording Transcript Endpoint */
+        get: operations["get_recording_transcript_endpoint_api_v1_recordings__recording_id__transcript_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/speaker-role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Correct Speaker Role Endpoint
+         * @description Manually correct a speaker's role classification.
+         *
+         *     Updates the speaker_roles record and all related conversation_turns
+         *     with the corrected role. Sets classification_method to 'Manual'.
+         */
+        patch: operations["correct_speaker_role_endpoint_api_v1_recordings__recording_id__speaker_role_patch"];
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/speaker-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Speaker Roles Endpoint
+         * @description Get speaker role classification summary for a recording.
+         *
+         *     Returns per-speaker role details, classification methods,
+         *     and manual correction count.
+         */
+        get: operations["get_speaker_roles_endpoint_api_v1_recordings__recording_id__speaker_roles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Recording Conversations Endpoint */
+        get: operations["get_recording_conversations_endpoint_api_v1_recordings__recording_id__conversations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Recording Summary Endpoint */
+        get: operations["get_recording_summary_endpoint_api_v1_recordings__recording_id__summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recordings/{recording_id}/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reprocess Recording Endpoint */
+        post: operations["reprocess_recording_endpoint_api_v1_recordings__recording_id__reprocess_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -585,52 +953,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/enrollment/complete": {
+    "/api/v1/search": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
         /**
-         * Complete
-         * @description Record the uploaded samples and queue the voiceprint computation.
+         * Search
+         * @description Semantic search across transcript segments using pgvector similarity.
          */
-        post: operations["complete_api_v1_enrollment_complete_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/enrollment/consent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Grant */
-        post: operations["grant_api_v1_enrollment_consent_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/enrollment/status/{salesperson_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Status */
-        get: operations["get_status_api_v1_enrollment_status__salesperson_id__get"];
+        get: operations["search_api_v1_search_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -639,40 +973,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/enrollment/upload-url": {
+    "/api/v1/analytics/overview": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Analytics Overview */
+        get: operations["analytics_overview_api_v1_analytics_overview_get"];
         put?: never;
-        /**
-         * Upload Url
-         * @description Presigned PUT into enrollment/<salesperson>/. Needs a granted consent.
-         */
-        post: operations["upload_url_api_v1_enrollment_upload_url_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/enrollment/withdraw": {
+    "/api/v1/analytics/salespeople-comparison": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Analytics Salespeople Comparison */
+        get: operations["analytics_salespeople_comparison_api_v1_analytics_salespeople_comparison_get"];
         put?: never;
-        /**
-         * Withdraw
-         * @description Withdraw consent: delete voiceprints and their sample audio.
-         */
-        post: operations["withdraw_api_v1_enrollment_withdraw_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -706,15 +1034,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recordings": {
+    "/api/v1/admin/pipeline/catalog": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Recordings Endpoint */
-        get: operations["list_recordings_endpoint_api_v1_recordings_get"];
+        /**
+         * Get Catalog
+         * @description Every component and its providers, with licence and implementation status.
+         */
+        get: operations["get_catalog_api_v1_admin_pipeline_catalog_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -723,20 +1054,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recordings/pipeline/active": {
+    "/api/v1/admin/pipeline/settings": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        /** Read Active Settings */
+        get: operations["read_active_settings_api_v1_admin_pipeline_settings_get"];
         /**
-         * Get Active Pipeline Recordings
-         * @description Get all recordings currently in the pipeline with progress info.
+         * Update Settings
+         * @description Validate and save a new active version.
          *
-         *     Enhanced to include pipeline_state information for granular visibility.
+         *     Runs already started keep the version they began with.
          */
-        get: operations["get_active_pipeline_recordings_api_v1_recordings_pipeline_active_get"];
+        put: operations["update_settings_api_v1_admin_pipeline_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pipeline/settings/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Settings History */
+        get: operations["read_settings_history_api_v1_admin_pipeline_settings_history_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -745,102 +1094,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recordings/presign-upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Presign Upload Endpoint
-         * @description Generate a pre-signed URL for direct browser-to-R2 upload.
-         *
-         *     This bypasses the API server, allowing large files (5TB max) to upload
-         *     directly to Cloudflare R2 without consuming server memory or bandwidth.
-         *
-         *     Flow:
-         *     1. Frontend calls this endpoint to get upload_url + recording_id
-         *     2. Frontend PUTs file directly to upload_url (R2)
-         *     3. Frontend calls /confirm-upload with recording_id
-         */
-        post: operations["presign_upload_endpoint_api_v1_recordings_presign_upload_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload Recording Endpoint
-         * @description Legacy endpoint: Upload via server proxy (kept for backwards compatibility).
-         *
-         *     For large files, use /presign-upload instead for direct-to-R2 upload.
-         */
-        post: operations["upload_recording_endpoint_api_v1_recordings_upload_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Recording Endpoint */
-        get: operations["get_recording_endpoint_api_v1_recordings__recording_id__get"];
-        put?: never;
-        post?: never;
-        /**
-         * Delete Recording
-         * @description Delete a recording (and optionally its file from storage).
-         *
-         *     Use this to clean up:
-         *     - PENDING_UPLOAD recordings (dangling, no file)
-         *     - FAILED recordings (processing errors)
-         *     - COMPLETED recordings (if needed)
-         *
-         *     This removes the recording from the database and deletes the file from R2/local storage.
-         */
-        delete: operations["delete_recording_api_v1_recordings__recording_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/audio": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream Recording Audio */
-        get: operations["stream_recording_audio_api_v1_recordings__recording_id__audio_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/cancel-pipeline": {
+    "/api/v1/admin/pipeline/settings/history/{version}": {
         parameters: {
             query?: never;
             header?: never;
@@ -851,19 +1105,36 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Cancel Pipeline
-         * @description Cancel active pipeline processing.
-         *
-         *     Marks recording as FAILED with 'Cancelled by user' message.
-         *     Stops further stage execution.
+         * Remove Settings Version
+         * @description Delete an old settings version. Refused if it is active or a run used it.
          */
-        delete: operations["cancel_pipeline_api_v1_recordings__recording_id__cancel_pipeline_delete"];
+        delete: operations["remove_settings_version_api_v1_admin_pipeline_settings_history__version__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recordings/{recording_id}/confirm-upload": {
+    "/api/v1/admin/pipeline/stt-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Stt Models
+         * @description Local speech-to-text models: downloaded or not, size and download progress.
+         */
+        get: operations["list_stt_models_api_v1_admin_pipeline_stt_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/pipeline/stt-models/{engine}/{size}/download": {
         parameters: {
             query?: never;
             header?: never;
@@ -873,166 +1144,17 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Confirm Upload Endpoint
-         * @description Confirm a direct-to-R2 upload and start the processing pipeline.
-         *
-         *     Called by the frontend after successfully uploading a file directly to R2
-         *     using a pre-signed URL.
+         * Download Stt Model
+         * @description Start a background download. Poll GET /stt-models for progress.
          */
-        post: operations["confirm_upload_endpoint_api_v1_recordings__recording_id__confirm_upload_post"];
+        post: operations["download_stt_model_api_v1_admin_pipeline_stt_models__engine___size__download_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recordings/{recording_id}/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Recording Conversations Endpoint */
-        get: operations["get_recording_conversations_endpoint_api_v1_recordings__recording_id__conversations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/pipeline-state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Pipeline State Endpoint
-         * @description Get detailed pipeline state for a recording.
-         *
-         *     Returns:
-         *     - current_stage: Current processing stage
-         *     - completed_stages: List of completed stage names
-         *     - failed_stage: Which stage failed (if any)
-         *     - error_message: Error details (if failed)
-         *     - stage_timestamps: When each stage completed
-         *     - retry_count: How many times each stage has been retried
-         */
-        get: operations["get_pipeline_state_endpoint_api_v1_recordings__recording_id__pipeline_state_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/re-upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reupload Recording
-         * @description Generate a new presigned upload URL for a PENDING_UPLOAD or FAILED recording.
-         *
-         *     Use this to retry an upload that failed or was interrupted.
-         *     The recording stays in PENDING_UPLOAD status until confirm-upload is called.
-         *
-         *     Returns:
-         *     - upload_url: Pre-signed PUT URL for direct browser-to-R2 upload
-         *     - file_key: Storage key in R2
-         *     - recording_id: Same recording ID (reused)
-         */
-        post: operations["reupload_recording_api_v1_recordings__recording_id__re_upload_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/reprocess": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reprocess Recording Endpoint */
-        post: operations["reprocess_recording_endpoint_api_v1_recordings__recording_id__reprocess_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/resume-pipeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Resume Pipeline From Stage
-         * @description Resume pipeline from a specific stage.
-         *
-         *     Resets the specified stage and all downstream stages,
-         *     then restarts processing from that stage.
-         *
-         *     Request body:
-         *     - from_stage: Stage name to resume from (e.g., "stt", "diarization")
-         */
-        post: operations["resume_pipeline_from_stage_api_v1_recordings__recording_id__resume_pipeline_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/retry-failed-stage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Retry Failed Stage
-         * @description Smart retry: Auto-detect failed/stuck stage and resume from there.
-         *
-         *     This endpoint:
-         *     1. Reads pipeline_state to find the failed_stage or current_stage
-         *     2. Resets that stage (not downstream stages)
-         *     3. Restarts processing from that stage
-         *
-         *     Use this when:
-         *     - Pipeline failed at a specific stage
-         *     - Pipeline got stuck and needs to be restarted from current stage
-         *     - Worker crashed mid-stage and needs retry
-         */
-        post: operations["retry_failed_stage_api_v1_recordings__recording_id__retry_failed_stage_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/speaker-role": {
+    "/api/v1/admin/pipeline/stt-models/{engine}/{size}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1042,43 +1164,17 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
         /**
-         * Correct Speaker Role Endpoint
-         * @description Manually correct a speaker's role classification.
-         *
-         *     Updates the speaker_roles record and all related conversation_turns
-         *     with the corrected role. Sets classification_method to 'Manual'.
+         * Delete Stt Model
+         * @description Remove a model's weights from disk. The active model cannot be removed.
          */
-        patch: operations["correct_speaker_role_endpoint_api_v1_recordings__recording_id__speaker_role_patch"];
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/speaker-roles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Speaker Roles Endpoint
-         * @description Get speaker role classification summary for a recording.
-         *
-         *     Returns per-speaker role details, classification methods,
-         *     and manual correction count.
-         */
-        get: operations["get_speaker_roles_endpoint_api_v1_recordings__recording_id__speaker_roles_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
+        delete: operations["delete_stt_model_api_v1_admin_pipeline_stt_models__engine___size__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recordings/{recording_id}/start-pipeline": {
+    "/api/v1/admin/pipeline/llm/test": {
         parameters: {
             query?: never;
             header?: never;
@@ -1088,127 +1184,17 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start Pipeline Endpoint
-         * @description Manually start or resume pipeline processing for a recording.
-         *
-         *     Supports:
-         *     - Starting processing for UPLOADED recordings (Upload Now, Process Later)
-         *     - Resuming from failed stage
-         *     - Force re-running entire pipeline (force_rerun=True)
+         * Test Llm Connection
+         * @description Send a one-word prompt to a brain endpoint, using draft (unsaved) settings.
          */
-        post: operations["start_pipeline_endpoint_api_v1_recordings__recording_id__start_pipeline_post"];
+        post: operations["test_llm_connection_api_v1_admin_pipeline_llm_test_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recordings/{recording_id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Recording Status Endpoint */
-        get: operations["get_recording_status_endpoint_api_v1_recordings__recording_id__status_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Recording Summary Endpoint */
-        get: operations["get_recording_summary_endpoint_api_v1_recordings__recording_id__summary_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recordings/{recording_id}/transcript": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Recording Transcript Endpoint */
-        get: operations["get_recording_transcript_endpoint_api_v1_recordings__recording_id__transcript_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/salespeople": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Salespeople */
-        get: operations["get_salespeople_api_v1_salespeople_get"];
-        put?: never;
-        /** Create New Salesperson */
-        post: operations["create_new_salesperson_api_v1_salespeople_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/salespeople/{salesperson_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Salesperson Detail */
-        get: operations["get_salesperson_detail_api_v1_salespeople__salesperson_id__get"];
-        /** Put Salesperson */
-        put: operations["put_salesperson_api_v1_salespeople__salesperson_id__put"];
-        post?: never;
-        /** Remove Salesperson */
-        delete: operations["remove_salesperson_api_v1_salespeople__salesperson_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/salespeople/{salesperson_id}/performance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Salesperson Performance Endpoint */
-        get: operations["get_salesperson_performance_endpoint_api_v1_salespeople__salesperson_id__performance_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/search": {
+    "/api/v1/admin/runs/raw-objects": {
         parameters: {
             query?: never;
             header?: never;
@@ -1216,10 +1202,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Search
-         * @description Semantic search across transcript segments using pgvector similarity.
+         * List Raw Objects
+         * @description List uploaded audio in storage and which recording, if any, uses each key.
          */
-        get: operations["search_api_v1_search_get"];
+        get: operations["list_raw_objects_api_v1_admin_runs_raw_objects_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1228,55 +1214,422 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/stores": {
+    "/api/v1/admin/runs": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Stores */
-        get: operations["get_stores_api_v1_stores_get"];
+        get?: never;
         put?: never;
-        /** Create New Store */
-        post: operations["create_new_store_api_v1_stores_post"];
+        /**
+         * Start Runs
+         * @description Start processing for recordings. Recordings still uploading are skipped.
+         */
+        post: operations["start_runs_api_v1_admin_runs_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/stores/{store_id}": {
+    "/api/v1/admin/runs/{recording_id}/pause": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Store Detail */
-        get: operations["get_store_detail_api_v1_stores__store_id__get"];
-        /** Put Store */
-        put: operations["put_store_api_v1_stores__store_id__put"];
-        post?: never;
-        /** Remove Store */
-        delete: operations["remove_store_api_v1_stores__store_id__delete"];
+        get?: never;
+        put?: never;
+        /** Pause Run */
+        post: operations["pause_run_api_v1_admin_runs__recording_id__pause_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/stores/{store_id}/metrics": {
+    "/api/v1/admin/runs/{recording_id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Store Metrics Endpoint */
-        get: operations["get_store_metrics_endpoint_api_v1_stores__store_id__metrics_get"];
+        get?: never;
+        put?: never;
+        /** Cancel Run */
+        post: operations["cancel_run_api_v1_admin_runs__recording_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/runs/{recording_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume Run
+         * @description Clear the pause and enqueue the stage the run stopped at.
+         */
+        post: operations["resume_run_api_v1_admin_runs__recording_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/runs/{recording_id}/rerun-from/{stage}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rerun From Stage
+         * @description Restart the run from ``stage``. Stages before it keep their results.
+         */
+        post: operations["rerun_from_stage_api_v1_admin_runs__recording_id__rerun_from__stage__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/runs/{recording_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_v1_admin_runs__recording_id__get"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Audit Log */
+        get: operations["get_audit_log_api_v1_admin_audit_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review Queue */
+        get: operations["get_review_queue_api_v1_admin_review_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/review-queue/{item_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Resolve */
+        post: operations["post_resolve_api_v1_admin_review_queue__item_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stores/{store_id}/thresholds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Store Thresholds */
+        get: operations["get_store_thresholds_api_v1_admin_stores__store_id__thresholds_get"];
+        /** Put Store Thresholds */
+        put: operations["put_store_thresholds_api_v1_admin_stores__store_id__thresholds_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Schedule */
+        get: operations["get_schedule_api_v1_admin_schedule_get"];
+        /** Put Schedule */
+        put: operations["put_schedule_api_v1_admin_schedule_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/schedule/tick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Schedule Tick
+         * @description Called by Cloud Scheduler. Uses a shared token, not a user session.
+         */
+        post: operations["schedule_tick_api_v1_admin_schedule_tick_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Users */
+        get: operations["get_users_api_v1_admin_users_get"];
+        put?: never;
+        /** Post Invite */
+        post: operations["post_invite_api_v1_admin_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grant */
+        post: operations["grant_api_v1_enrollment_consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw
+         * @description Withdraw consent: delete voiceprints and their sample audio.
+         */
+        post: operations["withdraw_api_v1_enrollment_withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Url
+         * @description Presigned PUT into enrollment/<salesperson>/. Needs a granted consent.
+         */
+        post: operations["upload_url_api_v1_enrollment_upload_url_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Sample Local
+         * @description Development only: store one sample when storage is local.
+         *
+         *     Local storage has no presigned URL, so the phone sends the sample here. Production
+         *     uses the presigned PUT from /upload-url and this route returns 404.
+         */
+        post: operations["upload_sample_local_api_v1_enrollment_samples_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete
+         * @description Record the uploaded samples and queue the voiceprint computation.
+         */
+        post: operations["complete_api_v1_enrollment_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enrollment/status/{salesperson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Status */
+        get: operations["get_status_api_v1_enrollment_status__salesperson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/enrollment/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Consents */
+        get: operations["list_consents_api_v1_admin_enrollment_consents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/enrollment/voiceprints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Voiceprints */
+        get: operations["list_voiceprints_api_v1_admin_enrollment_voiceprints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/enrollment/voiceprints/{voiceprint_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Voiceprint */
+        post: operations["reject_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/enrollment/voiceprints/{voiceprint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Voiceprint */
+        delete: operations["delete_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1305,33 +1658,33 @@ export interface components {
     schemas: {
         /** ActiveSettingsOut */
         ActiveSettingsOut: {
-            settings: components["schemas"]["PipelineSettings"];
             /** Version */
             version: number;
+            settings: components["schemas"]["PipelineSettings"];
         };
         /** AnalyticsOverviewResponse */
         AnalyticsOverviewResponse: {
-            /** Avg Confidence */
-            avg_confidence?: number | null;
-            /** Conversion Rate */
-            conversion_rate?: number | null;
-            /** Funnel Stages */
-            funnel_stages: components["schemas"]["FunnelStage"][];
             /** Outcome Distribution */
             outcome_distribution: components["schemas"]["OutcomeCount"][];
-            /** Score Trend */
-            score_trend: components["schemas"]["TrendPoint"][];
-            /** Store Comparison */
-            store_comparison: components["schemas"]["StoreComparisonItem"][];
             /** Top Objections */
             top_objections: components["schemas"]["ObjectionCount"][];
+            /** Funnel Stages */
+            funnel_stages: components["schemas"]["FunnelStage"][];
+            /** Score Trend */
+            score_trend: components["schemas"]["TrendPoint"][];
+            /** Volume Trend */
+            volume_trend: components["schemas"]["TrendPoint"][];
+            /** Store Comparison */
+            store_comparison: components["schemas"]["StoreComparisonItem"][];
             /**
              * Total Conversations
              * @default 0
              */
             total_conversations: number;
-            /** Volume Trend */
-            volume_trend: components["schemas"]["TrendPoint"][];
+            /** Avg Confidence */
+            avg_confidence?: number | null;
+            /** Conversion Rate */
+            conversion_rate?: number | null;
         };
         /** AnalyticsSalespeopleResponse */
         AnalyticsSalespeopleResponse: {
@@ -1345,52 +1698,50 @@ export interface components {
         };
         /** AuditEntryOut */
         AuditEntryOut: {
-            /** Action */
-            action: string;
-            /** Actor Id */
-            actor_id: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Entity */
-            entity: string;
-            /** Entity Id */
-            entity_id: string | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Action */
+            action: string;
+            /** Entity */
+            entity: string;
+            /** Entity Id */
+            entity_id: string | null;
             /** Payload */
             payload: {
                 [key: string]: unknown;
             };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** Body_upload_recording_endpoint_api_v1_recordings_upload_post */
         Body_upload_recording_endpoint_api_v1_recordings_upload_post: {
             /** File */
             file: string;
-            /** Recorded At */
-            recorded_at?: string | null;
             /** Salesperson Id */
             salesperson_id: string;
+            /** Recorded At */
+            recorded_at?: string | null;
         };
         /** BrandCreate */
         BrandCreate: {
-            /** Description */
-            description?: string | null;
             /** Name */
             name: string;
+            /** Description */
+            description?: string | null;
         };
         /**
          * BrandHierarchyItem
          * @description Brand with nested stores and salespeople.
          */
         BrandHierarchyItem: {
-            /** Description */
-            description?: string | null;
             /**
              * Id
              * Format: uuid
@@ -1398,6 +1749,8 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /** Description */
+            description?: string | null;
             /**
              * Stores
              * @default []
@@ -1407,19 +1760,19 @@ export interface components {
         /** BrandResponse */
         BrandResponse: {
             /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Description */
-            description?: string | null;
-            /**
              * Id
              * Format: uuid
              */
             id: string;
             /** Name */
             name: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
             /**
              * Updated At
              * Format: date-time
@@ -1428,10 +1781,10 @@ export interface components {
         };
         /** BrandUpdate */
         BrandUpdate: {
-            /** Description */
-            description?: string | null;
             /** Name */
             name?: string | null;
+            /** Description */
+            description?: string | null;
         };
         /** CatalogOut */
         CatalogOut: {
@@ -1446,13 +1799,13 @@ export interface components {
         };
         /** CompleteIn */
         CompleteIn: {
-            /** Keys */
-            keys: string[];
             /**
              * Salesperson Id
              * Format: uuid
              */
             salesperson_id: string;
+            /** Keys */
+            keys: string[];
         };
         /**
          * ConfirmUploadRequest
@@ -1464,13 +1817,6 @@ export interface components {
         };
         /** ConsentAdminOut */
         ConsentAdminOut: {
-            /** Consent Text Version */
-            consent_text_version: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
             /**
              * Id
              * Format: uuid
@@ -1483,83 +1829,73 @@ export interface components {
             salesperson_id: string;
             /** Status */
             status: string;
-        };
-        /** ConversationAnalysisResponse */
-        ConversationAnalysisResponse: {
-            /** Budget */
-            budget?: string | null;
-            /**
-             * Closing Attempt
-             * @default false
-             */
-            closing_attempt: boolean;
-            /** Coaching Notes */
-            coaching_notes?: string | null;
-            /** Competitors */
-            competitors?: string[] | null;
-            /** Confidence */
-            confidence?: number | null;
-            /**
-             * Conversation Id
-             * Format: uuid
-             */
-            conversation_id: string;
+            /** Consent Text Version */
+            consent_text_version: string;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
-            /** Customer Expectation */
-            customer_expectation?: string | null;
+        };
+        /** ConversationAnalysisResponse */
+        ConversationAnalysisResponse: {
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
             /** Intent */
             intent?: string | null;
-            /** Loss Reason */
-            loss_reason?: string | null;
-            /** Objections */
-            objections?: unknown[] | null;
-            /** Outcome */
-            outcome?: string | null;
+            /** Customer Expectation */
+            customer_expectation?: string | null;
             /** Products */
             products?: string[] | null;
+            /** Budget */
+            budget?: string | null;
+            /** Objections */
+            objections?: unknown[] | null;
+            /** Competitors */
+            competitors?: string[] | null;
+            /**
+             * Closing Attempt
+             * @default false
+             */
+            closing_attempt: boolean;
+            /** Outcome */
+            outcome?: string | null;
+            /** Loss Reason */
+            loss_reason?: string | null;
+            /** Confidence */
+            confidence?: number | null;
             /** Scores */
             scores?: {
                 [key: string]: unknown;
             } | null;
             /** Summary */
             summary?: string | null;
+            /** Coaching Notes */
+            coaching_notes?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * ConversationListItem
          * @description A single conversation row with inline analysis data for list view.
          */
         ConversationListItem: {
-            /** Confidence */
-            confidence?: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Duration Seconds */
-            duration_seconds?: number | null;
-            /** End Time */
-            end_time: number;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Intent */
-            intent?: string | null;
-            /** Outcome */
-            outcome?: string | null;
-            /** Recorded At */
-            recorded_at?: string | null;
             /**
              * Recording Id
              * Format: uuid
@@ -1567,26 +1903,36 @@ export interface components {
             recording_id: string;
             /** Salesperson Id */
             salesperson_id?: string | null;
-            /** Scores */
-            scores?: {
-                [key: string]: unknown;
-            } | null;
-            /** Segment Count */
-            segment_count: number;
             /** Start Time */
             start_time: number;
+            /** End Time */
+            end_time: number;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Segment Count */
+            segment_count: number;
             /** Summary */
             summary?: string | null;
-        };
-        /** ConversationResponse */
-        ConversationResponse: {
+            /** Recorded At */
+            recorded_at?: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
-            /** End Time */
-            end_time: number;
+            /** Outcome */
+            outcome?: string | null;
+            /** Confidence */
+            confidence?: number | null;
+            /** Intent */
+            intent?: string | null;
+            /** Scores */
+            scores?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** ConversationResponse */
+        ConversationResponse: {
             /**
              * Id
              * Format: uuid
@@ -1597,35 +1943,42 @@ export interface components {
              * Format: uuid
              */
             recording_id: string;
-            /** Segment Count */
-            segment_count: number;
             /** Start Time */
             start_time: number;
+            /** End Time */
+            end_time: number;
+            /** Segment Count */
+            segment_count: number;
             /** Summary */
             summary?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** EnrollmentStatusOut */
         EnrollmentStatusOut: {
-            /** Consent */
-            consent: string | null;
             /**
              * Salesperson Id
              * Format: uuid
              */
             salesperson_id: string;
-            /** Updated At */
-            updated_at?: string | null;
+            /** Consent */
+            consent: string | null;
             /** Voiceprint Id */
             voiceprint_id: string | null;
             /** Voiceprint Status */
             voiceprint_status: string | null;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /** FunnelStage */
         FunnelStage: {
-            /** Count */
-            count: number;
             /** Stage */
             stage: string;
+            /** Count */
+            count: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1639,6 +1992,106 @@ export interface components {
         HierarchyResponse: {
             /** Brands */
             brands: components["schemas"]["BrandHierarchyItem"][];
+        };
+        /** LlmEndpointIn */
+        LlmEndpointIn: {
+            /** Name */
+            name: string;
+            /** Base Url */
+            base_url: string;
+            /** Model */
+            model: string;
+            /**
+             * Api Key Env
+             * @default
+             */
+            api_key_env: string;
+            /**
+             * Temperature
+             * @default 0.1
+             */
+            temperature: number;
+            /**
+             * Max Tokens
+             * @default 1024
+             */
+            max_tokens: number;
+            /**
+             * Timeout Seconds
+             * @default 120
+             */
+            timeout_seconds: number;
+        };
+        /** LlmEndpointOut */
+        LlmEndpointOut: {
+            /** Name */
+            name: string;
+            /** Base Url */
+            base_url: string;
+            /** Model */
+            model: string;
+            /**
+             * Api Key Env
+             * @default
+             */
+            api_key_env: string;
+            /**
+             * Temperature
+             * @default 0.1
+             */
+            temperature: number;
+            /**
+             * Max Tokens
+             * @default 1024
+             */
+            max_tokens: number;
+            /**
+             * Timeout Seconds
+             * @default 120
+             */
+            timeout_seconds: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Test Ok */
+            last_test_ok: boolean | null;
+            /** Last Test Ms */
+            last_test_ms: number | null;
+        };
+        /** LlmTestIn */
+        LlmTestIn: {
+            /** Base Url */
+            base_url: string;
+            /** Model */
+            model: string;
+            /**
+             * Temperature
+             * @default 0.1
+             */
+            temperature: number;
+            /**
+             * Max Tokens
+             * @default 64
+             */
+            max_tokens: number;
+            /**
+             * Timeout Seconds
+             * @default 60
+             */
+            timeout_seconds: number;
+        };
+        /** LlmTestOut */
+        LlmTestOut: {
+            /** Ok */
+            ok: boolean;
+            /** Reply */
+            reply?: string | null;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Error */
+            error?: string | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1667,30 +2120,30 @@ export interface components {
         };
         /** ModelOptionOut */
         ModelOptionOut: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
             /** Approx Memory Gb */
             approx_memory_gb: number;
             /** Gpu */
             gpu: string;
             /** Gpu Note */
             gpu_note: string;
-            /** Label */
-            label: string;
-            /** Value */
-            value: string;
         };
         /** ObjectionCount */
         ObjectionCount: {
-            /** Count */
-            count: number;
             /** Objection */
             objection: string;
+            /** Count */
+            count: number;
         };
         /** OutcomeCount */
         OutcomeCount: {
-            /** Count */
-            count: number;
             /** Outcome */
             outcome: string;
+            /** Count */
+            count: number;
         };
         /**
          * PaginatedConversationsResponse
@@ -1699,12 +2152,12 @@ export interface components {
         PaginatedConversationsResponse: {
             /** Items */
             items: components["schemas"]["ConversationListItem"][];
+            /** Total */
+            total: number;
             /** Page */
             page: number;
             /** Page Size */
             page_size: number;
-            /** Total */
-            total: number;
             /** Total Pages */
             total_pages: number;
         };
@@ -1715,32 +2168,118 @@ export interface components {
         PaginatedRecordingsResponse: {
             /** Items */
             items: components["schemas"]["RecordingResponse"][];
+            /** Total */
+            total: number;
             /** Page */
             page: number;
             /** Page Size */
             page_size: number;
-            /** Total */
-            total: number;
             /** Total Pages */
             total_pages: number;
         };
         /** PipelineSettings */
         PipelineSettings: {
             /**
-             * Allow Hosted Closed Providers
-             * @default true
-             */
-            allow_hosted_closed_providers: boolean;
-            /**
              * Denoise Provider
              * @default none
              */
             denoise_provider: string;
             /**
+             * Vad Provider
+             * @default silero_v5
+             */
+            vad_provider: string;
+            /**
+             * Vad Threshold
+             * @default 0.5
+             */
+            vad_threshold: number;
+            /**
+             * Vad Min Speech Duration Ms
+             * @default 250
+             */
+            vad_min_speech_duration_ms: number;
+            /**
+             * Vad Min Silence Duration Ms
+             * @default 500
+             */
+            vad_min_silence_duration_ms: number;
+            /**
+             * Vad Speech Pad Ms
+             * @default 30
+             */
+            vad_speech_pad_ms: number;
+            /**
+             * Target Sample Rate
+             * @default 16000
+             */
+            target_sample_rate: number;
+            /**
+             * Target Lufs
+             * @default -23
+             */
+            target_lufs: number;
+            /**
+             * Stt Provider
+             * @default deepgram
+             */
+            stt_provider: string;
+            /**
+             * Stt Model
+             * @default base
+             */
+            stt_model: string;
+            /**
+             * Stt Device
+             * @default cpu
+             * @enum {string}
+             */
+            stt_device: "cpu" | "cuda" | "auto";
+            /**
+             * Stt Compute Type
+             * @default int8
+             * @enum {string}
+             */
+            stt_compute_type: "int8" | "int8_float16" | "float16" | "float32";
+            /** Stt Language */
+            stt_language?: string | null;
+            /**
+             * Stt Beam Size
+             * @default 5
+             */
+            stt_beam_size: number;
+            /** Stt Initial Prompt */
+            stt_initial_prompt?: string | null;
+            /**
              * Diarization Provider
              * @default none
              */
             diarization_provider: string;
+            /**
+             * Voiceprint Provider
+             * @default pyannote_embedding
+             */
+            voiceprint_provider: string;
+            /**
+             * Segmentation Signal Provider
+             * @default none
+             */
+            segmentation_signal_provider: string;
+            /**
+             * Segmentation Min Pause Seconds
+             * @default 20
+             */
+            segmentation_min_pause_seconds: number;
+            /**
+             * Segmentation Topic Threshold
+             * @default 0.3
+             */
+            segmentation_topic_threshold: number;
+            /**
+             * Llm Provider
+             * @default deepseek
+             */
+            llm_provider: string;
             /**
              * Llm Base Url
              * @default
@@ -1752,117 +2291,84 @@ export interface components {
              */
             llm_model: string;
             /**
-             * Llm Provider
-             * @default deepseek
+             * Llm Temperature
+             * @default 0.1
              */
-            llm_provider: string;
+            llm_temperature: number;
             /**
-             * Segmentation Signal Provider
-             * @default none
+             * Llm Max Tokens
+             * @default 1024
              */
-            segmentation_signal_provider: string;
+            llm_max_tokens: number;
             /**
-             * Stt Compute Type
-             * @default int8
-             * @enum {string}
+             * Llm Timeout Seconds
+             * @default 120
              */
-            stt_compute_type: "int8" | "int8_float16" | "float16" | "float32";
+            llm_timeout_seconds: number;
             /**
-             * Stt Device
-             * @default cpu
-             * @enum {string}
+             * Analysis Min Confidence
+             * @default 50
              */
-            stt_device: "cpu" | "cuda" | "auto";
-            /** Stt Language */
-            stt_language?: string | null;
+            analysis_min_confidence: number;
             /**
-             * Stt Model
-             * @default base
-             * @enum {string}
+             * Allow Hosted Closed Providers
+             * @default true
              */
-            stt_model: "tiny" | "base" | "small" | "medium" | "large-v3";
-            /**
-             * Stt Provider
-             * @default deepgram
-             */
-            stt_provider: string;
-            /**
-             * Target Lufs
-             * @default -23
-             */
-            target_lufs: number;
-            /**
-             * Target Sample Rate
-             * @default 16000
-             */
-            target_sample_rate: number;
-            /**
-             * Vad Provider
-             * @default silero_v5
-             */
-            vad_provider: string;
-            /**
-             * Voiceprint Provider
-             * @default pyannote_embedding
-             */
-            voiceprint_provider: string;
+            allow_hosted_closed_providers: boolean;
         };
         /**
          * PresignedUploadRequest
          * @description Request to generate a pre-signed upload URL.
          */
         PresignedUploadRequest: {
-            /** Content Type */
-            content_type: string;
             /** Filename */
             filename: string;
-            /** Recorded At */
-            recorded_at?: string | null;
+            /** Content Type */
+            content_type: string;
             /** Salesperson Id */
             salesperson_id: string;
+            /** Recorded At */
+            recorded_at?: string | null;
         };
         /**
          * PresignedUploadResponse
          * @description Response containing pre-signed upload URL.
          */
         PresignedUploadResponse: {
-            /** File Key */
-            file_key: string;
-            /** Recording Id */
-            recording_id: string;
             /** Upload Url */
             upload_url: string;
+            /** Recording Id */
+            recording_id: string;
+            /** File Key */
+            file_key: string;
         };
         /** ProviderOut */
         ProviderOut: {
-            /** Gpu */
-            gpu: string;
-            /** Gpu Note */
-            gpu_note: string;
-            /** Hosted Closed */
-            hosted_closed: boolean;
-            /** Implemented */
-            implemented: boolean;
             /** Key */
             key: string;
             /** Label */
             label: string;
-            /** License */
-            license: string;
             /** Open Source */
             open_source: boolean;
+            /** License */
+            license: string;
+            /** Implemented */
+            implemented: boolean;
+            /** Hosted Closed */
+            hosted_closed: boolean;
+            /** Gpu */
+            gpu: string;
+            /** Gpu Note */
+            gpu_note: string;
         };
         /** RawObjectOut */
         RawObjectOut: {
-            /** Etag */
-            etag: string;
-            /**
-             * Is New
-             * @default true
-             */
-            is_new: boolean;
             /** Key */
             key: string;
+            /** Etag */
+            etag: string;
+            /** Size */
+            size: number;
             /**
              * Last Modified
              * Format: date-time
@@ -1870,56 +2376,52 @@ export interface components {
             last_modified: string;
             /** Recording Id */
             recording_id?: string | null;
-            /** Size */
-            size: number;
+            /**
+             * Is New
+             * @default true
+             */
+            is_new: boolean;
         };
         /** RecordingResponse */
         RecordingResponse: {
-            /** Duration Seconds */
-            duration_seconds?: number | null;
-            /** Error Message */
-            error_message?: string | null;
-            /** File Size */
-            file_size?: number | null;
-            /** File Url */
-            file_url: string;
-            /** Format */
-            format: string;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Pipeline State */
-            pipeline_state?: {
-                [key: string]: unknown;
-            } | null;
-            /** Processed At */
-            processed_at?: string | null;
-            /** Recorded At */
-            recorded_at?: string | null;
             /**
              * Salesperson Id
              * Format: uuid
              */
             salesperson_id: string;
+            /** File Url */
+            file_url: string;
+            /** File Size */
+            file_size?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Format */
+            format: string;
             /** Status */
             status: string;
+            /** Error Message */
+            error_message?: string | null;
             /**
              * Uploaded At
              * Format: date-time
              */
             uploaded_at: string;
+            /** Recorded At */
+            recorded_at?: string | null;
+            /** Processed At */
+            processed_at?: string | null;
+            /** Pipeline State */
+            pipeline_state?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** RecordingStatusResponse */
         RecordingStatusResponse: {
-            /**
-             * Conversation Count
-             * @default 0
-             */
-            conversation_count: number;
-            /** Error Message */
-            error_message?: string | null;
             /**
              * Id
              * Format: uuid
@@ -1927,23 +2429,39 @@ export interface components {
             id: string;
             /** Status */
             status: string;
+            /** Error Message */
+            error_message?: string | null;
             /**
              * Transcript Segment Count
              * @default 0
              */
             transcript_segment_count: number;
+            /**
+             * Conversation Count
+             * @default 0
+             */
+            conversation_count: number;
         };
         /**
          * RecordingSummaryResponse
          * @description Recording-level summary with AI insights across all conversations.
          */
         RecordingSummaryResponse: {
-            /** Avg Confidence */
-            avg_confidence?: number | null;
-            /** Duration Seconds */
-            duration_seconds?: number | null;
             /** Id */
             id: string;
+            /** Status */
+            status: string;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /**
+             * Total Conversations
+             * @default 0
+             */
+            total_conversations: number;
+            /** Top Intent */
+            top_intent?: string | null;
+            /** Top Objection */
+            top_objection?: string | null;
             /**
              * Missed Opportunities
              * @default 0
@@ -1956,17 +2474,8 @@ export interface components {
             outcomes: {
                 [key: string]: unknown;
             };
-            /** Status */
-            status: string;
-            /** Top Intent */
-            top_intent?: string | null;
-            /** Top Objection */
-            top_objection?: string | null;
-            /**
-             * Total Conversations
-             * @default 0
-             */
-            total_conversations: number;
+            /** Avg Confidence */
+            avg_confidence?: number | null;
         };
         /** RefreshRequest */
         RefreshRequest: {
@@ -1975,18 +2484,13 @@ export interface components {
         };
         /** ResolveIn */
         ResolveIn: {
-            /** Note */
-            note?: string | null;
             /** Resolution */
             resolution: string;
+            /** Note */
+            note?: string | null;
         };
         /** ReviewItemOut */
         ReviewItemOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
             /**
              * Id
              * Format: uuid
@@ -1994,80 +2498,83 @@ export interface components {
             id: string;
             /** Kind */
             kind: string;
-            /** Note */
-            note: string | null;
+            /** Recording Id */
+            recording_id: string | null;
             /** Payload */
             payload: {
                 [key: string]: unknown;
             };
-            /** Recording Id */
-            recording_id: string | null;
-            /** Resolution */
-            resolution: string | null;
-            /** Resolved At */
-            resolved_at: string | null;
             /** Status */
             status: string;
+            /** Resolution */
+            resolution: string | null;
+            /** Note */
+            note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Resolved At */
+            resolved_at: string | null;
         };
         /** RunStatusOut */
         RunStatusOut: {
-            /** Completed Stages */
-            completed_stages: string[];
+            /** Recording Id */
+            recording_id: string;
             /** Control */
             control: string;
             /** Next Stage */
             next_stage: string | null;
-            /** Recording Id */
-            recording_id: string;
+            /** Completed Stages */
+            completed_stages: string[];
         };
         /** SalespersonComparisonItem */
         SalespersonComparisonItem: {
-            /** Avg Closing Score */
-            avg_closing_score?: number | null;
-            /** Avg Discovery Score */
-            avg_discovery_score?: number | null;
-            /** Avg Greeting Score */
-            avg_greeting_score?: number | null;
-            /** Avg Objection Handling Score */
-            avg_objection_handling_score?: number | null;
-            /** Avg Overall Score */
-            avg_overall_score?: number | null;
-            /** Avg Product Knowledge Score */
-            avg_product_knowledge_score?: number | null;
-            /** Conversion Rate */
-            conversion_rate?: number | null;
-            /** Name */
-            name: string;
             /** Salesperson Id */
             salesperson_id: string;
+            /** Name */
+            name: string;
             /**
              * Total Conversations
              * @default 0
              */
             total_conversations: number;
+            /** Avg Overall Score */
+            avg_overall_score?: number | null;
+            /** Conversion Rate */
+            conversion_rate?: number | null;
+            /** Avg Greeting Score */
+            avg_greeting_score?: number | null;
+            /** Avg Discovery Score */
+            avg_discovery_score?: number | null;
+            /** Avg Product Knowledge Score */
+            avg_product_knowledge_score?: number | null;
+            /** Avg Objection Handling Score */
+            avg_objection_handling_score?: number | null;
+            /** Avg Closing Score */
+            avg_closing_score?: number | null;
         };
         /** SalespersonCreate */
         SalespersonCreate: {
-            /** Device Number */
-            device_number?: string | null;
-            /** Email */
-            email?: string | null;
+            /** Store Id */
+            store_id: string;
             /** Name */
             name: string;
+            /** Email */
+            email?: string | null;
             /** Role */
             role?: string | null;
             /** Shift */
             shift?: string | null;
-            /** Store Id */
-            store_id: string;
+            /** Device Number */
+            device_number?: string | null;
         };
         /**
          * SalespersonHierarchyItem
          * @description Minimal salesperson info for dropdown.
          */
         SalespersonHierarchyItem: {
-            /** Device Number */
-            device_number?: string | null;
             /**
              * Id
              * Format: uuid
@@ -2075,6 +2582,8 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /** Device Number */
+            device_number?: string | null;
         };
         /** SalespersonIn */
         SalespersonIn: {
@@ -2086,54 +2595,54 @@ export interface components {
         };
         /** SalespersonPerformanceResponse */
         SalespersonPerformanceResponse: {
-            /** Avg Closing Score */
-            avg_closing_score?: number | null;
-            /** Avg Discovery Score */
-            avg_discovery_score?: number | null;
-            /** Avg Greeting Score */
-            avg_greeting_score?: number | null;
-            /** Avg Objection Handling Score */
-            avg_objection_handling_score?: number | null;
-            /** Avg Overall Score */
-            avg_overall_score?: number | null;
-            /** Avg Product Knowledge Score */
-            avg_product_knowledge_score?: number | null;
-            /** Conversion Rate */
-            conversion_rate?: number | null;
-            /** Name */
-            name: string;
             /** Salesperson Id */
             salesperson_id: string;
+            /** Name */
+            name: string;
             /** Total Conversations */
             total_conversations: number;
+            /** Avg Greeting Score */
+            avg_greeting_score?: number | null;
+            /** Avg Discovery Score */
+            avg_discovery_score?: number | null;
+            /** Avg Product Knowledge Score */
+            avg_product_knowledge_score?: number | null;
+            /** Avg Objection Handling Score */
+            avg_objection_handling_score?: number | null;
+            /** Avg Closing Score */
+            avg_closing_score?: number | null;
+            /** Avg Overall Score */
+            avg_overall_score?: number | null;
+            /** Conversion Rate */
+            conversion_rate?: number | null;
         };
         /** SalespersonResponse */
         SalespersonResponse: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Device Number */
-            device_number?: string | null;
-            /** Email */
-            email?: string | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Name */
-            name: string;
-            /** Role */
-            role?: string | null;
-            /** Shift */
-            shift?: string | null;
             /**
              * Store Id
              * Format: uuid
              */
             store_id: string;
+            /** Name */
+            name: string;
+            /** Email */
+            email?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Shift */
+            shift?: string | null;
+            /** Device Number */
+            device_number?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
             /**
              * Updated At
              * Format: date-time
@@ -2142,16 +2651,28 @@ export interface components {
         };
         /** SalespersonUpdate */
         SalespersonUpdate: {
-            /** Device Number */
-            device_number?: string | null;
-            /** Email */
-            email?: string | null;
             /** Name */
             name?: string | null;
+            /** Email */
+            email?: string | null;
             /** Role */
             role?: string | null;
             /** Shift */
             shift?: string | null;
+            /** Device Number */
+            device_number?: string | null;
+        };
+        /** SampleIn */
+        SampleIn: {
+            /**
+             * Salesperson Id
+             * Format: uuid
+             */
+            salesperson_id: string;
+            /** Key */
+            key: string;
+            /** Data Base64 */
+            data_base64: string;
         };
         /** ScheduleIn */
         ScheduleIn: {
@@ -2169,52 +2690,80 @@ export interface components {
             cron_expr: string | null;
             /** Enabled */
             enabled: boolean;
-            /** Last Run At */
-            last_run_at: string | null;
             /** Next Run At */
             next_run_at: string | null;
+            /** Last Run At */
+            last_run_at: string | null;
         };
         /** SettingsVersionOut */
         SettingsVersionOut: {
+            /** Version */
+            version: number;
+            /** Settings */
+            settings: {
+                [key: string]: unknown;
+            };
+            /** Is Active */
+            is_active: boolean;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
-            /** Is Active */
-            is_active: boolean;
-            /** Settings */
-            settings: {
-                [key: string]: unknown;
-            };
-            /** Version */
-            version: number;
         };
         /** SkippedRun */
         SkippedRun: {
-            /** Reason */
-            reason: string;
             /**
              * Recording Id
              * Format: uuid
              */
             recording_id: string;
+            /** Reason */
+            reason: string;
+        };
+        /** SpeakerModelOut */
+        SpeakerModelOut: {
+            /** Key */
+            key: string;
+            /** Setting */
+            setting: string;
+            /**
+             * Group
+             * @default speaker
+             */
+            group: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /** State */
+            state: string;
+            /** Approx Mb */
+            approx_mb: number;
+            /** Size Mb */
+            size_mb: number;
+            /** Error */
+            error?: string | null;
         };
         /**
          * SpeakerRoleCorrectionRequest
          * @description Request to manually correct a speaker's role classification.
          */
         SpeakerRoleCorrectionRequest: {
-            /** Corrected Role */
-            corrected_role: string;
             /** Speaker Label */
             speaker_label: string;
+            /** Corrected Role */
+            corrected_role: string;
         };
         /**
          * SpeakerRoleSummary
          * @description Summary of a single speaker's role classification for a recording.
          */
         SpeakerRoleSummary: {
+            /** Speaker Label */
+            speaker_label: string;
+            /** Role Label */
+            role_label: string;
             /** Classification Method */
             classification_method?: string | null;
             /** Confidence */
@@ -2224,23 +2773,12 @@ export interface components {
              * @default false
              */
             is_manually_corrected: boolean;
-            /** Role Label */
-            role_label: string;
-            /** Speaker Label */
-            speaker_label: string;
         };
         /**
          * SpeakerRolesResponse
          * @description Full speaker role classification summary for a recording.
          */
         SpeakerRolesResponse: {
-            /**
-             * Manually Corrected Count
-             * @default 0
-             */
-            manually_corrected_count: number;
-            /** Primary Method */
-            primary_method?: string | null;
             /** Recording Id */
             recording_id: string;
             /** Speakers */
@@ -2250,6 +2788,66 @@ export interface components {
              * @default 0
              */
             total_speakers: number;
+            /**
+             * Manually Corrected Count
+             * @default 0
+             */
+            manually_corrected_count: number;
+            /** Primary Method */
+            primary_method?: string | null;
+        };
+        /** SpeechModelIn */
+        SpeechModelIn: {
+            /** Name */
+            name: string;
+            /** Source Repo */
+            source_repo: string;
+            /** Family */
+            family: string;
+        };
+        /** SpeechModelOut */
+        SpeechModelOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Source Repo */
+            source_repo: string;
+            /** Family */
+            family: string;
+            /** Status */
+            status: string;
+            /** Error */
+            error: string | null;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /** Revision */
+            revision?: string | null;
+            /**
+             * Verified
+             * @default false
+             */
+            verified: boolean;
+            /** Bench Rtf */
+            bench_rtf?: number | null;
+            /** Bench Wer */
+            bench_wer?: number | null;
+            /** Bench Note */
+            bench_note?: string | null;
+            /**
+             * Families Supported
+             * @default [
+             *       "whisper",
+             *       "transducer",
+             *       "moonshine",
+             *       "canary",
+             *       "gguf"
+             *     ]
+             */
+            families_supported: string[];
         };
         /** StartRunsIn */
         StartRunsIn: {
@@ -2258,21 +2856,21 @@ export interface components {
         };
         /** StartRunsOut */
         StartRunsOut: {
-            /** Skipped */
-            skipped: components["schemas"]["SkippedRun"][];
             /** Started */
             started: string[];
+            /** Skipped */
+            skipped: components["schemas"]["SkippedRun"][];
         };
         /** StoreComparisonItem */
         StoreComparisonItem: {
-            /** Avg Score */
-            avg_score?: number | null;
-            /** Conversion Rate */
-            conversion_rate?: number | null;
             /** Store Id */
             store_id: string;
             /** Store Name */
             store_name: string;
+            /** Avg Score */
+            avg_score?: number | null;
+            /** Conversion Rate */
+            conversion_rate?: number | null;
             /**
              * Total Conversations
              * @default 0
@@ -2281,12 +2879,12 @@ export interface components {
         };
         /** StoreCreate */
         StoreCreate: {
+            /** Name */
+            name: string;
             /** Brand Id */
             brand_id: string;
             /** Location */
             location?: string | null;
-            /** Name */
-            name: string;
             /** Working Hours */
             working_hours?: {
                 [key: string]: unknown;
@@ -2302,10 +2900,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Location */
-            location?: string | null;
             /** Name */
             name: string;
+            /** Location */
+            location?: string | null;
             /**
              * Salespeople
              * @default []
@@ -2314,60 +2912,60 @@ export interface components {
         };
         /** StoreMetricsResponse */
         StoreMetricsResponse: {
+            /** Store Id */
+            store_id: string;
+            /** Name */
+            name: string;
+            /** Total Salespeople */
+            total_salespeople: number;
+            /** Total Recordings */
+            total_recordings: number;
+            /** Total Conversations */
+            total_conversations: number;
             /** Avg Performance Score */
             avg_performance_score?: number | null;
             /** Conversion Rate */
             conversion_rate?: number | null;
-            /** Name */
-            name: string;
-            /** Store Id */
-            store_id: string;
             /** Top Objection */
             top_objection?: string | null;
-            /** Total Conversations */
-            total_conversations: number;
-            /** Total Recordings */
-            total_recordings: number;
-            /** Total Salespeople */
-            total_salespeople: number;
         };
         /** StoreResponse */
         StoreResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /**
              * Brand Id
              * Format: uuid
              */
             brand_id: string;
+            /** Name */
+            name: string;
+            /** Location */
+            location?: string | null;
+            /** Working Hours */
+            working_hours?: {
+                [key: string]: unknown;
+            } | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
             /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Location */
-            location?: string | null;
-            /** Name */
-            name: string;
-            /**
              * Updated At
              * Format: date-time
              */
             updated_at: string;
-            /** Working Hours */
-            working_hours?: {
-                [key: string]: unknown;
-            } | null;
         };
         /** StoreUpdate */
         StoreUpdate: {
-            /** Location */
-            location?: string | null;
             /** Name */
             name?: string | null;
+            /** Location */
+            location?: string | null;
             /** Working Hours */
             working_hours?: {
                 [key: string]: unknown;
@@ -2396,10 +2994,10 @@ export interface components {
         TickOut: {
             /** Due */
             due: boolean;
-            /** Next Run At */
-            next_run_at: string | null;
             /** Started */
             started: number;
+            /** Next Run At */
+            next_run_at: string | null;
         };
         /** TokenResponse */
         TokenResponse: {
@@ -2415,8 +3013,6 @@ export interface components {
         };
         /** TranscriptSegmentResponse */
         TranscriptSegmentResponse: {
-            /** End Time */
-            end_time: number;
             /**
              * Id
              * Format: uuid
@@ -2427,113 +3023,117 @@ export interface components {
              * Format: uuid
              */
             recording_id: string;
-            /** Role Confidence */
-            role_confidence?: number | null;
-            /** Role Label */
-            role_label?: string | null;
             /** Speaker Label */
             speaker_label: string;
+            /** Role Label */
+            role_label?: string | null;
+            /** Role Confidence */
+            role_confidence?: number | null;
             /** Start Time */
             start_time: number;
+            /** End Time */
+            end_time: number;
             /** Text */
             text: string;
         };
         /** TrendPoint */
         TrendPoint: {
+            /** Date */
+            date: string;
             /** Avg Score */
             avg_score?: number | null;
+            /** Conversion Rate */
+            conversion_rate?: number | null;
             /**
              * Conversation Count
              * @default 0
              */
             conversation_count: number;
-            /** Conversion Rate */
-            conversion_rate?: number | null;
-            /** Date */
-            date: string;
         };
         /** UploadUrlIn */
         UploadUrlIn: {
-            /**
-             * Content Type
-             * @default audio/wav
-             */
-            content_type: string;
             /**
              * Salesperson Id
              * Format: uuid
              */
             salesperson_id: string;
+            /**
+             * Content Type
+             * @default audio/wav
+             */
+            content_type: string;
         };
         /** UploadUrlOut */
         UploadUrlOut: {
-            /** Expires In */
-            expires_in: number;
             /** Key */
             key: string;
             /** Upload Url */
             upload_url: string;
+            /** Expires In */
+            expires_in: number;
         };
         /** UserInviteIn */
         UserInviteIn: {
-            /** Brand Id */
-            brand_id?: string | null;
             /** Email */
             email: string;
             /** Full Name */
             full_name: string;
             role: components["schemas"]["UserRole"];
-            /** Salesperson Id */
-            salesperson_id?: string | null;
+            /** Brand Id */
+            brand_id?: string | null;
             /** Store Id */
             store_id?: string | null;
+            /** Salesperson Id */
+            salesperson_id?: string | null;
         };
         /** UserInviteOut */
         UserInviteOut: {
+            user: components["schemas"]["UserOut"];
             /** Temporary Password */
             temporary_password: string;
-            user: components["schemas"]["UserOut"];
         };
         /** UserOut */
         UserOut: {
-            /** Brand Id */
-            brand_id: string | null;
-            /** Created At */
-            created_at?: string | null;
-            /** Email */
-            email: string;
-            /** Full Name */
-            full_name: string;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Is Active */
-            is_active: boolean;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
             role: components["schemas"]["UserRole"];
-            /** Salesperson Id */
-            salesperson_id: string | null;
+            /** Brand Id */
+            brand_id: string | null;
             /** Store Id */
             store_id: string | null;
+            /** Salesperson Id */
+            salesperson_id: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Created At */
+            created_at?: string | null;
         };
         /** UserResponse */
         UserResponse: {
-            /** Brand Id */
-            brand_id?: string | null;
-            /** Email */
-            email: string;
-            /** Full Name */
-            full_name: string;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
             /** Role */
             role: string;
+            /** Brand Id */
+            brand_id?: string | null;
             /** Store Id */
             store_id?: string | null;
+            /** Salesperson Id */
+            salesperson_id?: string | null;
         };
         /**
          * UserRole
@@ -2542,37 +3142,37 @@ export interface components {
         UserRole: "SUPER_ADMIN" | "BRAND_ADMIN" | "STORE_MANAGER" | "SALESPERSON" | "OPERATOR";
         /** ValidationError */
         ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
             /** Location */
             loc: (string | number)[];
             /** Message */
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
         /** VoiceprintAdminOut */
         VoiceprintAdminOut: {
-            /** Engine */
-            engine: string;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Notes */
-            notes: string | null;
             /**
              * Salesperson Id
              * Format: uuid
              */
             salesperson_id: string;
-            /** Sample Count */
-            sample_count: number;
             /** Status */
             status: string;
+            /** Sample Count */
+            sample_count: number;
+            /** Engine */
+            engine: string;
+            /** Notes */
+            notes: string | null;
         };
     };
     responses: never;
@@ -2583,823 +3183,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_audit_log_api_v1_admin_audit_log_get: {
-        parameters: {
-            query?: {
-                entity?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditEntryOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_consents_api_v1_admin_enrollment_consents_get: {
-        parameters: {
-            query?: {
-                salesperson_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConsentAdminOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_voiceprints_api_v1_admin_enrollment_voiceprints_get: {
-        parameters: {
-            query?: {
-                status_filter?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoiceprintAdminOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                voiceprint_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reject_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__reject_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                voiceprint_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoiceprintAdminOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_catalog_api_v1_admin_pipeline_catalog_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogOut"];
-                };
-            };
-        };
-    };
-    read_active_settings_api_v1_admin_pipeline_settings_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActiveSettingsOut"];
-                };
-            };
-        };
-    };
-    update_settings_api_v1_admin_pipeline_settings_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PipelineSettings"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActiveSettingsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_settings_history_api_v1_admin_pipeline_settings_history_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingsVersionOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_review_queue_api_v1_admin_review_queue_get: {
-        parameters: {
-            query?: {
-                status_filter?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReviewItemOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    post_resolve_api_v1_admin_review_queue__item_id__resolve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReviewItemOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_runs_api_v1_admin_runs_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StartRunsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartRunsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_raw_objects_api_v1_admin_runs_raw_objects_get: {
-        parameters: {
-            query?: {
-                prefix?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RawObjectOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_run_api_v1_admin_runs__recording_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_run_api_v1_admin_runs__recording_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    pause_run_api_v1_admin_runs__recording_id__pause_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    rerun_from_stage_api_v1_admin_runs__recording_id__rerun_from__stage__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-                stage: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    resume_run_api_v1_admin_runs__recording_id__resume_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RunStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_schedule_api_v1_admin_schedule_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleOut"];
-                };
-            };
-        };
-    };
-    put_schedule_api_v1_admin_schedule_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    schedule_tick_api_v1_admin_schedule_tick_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-schedule-token"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TickOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_store_thresholds_api_v1_admin_stores__store_id__thresholds_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                store_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ThresholdsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    put_store_thresholds_api_v1_admin_stores__store_id__thresholds_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                store_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ThresholdsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ThresholdsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_users_api_v1_admin_users_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserOut"][];
-                };
-            };
-        };
-    };
-    post_invite_api_v1_admin_users_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserInviteIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserInviteOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    analytics_overview_api_v1_analytics_overview_get: {
-        parameters: {
-            query?: {
-                brand_id?: string | null;
-                store_id?: string | null;
-                salesperson_id?: string | null;
-                date_from?: string | null;
-                date_to?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyticsOverviewResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    analytics_salespeople_comparison_api_v1_analytics_salespeople_comparison_get: {
-        parameters: {
-            query?: {
-                brand_id?: string | null;
-                store_id?: string | null;
-                date_from?: string | null;
-                date_to?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyticsSalespeopleResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     login_api_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -3433,26 +3216,6 @@ export interface operations {
             };
         };
     };
-    logout_api_v1_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MessageResponse"];
-                };
-            };
-        };
-    };
     refresh_token_api_v1_auth_refresh_post: {
         parameters: {
             query?: never;
@@ -3474,6 +3237,343 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+        };
+    };
+    list_speech_models_api_v1_admin_models_speech_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechModelOut"][];
+                };
+            };
+        };
+    };
+    add_speech_model_api_v1_admin_models_speech_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeechModelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechModelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recheck_speech_model_api_v1_admin_models_speech__model_id__recheck_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechModelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_speech_model_api_v1_admin_models_speech__model_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_speaker_models_api_v1_admin_models_speaker_get: {
+        parameters: {
+            query?: {
+                group?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakerModelOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_speaker_model_api_v1_admin_models_speaker__key__download_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakerModelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_speaker_model_api_v1_admin_models_speaker__key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_llm_endpoints_api_v1_admin_models_llm_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmEndpointOut"][];
+                };
+            };
+        };
+    };
+    add_llm_endpoint_api_v1_admin_models_llm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LlmEndpointIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmEndpointOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_llm_endpoint_api_v1_admin_models_llm__endpoint_id__test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmEndpointOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_llm_endpoint_api_v1_admin_models_llm__endpoint_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -3634,15 +3734,10 @@ export interface operations {
             };
         };
     };
-    list_conversations_endpoint_api_v1_conversations_get: {
+    get_stores_api_v1_stores_get: {
         parameters: {
             query?: {
-                page?: number;
-                page_size?: number;
-                outcome?: string | null;
-                salesperson_id?: string | null;
-                date_from?: string | null;
-                date_to?: string | null;
+                brand_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -3656,7 +3751,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedConversationsResponse"];
+                    "application/json": components["schemas"]["StoreResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -3670,100 +3765,7 @@ export interface operations {
             };
         };
     };
-    get_conversation_detail_api_v1_conversations__conversation_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                conversation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_conversation_analysis_api_v1_conversations__conversation_id__analysis_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                conversation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationAnalysisResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_conversation_audio_api_v1_conversations__conversation_id__audio_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                conversation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    complete_api_v1_enrollment_complete_post: {
+    create_new_store_api_v1_stores_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3772,248 +3774,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CompleteIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnrollmentStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    grant_api_v1_enrollment_consent_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SalespersonIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnrollmentStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_status_api_v1_enrollment_status__salesperson_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                salesperson_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnrollmentStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_url_api_v1_enrollment_upload_url_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UploadUrlIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UploadUrlOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    withdraw_api_v1_enrollment_withdraw_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SalespersonIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnrollmentStatusOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_hierarchy_api_v1_hierarchy_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HierarchyResponse"];
-                };
-            };
-        };
-    };
-    list_recordings_endpoint_api_v1_recordings_get: {
-        parameters: {
-            query?: {
-                page?: number;
-                page_size?: number;
-                status?: string | null;
-                salesperson_id?: string | null;
-                date_from?: string | null;
-                date_to?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedRecordingsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_active_pipeline_recordings_api_v1_recordings_pipeline_active_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
-                };
-            };
-        };
-    };
-    presign_upload_endpoint_api_v1_recordings_presign_upload_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PresignedUploadRequest"];
+                "application/json": components["schemas"]["StoreCreate"];
             };
         };
         responses: {
@@ -4023,7 +3784,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PresignedUploadResponse"];
+                    "application/json": components["schemas"]["StoreResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4037,45 +3798,12 @@ export interface operations {
             };
         };
     };
-    upload_recording_endpoint_api_v1_recordings_upload_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_recording_endpoint_api_v1_recordings_upload_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecordingResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_recording_endpoint_api_v1_recordings__recording_id__get: {
+    get_store_detail_api_v1_stores__store_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                recording_id: string;
+                store_id: string;
             };
             cookie?: never;
         };
@@ -4087,7 +3815,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RecordingResponse"];
+                    "application/json": components["schemas"]["StoreResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4101,115 +3829,18 @@ export interface operations {
             };
         };
     };
-    delete_recording_api_v1_recordings__recording_id__delete: {
+    put_store_api_v1_stores__store_id__put: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stream_recording_audio_api_v1_recordings__recording_id__audio_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_pipeline_api_v1_recordings__recording_id__cancel_pipeline_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirm_upload_endpoint_api_v1_recordings__recording_id__confirm_upload_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
+                store_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ConfirmUploadRequest"];
+                "application/json": components["schemas"]["StoreUpdate"];
             };
         };
         responses: {
@@ -4219,7 +3850,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RecordingResponse"];
+                    "application/json": components["schemas"]["StoreResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4233,12 +3864,41 @@ export interface operations {
             };
         };
     };
-    get_recording_conversations_endpoint_api_v1_recordings__recording_id__conversations_get: {
+    remove_store_api_v1_stores__store_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                recording_id: string;
+                store_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_store_metrics_endpoint_api_v1_stores__store_id__metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store_id: string;
             };
             cookie?: never;
         };
@@ -4250,369 +3910,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ConversationResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_pipeline_state_endpoint_api_v1_recordings__recording_id__pipeline_state_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reupload_recording_api_v1_recordings__recording_id__re_upload_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reprocess_recording_endpoint_api_v1_recordings__recording_id__reprocess_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecordingResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    resume_pipeline_from_stage_api_v1_recordings__recording_id__resume_pipeline_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    retry_failed_stage_api_v1_recordings__recording_id__retry_failed_stage_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    correct_speaker_role_endpoint_api_v1_recordings__recording_id__speaker_role_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SpeakerRoleCorrectionRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_speaker_roles_endpoint_api_v1_recordings__recording_id__speaker_roles_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SpeakerRolesResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_pipeline_endpoint_api_v1_recordings__recording_id__start_pipeline_post: {
-        parameters: {
-            query?: {
-                /** @description Force re-run all stages even if completed */
-                force_rerun?: boolean;
-            };
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecordingResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_recording_status_endpoint_api_v1_recordings__recording_id__status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecordingStatusResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_recording_summary_endpoint_api_v1_recordings__recording_id__summary_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecordingSummaryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_recording_transcript_endpoint_api_v1_recordings__recording_id__transcript_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                recording_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TranscriptSegmentResponse"][];
+                    "application/json": components["schemas"]["StoreMetricsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4816,6 +4114,910 @@ export interface operations {
             };
         };
     };
+    list_recordings_endpoint_api_v1_recordings_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                status?: string | null;
+                salesperson_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecordingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_recording_endpoint_api_v1_recordings_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_recording_endpoint_api_v1_recordings_upload_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    presign_upload_endpoint_api_v1_recordings_presign_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresignedUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresignedUploadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_upload_endpoint_api_v1_recordings__recording_id__confirm_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_pipeline_endpoint_api_v1_recordings__recording_id__start_pipeline_post: {
+        parameters: {
+            query?: {
+                /** @description Force re-run all stages even if completed */
+                force_rerun?: boolean;
+            };
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_pipeline_from_stage_api_v1_recordings__recording_id__resume_pipeline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_failed_stage_api_v1_recordings__recording_id__retry_failed_stage_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_pipeline_api_v1_recordings__recording_id__cancel_pipeline_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_endpoint_api_v1_recordings__recording_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recording_api_v1_recordings__recording_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reupload_recording_api_v1_recordings__recording_id__re_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pipeline_state_endpoint_api_v1_recordings__recording_id__pipeline_state_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_active_pipeline_recordings_api_v1_recordings_pipeline_active_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+        };
+    };
+    get_recording_chunks_api_v1_recordings__recording_id__chunks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_pipeline_detail_api_v1_recordings__recording_id__pipeline_detail_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_waveform_api_v1_recordings__recording_id__waveform_get: {
+        parameters: {
+            query?: {
+                bins?: number;
+            };
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_recording_audio_api_v1_recordings__recording_id__audio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_status_endpoint_api_v1_recordings__recording_id__status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_transcript_endpoint_api_v1_recordings__recording_id__transcript_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptSegmentResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_speaker_role_endpoint_api_v1_recordings__recording_id__speaker_role_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeakerRoleCorrectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_speaker_roles_endpoint_api_v1_recordings__recording_id__speaker_roles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakerRolesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_conversations_endpoint_api_v1_recordings__recording_id__conversations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_summary_endpoint_api_v1_recordings__recording_id__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reprocess_recording_endpoint_api_v1_recordings__recording_id__reprocess_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_endpoint_api_v1_conversations_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                outcome?: string | null;
+                salesperson_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedConversationsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversation_detail_api_v1_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversation_analysis_api_v1_conversations__conversation_id__analysis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationAnalysisResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversation_audio_api_v1_conversations__conversation_id__audio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     search_api_v1_search_get: {
         parameters: {
             query: {
@@ -4854,10 +5056,14 @@ export interface operations {
             };
         };
     };
-    get_stores_api_v1_stores_get: {
+    analytics_overview_api_v1_analytics_overview_get: {
         parameters: {
             query?: {
                 brand_id?: string | null;
+                store_id?: string | null;
+                salesperson_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
             };
             header?: never;
             path?: never;
@@ -4871,7 +5077,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreResponse"][];
+                    "application/json": components["schemas"]["AnalyticsOverviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4885,46 +5091,16 @@ export interface operations {
             };
         };
     };
-    create_new_store_api_v1_stores_post: {
+    analytics_salespeople_comparison_api_v1_analytics_salespeople_comparison_get: {
         parameters: {
-            query?: never;
+            query?: {
+                brand_id?: string | null;
+                store_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_store_detail_api_v1_stores__store_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                store_id: string;
-            };
             cookie?: never;
         };
         requestBody?: never;
@@ -4935,7 +5111,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreResponse"];
+                    "application/json": components["schemas"]["AnalyticsSalespeopleResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4949,18 +5125,76 @@ export interface operations {
             };
         };
     };
-    put_store_api_v1_stores__store_id__put: {
+    get_hierarchy_api_v1_hierarchy_get: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                store_id: string;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HierarchyResponse"];
+                };
             };
+        };
+    };
+    get_catalog_api_v1_admin_pipeline_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogOut"];
+                };
+            };
+        };
+    };
+    read_active_settings_api_v1_admin_pipeline_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveSettingsOut"];
+                };
+            };
+        };
+    };
+    update_settings_api_v1_admin_pipeline_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StoreUpdate"];
+                "application/json": components["schemas"]["PipelineSettings"];
             };
         };
         responses: {
@@ -4970,7 +5204,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreResponse"];
+                    "application/json": components["schemas"]["ActiveSettingsOut"];
                 };
             };
             /** @description Validation Error */
@@ -4984,12 +5218,43 @@ export interface operations {
             };
         };
     };
-    remove_store_api_v1_stores__store_id__delete: {
+    read_settings_history_api_v1_admin_pipeline_settings_history_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsVersionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_settings_version_api_v1_admin_pipeline_settings_history__version__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                store_id: string;
+                version: number;
             };
             cookie?: never;
         };
@@ -5013,7 +5278,441 @@ export interface operations {
             };
         };
     };
-    get_store_metrics_endpoint_api_v1_stores__store_id__metrics_get: {
+    list_stt_models_api_v1_admin_pipeline_stt_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    download_stt_model_api_v1_admin_pipeline_stt_models__engine___size__download_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engine: string;
+                size: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_stt_model_api_v1_admin_pipeline_stt_models__engine___size__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engine: string;
+                size: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_llm_connection_api_v1_admin_pipeline_llm_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LlmTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_raw_objects_api_v1_admin_runs_raw_objects_get: {
+        parameters: {
+            query?: {
+                prefix?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RawObjectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_runs_api_v1_admin_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRunsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartRunsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_run_api_v1_admin_runs__recording_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_run_api_v1_admin_runs__recording_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_run_api_v1_admin_runs__recording_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rerun_from_stage_api_v1_admin_runs__recording_id__rerun_from__stage__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+                stage: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_admin_runs__recording_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_audit_log_api_v1_admin_audit_log_get: {
+        parameters: {
+            query?: {
+                entity?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEntryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_queue_api_v1_admin_review_queue_get: {
+        parameters: {
+            query?: {
+                status_filter?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_resolve_api_v1_admin_review_queue__item_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_store_thresholds_api_v1_admin_stores__store_id__thresholds_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5030,8 +5729,498 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StoreMetricsResponse"];
+                    "application/json": components["schemas"]["ThresholdsOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_store_thresholds_api_v1_admin_stores__store_id__thresholds_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThresholdsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThresholdsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_schedule_api_v1_admin_schedule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+        };
+    };
+    put_schedule_api_v1_admin_schedule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    schedule_tick_api_v1_admin_schedule_tick_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-schedule-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TickOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_users_api_v1_admin_users_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"][];
+                };
+            };
+        };
+    };
+    post_invite_api_v1_admin_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserInviteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserInviteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_api_v1_enrollment_consent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalespersonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_api_v1_enrollment_withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalespersonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_url_api_v1_enrollment_upload_url_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadUrlIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadUrlOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_sample_local_api_v1_enrollment_samples_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_api_v1_enrollment_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_status_api_v1_enrollment_status__salesperson_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                salesperson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_consents_api_v1_admin_enrollment_consents_get: {
+        parameters: {
+            query?: {
+                salesperson_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_voiceprints_api_v1_admin_enrollment_voiceprints_get: {
+        parameters: {
+            query?: {
+                status_filter?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceprintAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voiceprint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceprintAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_voiceprint_api_v1_admin_enrollment_voiceprints__voiceprint_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voiceprint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

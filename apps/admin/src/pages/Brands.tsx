@@ -1,15 +1,16 @@
-import { Download, Plus, Search } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { downloadCsv } from "../lib/csv";
 import { useMemo, useState } from "react";
 import { api, errorText } from "../api/client";
 import { Card, CardHead, EmptyState, ErrorState, PageHead, Skeleton } from "../components/ui";
 import { useApi } from "../lib/useApi";
+import { useTable } from "../lib/table";
+import { NoMatches, SortTh, TableSearch } from "../components/TableTools";
 import type { Brand, Store } from "../lib/types";
 
 export default function Brands({ onOpenOnboarding, onOpen }: { onOpenOnboarding: () => void; onOpen: (id: string) => void }) {
   const brands = useApi<Brand[]>("/brands");
   const stores = useApi<Store[]>("/stores");
-  const [query, setQuery] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState("");
@@ -21,7 +22,17 @@ export default function Brands({ onOpenOnboarding, onOpen }: { onOpenOnboarding:
     return counts;
   }, [stores.data]);
 
-  const rows = (brands.data ?? []).filter((b) => b.name.toLowerCase().includes(query.trim().toLowerCase()));
+  type BrandCol = "name" | "description" | "stores";
+  const accessors = useMemo(
+    () => ({
+      name: (b: Brand) => b.name,
+      description: (b: Brand) => b.description ?? "",
+      stores: (b: Brand) => storeCount[b.id] ?? 0,
+    }),
+    [storeCount],
+  );
+  const table = useTable<Brand, BrandCol>(brands.data ?? [], accessors, { key: "name", dir: "asc" });
+  const rows = table.view;
 
   async function create() {
     if (name.trim().length < 2) return setMessage("Enter a brand name of at least two characters.");
@@ -53,10 +64,6 @@ export default function Brands({ onOpenOnboarding, onOpen }: { onOpenOnboarding:
             sub={brands.data ? `${brands.data.length} brand${brands.data.length === 1 ? "" : "s"}` : "Loading brands"}
             actions={
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <label className="search" style={{ minWidth: 200 }}>
-                  <Search size={16} aria-hidden="true" />
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search brands" aria-label="Search brands" />
-                </label>
                 <button className="btn sm" disabled={rows.length === 0} onClick={() => downloadCsv("brands.csv", rows.map((b) => ({ name: b.name, description: b.description, stores: storeCount[b.id] ?? 0 })))}>
                   <Download size={14} aria-hidden="true" /> Export CSV
                 </button>
@@ -66,12 +73,20 @@ export default function Brands({ onOpenOnboarding, onOpen }: { onOpenOnboarding:
           {brands.loading && <Skeleton />}
           {brands.error && <ErrorState message={brands.error} onRetry={brands.retry} />}
           {brands.data && rows.length === 0 && (
-            <EmptyState title={query ? "No brands match" : "No brands yet"} body={query ? "Try a different name." : "Create the first brand to start onboarding stores."} />
+            <EmptyState title={table.query ? "No brands match" : "No brands yet"} body={table.query ? "Try a different name." : "Create the first brand to start onboarding stores."} />
           )}
+          {brands.data && brands.data.length > 0 && (
+            <TableSearch value={table.query} onChange={table.setQuery} label="Search brands" shown={table.shown} total={table.total} />
+          )}
+          {rows.length === 0 && brands.data && brands.data.length > 0 && <NoMatches onClear={() => table.setQuery("")} />}
           {rows.length > 0 && (
             <div className="table-wrap">
               <table className="data">
-                <thead><tr><th>Brand</th><th>Description</th><th className="num">Stores</th></tr></thead>
+                <thead><tr>
+                  <SortTh col="name" label="Brand" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="description" label="Description" sort={table.sort} onSort={table.toggle} />
+                  <SortTh col="stores" label="Stores" sort={table.sort} onSort={table.toggle} num />
+                </tr></thead>
                 <tbody>
                   {rows.map((b) => (
                     <tr key={b.id}>
