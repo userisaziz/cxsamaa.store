@@ -50,6 +50,7 @@ dev = [
     "samaa-api[ml]",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.25.0",
+    "pytest-cov>=5.0.0",
     "ruff>=0.9.0",
 ]
 
@@ -60,10 +61,19 @@ line-length = 88
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W"]
 
+[tool.ruff.lint.per-file-ignores]
+# SQLAlchemy relationship annotations are string forward references.
+"src/models/*.py" = ["F821"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-addopts = "--cov=src --cov-report=term-missing --cov-report=html:htmlcov"
+pythonpath = ["."]
+# Coverage is opt-in (CI passes --cov=src) so local runs stay fast.
+addopts = "-p no:cacheprovider"
+markers = [
+    "requires_db: needs a reachable Postgres at DATABASE_URL_SYNC (skipped otherwise)",
+]
 
 [tool.coverage.run]
 source = ["src"]

@@ -104,8 +104,10 @@ class TestPipelineProgressTracking:
         mock_update.assert_called_once()
         call_args = mock_update.call_args
         assert call_args[0][0] == "test-id"
-        # update_pipeline_progress prepends "Processing stage X/Y: name — " before the message
-        assert "Starting stage 2/9: stt" in call_args[0][2]
+        # Progress is not an error: the status moves on, error_message is untouched.
+        from src.models.recording import RecordingStatus
+        assert call_args[0][1] == RecordingStatus.TRANSCRIBING
+        assert call_args[0][2] is None
     
     @patch('src.workers.preprocessing._update_recording_status_sync')
     def test_log_stage_complete_updates_db(self, mock_update):
@@ -114,7 +116,10 @@ class TestPipelineProgressTracking:
         
         mock_update.assert_called_once()
         call_args = mock_update.call_args
-        assert "Completed stage 2/9" in call_args[0][2]
+        from src.models.recording import RecordingStatus
+        # A finished stage is not a finished pipeline.
+        assert call_args[0][1] != RecordingStatus.COMPLETED
+        assert call_args[0][2] is None
     
     @patch('src.workers.preprocessing._update_recording_status_sync')
     def test_log_stage_error_updates_db(self, mock_update):
@@ -197,6 +202,7 @@ class TestCeleryWorkerConfiguration:
         assert pipeline_retry is not None
 
 
+@pytest.mark.requires_db
 class TestDatabaseConnectivity:
     """Test database connection is working."""
     
@@ -278,6 +284,7 @@ class TestRecordingStatusEnum:
             assert isinstance(status.value, str)
 
 
+@pytest.mark.usefixtures("pipeline_no_db")
 class TestStageExecution:
     """Test stage execution logic (mocked)."""
     

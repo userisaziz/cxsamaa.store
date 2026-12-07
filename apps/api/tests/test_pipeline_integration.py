@@ -147,6 +147,7 @@ class TestDiarizationIntegration:
 # Tests: Pipeline Orchestration (run_stage)
 # ---------------------------------------------------------------------------
 
+@pytest.mark.usefixtures("pipeline_no_db")
 class TestPipelineOrchestration:
     def test_run_stage_calls_correct_function(self):
         """run_stage should invoke the stage function for the given index."""
@@ -169,7 +170,7 @@ class TestPipelineOrchestration:
                     run_stage(recording_id, "v1", stage_index=0)
 
                     mock_func.assert_called_once_with(recording_id)
-                    mock_enqueue.assert_called_once_with(recording_id, "v1", 1)
+                    mock_enqueue.assert_called_once_with(recording_id, "v1", 1, False)
         finally:
             STAGES[0] = original
 
@@ -271,6 +272,7 @@ class TestEndToEndAudioProcessing:
 # Tests: Error Handling & Retries
 # ---------------------------------------------------------------------------
 
+@pytest.mark.usefixtures("pipeline_no_db")
 class TestPipelineErrorHandling:
     def test_run_stage_handles_stage_failure(self):
         """run_stage should handle and log errors from stage functions."""
