@@ -656,6 +656,20 @@ def _build_chunk_manifest(
     }
 
 
+def chunk_offsets_seconds(manifest: dict) -> dict[int, float]:
+    """Seconds to add to a chunk's local timestamps to get recording time.
+
+    A chunk's audio file is cut from ``audio_start_ms`` (which includes the
+    overlap before a forced split), so its t=0 is ``audio_start_ms``, not the
+    logical ``start_ms``. Using ``start_ms`` shifted every word after a forced
+    split late by the overlap and defeated the overlap de-duplication.
+    """
+    return {
+        c["index"]: c.get("audio_start_ms", c["start_ms"]) / 1000.0
+        for c in manifest["chunks"]
+    }
+
+
 def load_manifest(recording_id: str) -> dict:
     """Load chunk manifest from storage.
 
@@ -811,11 +825,14 @@ def preprocess_audio(recording_id: str) -> str:
             )
             _split_and_upload_chunks_ffmpeg(output_path, manifest, recording_id, storage, tmpdir)
             
-            # Upload full preprocessed audio for transcription fast path
-            if not manifest["needs_chunking"]:
-                audio_key = f"preprocessed/{recording_id}/audio.wav"
-                _upload_audio_from_file_sync(storage, output_path, audio_key)
-                logger.info("[%s] Uploaded full preprocessed audio: %s", recording_id, audio_key)
+            # Upload the full preprocessed audio for every recording. Besides the
+            # transcription fast path, voiceprint role matching, segmentation
+            # and conversation-audio fallback all read this file; it used to be
+            # uploaded only for unchunked (< 10 min) recordings, so voiceprint
+            # matching was silently skipped on every longer recording.
+            audio_key = f"preprocessed/{recording_id}/audio.wav"
+            _upload_audio_from_file_sync(storage, output_path, audio_key)
+            logger.info("[%s] Uploaded full preprocessed audio: %s", recording_id, audio_key)
 
             # ------------------------------------------------------------------
             # 8. Persist manifest to DB + storage

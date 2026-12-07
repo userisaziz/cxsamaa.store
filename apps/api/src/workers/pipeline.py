@@ -34,12 +34,12 @@ from src.workers.scoring import score_salesperson
 
 logger = logging.getLogger(__name__)
 
-# Environment-specific imports optimization
-if settings.app_env == "development":
-    from src.workers.pipeline_worker import execute_stage, enqueue_next_stage_celery
-else:
-    # Cloud Tasks functions are already imported
-    pass
+def enqueue_next_stage_celery(*args, **kwargs) -> None:
+    """Dev-mode dispatch via Celery. Imported lazily: pipeline_worker imports
+    this module, and production (Cloud Tasks) never needs Celery here."""
+    from src.workers import pipeline_worker
+
+    pipeline_worker.enqueue_next_stage_celery(*args, **kwargs)
 
 # Ordered stage definitions: (endpoint_path, function, status_label)
 # Status labels must match RecordingStatus enum in src/models/recording.py
@@ -180,28 +180,36 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
                 logger.info("[%s] Pipeline completed", recording_id)
             return
     
-    # Duplicate task prevention: check if recording is already processing this stage
-    # by comparing current status with expected status for this stage
-    # MUST run BEFORE log_stage_start (which overwrites status to TRANSCRIBING)
-    from src.services.pipeline_state import get_recording_and_state_sync
-    
-    current_data = get_recording_and_state_sync(recording_id)
-    if current_data and current_data.get("status") == status_label:
-        # Status already set to this stage's label - another task is likely running
+    # Duplicate task prevention: Cloud Tasks / Celery may deliver a stage twice.
+    # Claim the stage atomically; a second delivery while the first is still
+    # running (unexpired lease) is dropped. This replaced a comparison of the
+    # recording status against a stage label, which both skipped real work
+    # (labels shared by adjacent stages) and let real duplicates through.
+    import uuid as _uuid
+
+    from src.services.pipeline_state import StageHeartbeat, claim_stage_sync, release_stage_sync
+    from src.workers.pipeline_control import StageBusy
+
+    claim_token = _uuid.uuid4().hex
+    if not claim_stage_sync(recording_id, stage_name, token=claim_token):
         logger.warning(
-            "[%s] Stage %d/%d: %s already in progress (status=%s) — skipping duplicate task",
-            recording_id, stage_index + 1, len(STAGES), stage_name, status_label,
+            "[%s] Stage %d/%d: %s already in progress — asking for a retry later",
+            recording_id, stage_index + 1, len(active_stages), stage_name,
         )
-        return
-    
+        raise StageBusy(f"Stage '{stage_name}' is already running for {recording_id}")
+
     # Log stage start with progress tracking (updates status to TRANSCRIBING etc.)
-    log_stage_start(recording_id, stage_name, len(STAGES), stage_index)
+    log_stage_start(recording_id, stage_name, len(active_stages), stage_index)
     
     logger.info(
         "[%s] Running stage %d/%d: %s",
         recording_id, stage_index + 1, len(active_stages), path,
     )
 
+    # Started immediately before the try so the finally always stops it. (If
+    # anything above raised, the un-renewed claim simply expires.)
+    heartbeat = StageHeartbeat(recording_id, stage_name, claim_token)
+    heartbeat.__enter__()
     try:
         from src.ai.llm_context import with_run_context
 
@@ -224,6 +232,12 @@ def run_stage(recording_id: str, pipeline_version: str, stage_index: int, force_
     except (PipelineHalted, Exception) as e:
         _handle_stage_failure(recording_id, stage_name, path, e, stage_index)
         raise
+    finally:
+        heartbeat.__exit__(None, None, None)
+        try:
+            release_stage_sync(recording_id, stage_name, token=claim_token)
+        except Exception:  # never mask the stage's own outcome
+            logger.exception("[%s] Could not release claim on %s", recording_id, stage_name)
 
 
 def _release_models_safely() -> None:
@@ -315,7 +329,9 @@ def _enqueue_cloud_task(
         },
         "dispatch_deadline": {"seconds": dispatch_deadline},
         "retry_config": {
-            "max_attempts": 3,
+            # 5 attempts (10+20+40+80 s of backoff) outlast one stage-claim
+            # lease, so a delivery whose worker died is taken over by a retry.
+            "max_attempts": 5,
             "min_backoff": {"seconds": 10},
             "max_backoff": {"seconds": 300},
         },
@@ -351,17 +367,22 @@ def enqueue_next_stage_cloud_tasks(
     stage_path: str,
     force_rerun: bool = False,
 ) -> None:
-    """Called at the end of each stage to trigger the next one via Cloud Tasks."""
-    if stage_path in STAGE_PATH_TO_INDEX:
-        _enqueue_cloud_task(
-            recording_id,
-            pipeline_version,
-            stage_path,
-            STAGE_PATH_TO_INDEX[stage_path],
-            force_rerun=force_rerun,
-        )
-    else:
-        logger.error("Unknown stage path: %s", stage_path)
+    """Called at the end of each stage to trigger the next one via Cloud Tasks.
+
+    The index sent is the stage's position in this run's *active* stage list
+    (the same list the worker resolves against), not the full STAGES map.
+    """
+    active_paths = [path for path, _, _ in get_active_stages(recording_id)]
+    if stage_path not in active_paths:
+        logger.error("Stage path %s is not active for %s", stage_path, recording_id)
+        return
+    _enqueue_cloud_task(
+        recording_id,
+        pipeline_version,
+        stage_path,
+        active_paths.index(stage_path),
+        force_rerun=force_rerun,
+    )
 
 
 def enqueue_next_stage_dev_or_prod(

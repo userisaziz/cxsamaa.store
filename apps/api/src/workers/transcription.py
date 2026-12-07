@@ -582,7 +582,9 @@ def merge_transcription_results(chunk_results: list, recording_id: str):
 
     # Load manifest to get chunk offsets
     manifest = load_manifest(recording_id)
-    chunk_offsets = {c["index"]: c["start_ms"] / 1000.0 for c in manifest["chunks"]}
+    from src.workers.preprocessing import chunk_offsets_seconds
+
+    chunk_offsets = chunk_offsets_seconds(manifest)
 
     # Adjust timestamps by chunk offset and collect
     all_segments = []

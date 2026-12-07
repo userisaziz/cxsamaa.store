@@ -44,16 +44,52 @@ def update_pipeline_progress(
     try:
         # Import here to avoid circular dependencies
         from src.workers.preprocessing import _update_recording_status_sync
-        from src.models.recording import RecordingStatus
-        
-        # Map status string to RecordingStatus enum
-        status_enum = RecordingStatus(status.upper()) if status.upper() in [e.value for e in RecordingStatus] else RecordingStatus.TRANSCRIBING
-        
-        # Update recording status in DB
-        _update_recording_status_sync(recording_id, status_enum, progress_msg)
-        
+
+        status_enum = progress_status(stage_name, status)
+        # Only a failure is written to error_message; progress text is logged
+        # above and must not look like an error on the dashboard.
+        error = progress_msg if status_enum.value == "FAILED" else None
+        _update_recording_status_sync(recording_id, status_enum, error)
+
     except Exception as e:
         logger.error(f"Failed to update progress for {recording_id}: {e}", exc_info=True)
+
+
+# Stage name fragment -> in-progress recording status, checked in order.
+_STAGE_STATUS = (
+    ("preprocess", "PREPROCESSING"),
+    ("denois", "PREPROCESSING"),
+    ("vad", "PREPROCESSING"),
+    ("stt", "TRANSCRIBING"),
+    ("transcri", "TRANSCRIBING"),
+    ("diariz", "DIARIZING"),
+    ("turn", "RECONCILING"),
+    ("reconcil", "RECONCILING"),
+    ("role", "SEGMENTING"),
+    ("segment", "SEGMENTING"),
+    ("extract", "STITCHING"),
+    ("stitch", "STITCHING"),
+    ("analy", "ANALYZING"),
+    ("scor", "SCORING"),
+)
+
+
+def progress_status(stage_name: str, status: str):
+    """Recording status to show while ``stage_name`` reports ``status``.
+
+    A stage finishing is never the pipeline finishing: COMPLETED is set only by
+    :func:`log_pipeline_complete` after the last stage. Before this, every
+    stage completion wrote COMPLETED, so a run that died mid-way looked done.
+    """
+    from src.models.recording import RecordingStatus
+
+    if status.lower() == "failed":
+        return RecordingStatus.FAILED
+    name = (stage_name or "").lower()
+    for fragment, value in _STAGE_STATUS:
+        if fragment in name:
+            return RecordingStatus(value)
+    return RecordingStatus.TRANSCRIBING
 
 
 def log_stage_start(

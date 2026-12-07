@@ -283,7 +283,7 @@ def extract_conversation_audio(recording_id: str) -> str:
         
         # Mark stage complete in pipeline_state
         from src.services.pipeline_state import mark_stage_complete_sync
-        mark_stage_complete_sync(recording_id, "stitch")
+        mark_stage_complete_sync(recording_id, "extract-audio")
 
         return recording_id
 
@@ -299,6 +299,6 @@ def extract_conversation_audio(recording_id: str) -> str:
         
         # Still mark as complete (extraction is non-critical)
         from src.services.pipeline_state import mark_stage_complete_sync
-        mark_stage_complete_sync(recording_id, "stitch")
+        mark_stage_complete_sync(recording_id, "extract-audio")
         
         return recording_id

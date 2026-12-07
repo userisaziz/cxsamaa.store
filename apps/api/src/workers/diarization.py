@@ -295,7 +295,9 @@ def merge_diarization_results(chunk_results: list, recording_id: str):
     logger.info("[%s] Merging %d diarization chunk results", recording_id, len(chunk_results))
 
     manifest = load_manifest(recording_id)
-    chunk_offsets = {c["index"]: c["start_ms"] / 1000.0 for c in manifest["chunks"]}
+    from src.workers.preprocessing import chunk_offsets_seconds
+
+    chunk_offsets = chunk_offsets_seconds(manifest)
 
     # -----------------------------------------------------------------------
     # Cross-chunk speaker reconciliation

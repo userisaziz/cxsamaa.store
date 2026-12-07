@@ -12,6 +12,14 @@ class PipelineHalted(Exception):
     """Recording failed a validation step — do not retry, do not continue chain."""
 
 
+class StageBusy(Exception):
+    """Another delivery of this stage holds a live claim.
+
+    Retryable: the worker answers 409 so Cloud Tasks retries later. If the
+    holder died, its claim expires within one lease and a retry takes over.
+    """
+
+
 def _update_status(recording_id: str, status: str, reason: str = None) -> None:
     """Update DB status so the dashboard shows real-time progress."""
     _update_recording_status_sync(recording_id, status, reason)

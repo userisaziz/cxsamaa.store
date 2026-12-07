@@ -52,7 +52,13 @@ def execute_stage(
         force_rerun,
     )
     from src.workers.pipeline import run_stage  # lazy import to avoid circular dependency
-    run_stage(recording_id, pipeline_version, stage_index, force_rerun)
+    from src.workers.pipeline_control import StageBusy
+
+    try:
+        run_stage(recording_id, pipeline_version, stage_index, force_rerun)
+    except StageBusy as exc:
+        # Dev mode: the original delivery is still running; drop the duplicate.
+        logger.warning("[celery] %s — duplicate dropped", exc)
 
 
 def enqueue_next_stage_celery(

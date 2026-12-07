@@ -288,10 +288,6 @@ class PyannoteDiarizer:
             import pyannote.audio
         except ImportError:
             requirements["pyannote_installed"] = False
-        
-        try:
-            import torch
-        except ImportError:
-            requirements["torch_installed"] = False
-        
+        # torch is imported at module level; a local ``import torch`` here made
+        # ``torch`` function-local and raised UnboundLocalError above.
         return requirements

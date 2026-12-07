@@ -5,6 +5,7 @@ with idempotency checks for granular stage tracking and recovery.
 """
 import logging
 from datetime import datetime, timezone
+from functools import lru_cache
 
 from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy import select
@@ -23,7 +24,7 @@ STAGE_ORDER = [
     "turns",
     "roles",
     "segmentation",
-    "stitch",
+    "extract-audio",  # must match the worker path /stage/extract-audio
     "analyze",
     "scoring",
 ]
@@ -185,16 +186,152 @@ async def reset_stage_and_downstream(db: AsyncSession, recording_id: str, from_s
 # Synchronous versions for use in workers (which use sync DB connections)
 # ---------------------------------------------------------------------------
 
-def get_state_sync(recording_id: str) -> dict:
-    """Synchronous version of get_state for workers (no db param)."""
+
+@lru_cache(maxsize=1)
+def _sync_session_factory():
+    """One engine and connection pool per process (was one per call, never disposed)."""
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
+
     from src.config import settings
-    
-    engine = create_engine(settings.database_url_sync)
-    SessionLocal = sessionmaker(bind=engine)
-    
-    with SessionLocal() as session:
+
+    engine = create_engine(settings.database_url_sync, pool_pre_ping=True)
+    return sessionmaker(bind=engine)
+
+
+def _sync_session() -> Session:
+    return _sync_session_factory()()
+
+
+# A stage claim is a short lease renewed by a heartbeat while the stage runs
+# (StageHeartbeat). If the worker is killed (OOM, preemption) the heartbeat
+# stops and the claim expires within one lease, so Cloud Tasks' retries can
+# take the stage over instead of being dropped as duplicates forever.
+STAGE_CLAIM_LEASE_SECONDS = 120
+
+
+def claim_stage_sync(
+    recording_id: str,
+    stage_name: str,
+    token: str = "",
+    lease_seconds: int = STAGE_CLAIM_LEASE_SECONDS,
+) -> bool:
+    """Atomically claim ``stage_name`` for this delivery.
+
+    Returns False when another delivery of the same stage holds an unexpired
+    claim (a duplicate task), True otherwise. The recording row is locked
+    (SELECT ... FOR UPDATE) so two concurrent deliveries cannot both win.
+    """
+    now = datetime.now(timezone.utc)
+    with _sync_session() as session:
+        recording = (
+            session.query(Recording)
+            .filter(Recording.id == recording_id)
+            .with_for_update()
+            .first()
+        )
+        if not recording:
+            raise ValueError(f"Recording {recording_id} not found")
+        state = dict(recording.get_pipeline_state())
+        running = state.get("running_stage") or {}
+        if running.get("name") == stage_name and _claim_alive(running, now, lease_seconds):
+            session.rollback()
+            return False
+        state["running_stage"] = {
+            "name": stage_name,
+            "token": token,
+            "claimed_at": now.isoformat(),
+        }
+        recording.pipeline_state = state
+        flag_modified(recording, "pipeline_state")
+        session.commit()
+        return True
+
+
+def _claim_alive(running: dict, now: datetime, lease_seconds: int) -> bool:
+    try:
+        claimed = datetime.fromisoformat(running["claimed_at"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return (now - claimed).total_seconds() < lease_seconds
+
+
+def renew_stage_claim_sync(recording_id: str, stage_name: str, token: str) -> bool:
+    """Extend our claim. Returns False if it was lost (expired and taken over)."""
+    with _sync_session() as session:
+        recording = (
+            session.query(Recording)
+            .filter(Recording.id == recording_id)
+            .with_for_update()
+            .first()
+        )
+        if not recording:
+            return False
+        state = dict(recording.get_pipeline_state())
+        running = state.get("running_stage") or {}
+        if running.get("name") != stage_name or running.get("token") != token:
+            session.rollback()
+            return False
+        running = {**running, "claimed_at": datetime.now(timezone.utc).isoformat()}
+        state["running_stage"] = running
+        recording.pipeline_state = state
+        flag_modified(recording, "pipeline_state")
+        session.commit()
+        return True
+
+
+class StageHeartbeat:
+    """Renews a stage claim every ``lease/3`` seconds on a daemon thread."""
+
+    def __init__(self, recording_id: str, stage_name: str, token: str,
+                 lease_seconds: int = STAGE_CLAIM_LEASE_SECONDS):
+        import threading
+
+        self._args = (recording_id, stage_name, token)
+        self._interval = max(1.0, lease_seconds / 3)
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True, name=f"claim-{stage_name}")
+
+    def _run(self) -> None:
+        while not self._stop.wait(self._interval):
+            try:
+                if not renew_stage_claim_sync(*self._args):
+                    logger.warning("[%s] Lost claim on stage %s", self._args[0], self._args[1])
+                    return
+            except Exception:
+                logger.exception("[%s] Claim heartbeat failed", self._args[0])
+
+    def __enter__(self) -> "StageHeartbeat":
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self._stop.set()
+        self._thread.join(timeout=5)
+
+
+def release_stage_sync(recording_id: str, stage_name: str, token: str = "") -> None:
+    """Drop the claim taken by :func:`claim_stage_sync` (on success or failure)."""
+    with _sync_session() as session:
+        recording = (
+            session.query(Recording)
+            .filter(Recording.id == recording_id)
+            .with_for_update()
+            .first()
+        )
+        if not recording:
+            return
+        state = dict(recording.get_pipeline_state())
+        running = state.get("running_stage") or {}
+        if running.get("name") == stage_name and (not token or running.get("token") == token):
+            state["running_stage"] = None
+            recording.pipeline_state = state
+            flag_modified(recording, "pipeline_state")
+        session.commit()
+
+def get_state_sync(recording_id: str) -> dict:
+    """Synchronous version of get_state for workers (no db param)."""
+    with _sync_session() as session:
         recording = session.query(Recording).filter(Recording.id == recording_id).first()
         if not recording:
             raise ValueError(f"Recording {recording_id} not found")
@@ -213,14 +350,7 @@ def get_state_sync_with_db(db: Session, recording_id: str) -> dict:
 
 def mark_stage_complete_sync(recording_id: str, stage_name: str, updated_by: str = "system") -> None:
     """Synchronous version of mark_stage_complete for workers."""
-    from sqlalchemy import create_engine
-    from sqlalchemy.orm import sessionmaker
-    from src.config import settings
-    
-    engine = create_engine(settings.database_url_sync)
-    SessionLocal = sessionmaker(bind=engine)
-    
-    with SessionLocal() as session:
+    with _sync_session() as session:
         recording = session.query(Recording).filter(Recording.id == recording_id).first()
         if not recording:
             raise ValueError(f"Recording {recording_id} not found")
@@ -235,14 +365,7 @@ def mark_stage_complete_sync(recording_id: str, stage_name: str, updated_by: str
 
 def mark_stage_failed_sync(recording_id: str, stage_name: str, error: str, updated_by: str = "system") -> None:
     """Synchronous version of mark_stage_failed for workers."""
-    from sqlalchemy import create_engine
-    from sqlalchemy.orm import sessionmaker
-    from src.config import settings
-    
-    engine = create_engine(settings.database_url_sync)
-    SessionLocal = sessionmaker(bind=engine)
-    
-    with SessionLocal() as session:
+    with _sync_session() as session:
         recording = session.query(Recording).filter(Recording.id == recording_id).first()
         if not recording:
             raise ValueError(f"Recording {recording_id} not found")
@@ -264,14 +387,7 @@ def mark_stage_failed_sync(recording_id: str, stage_name: str, error: str, updat
 
 def is_stage_completed_sync(recording_id: str, stage_name: str) -> bool:
     """Synchronous version of can_skip_stage for workers."""
-    from sqlalchemy import create_engine
-    from sqlalchemy.orm import sessionmaker
-    from src.config import settings
-    
-    engine = create_engine(settings.database_url_sync)
-    SessionLocal = sessionmaker(bind=engine)
-    
-    with SessionLocal() as session:
+    with _sync_session() as session:
         recording = session.query(Recording).filter(Recording.id == recording_id).first()
         if not recording:
             raise ValueError(f"Recording {recording_id} not found")
@@ -285,14 +401,7 @@ def get_recording_and_state_sync(recording_id: str) -> dict | None:
     Consolidates multiple DB calls into one to reduce load.
     Returns dict with 'id', 'file_url', 'format', 'status', 'pipeline_state' keys.
     """
-    from sqlalchemy import create_engine
-    from sqlalchemy.orm import sessionmaker
-    from src.config import settings
-    
-    engine = create_engine(settings.database_url_sync)
-    SessionLocal = sessionmaker(bind=engine)
-    
-    with SessionLocal() as session:
+    with _sync_session() as session:
         recording = session.query(Recording).filter(Recording.id == recording_id).first()
         if not recording:
             return None

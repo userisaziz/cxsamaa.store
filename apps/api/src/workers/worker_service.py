@@ -7,26 +7,15 @@ from fastapi import FastAPI, Request, HTTPException
 from pydantic import BaseModel
 
 from src.workers.pipeline import run_stage, get_active_stages
-from src.workers.pipeline_control import PipelineHalted
+from src.workers.pipeline_control import PipelineHalted, StageBusy
 
 logger = logging.getLogger(__name__)
 
 worker_app = FastAPI(title="CXSAMAA Pipeline Worker")
 
-# Map URL paths to stage indices for cross-validation
-# NOTE: This map is static for route registration, but actual stage indices
-# are dynamically determined by get_active_stages() based on enable_diarization config
-STAGE_PATH_TO_INDEX: dict[str, int] = {
-    "/stage/preprocess":   0,
-    "/stage/stt":          1,
-    "/stage/diarization":  2,
-    "/stage/turns":        3,
-    "/stage/roles":        4,
-    "/stage/segmentation": 5,
-    "/stage/extract-audio": 6,  # pipeline.STAGES path; Cloud Tasks dispatches here
-    "/stage/analyze":      7,
-    "/stage/scoring":      8,
-}
+# Known stage paths (single source of truth lives in src.workers.pipeline).
+# Indices are resolved per run from get_active_stages(), never from this map.
+from src.workers.pipeline import STAGE_PATH_TO_INDEX  # noqa: E402
 
 
 class PipelineTask(BaseModel):
@@ -111,28 +100,28 @@ def process_stage(task: PipelineTask, request: Request):
             raise HTTPException(status_code=500, detail=f"Stage '{actual_path}' failed: {e}") from e
         return {"status": "completed", "recording_id": task.recording_id, "stage": actual_path}
 
-    # Legacy: cross-validate URL path vs stage_index to catch misconfigured tasks
-    expected_index = STAGE_PATH_TO_INDEX.get(actual_path)
-    if expected_index is None:
+    # Legacy: the stage *name* in the URL is authoritative. Its index is looked
+    # up in this run's active stage list (pinned settings decide whether
+    # diarization runs), so enqueue and worker can never disagree. The body's
+    # stage_index used to be checked against a static map shifted by an env
+    # flag, which rejected or mis-ran stages after STT whenever the env flag and
+    # the admin setting differed.
+    if actual_path not in STAGE_PATH_TO_INDEX:
         raise HTTPException(status_code=404, detail=f"Unknown stage path: {actual_path}")
-    
-    # When diarization is disabled, adjust expected indices for stages after diarization
-    from src.config import settings
-    if not settings.enable_diarization and expected_index > 2:
-        expected_index -= 1  # Shift indices down by 1
-    
-    if task.stage_index != expected_index:
-        logger.error(
-            "Stage index mismatch: URL=%s expects index=%d, body has index=%d",
-            actual_path, expected_index, task.stage_index,
+    active_names = [path.rsplit("/", 1)[-1] for path, _, _ in get_active_stages(task.recording_id)]
+    if expected_name not in active_names:
+        logger.warning(
+            "[%s] Stage %s is not active for this run — dropping task",
+            task.recording_id, expected_name,
         )
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                f"stage_index mismatch: '{actual_path}' expects {expected_index}, "
-                f"got {task.stage_index}"
-            ),
+        return {"status": "skipped", "recording_id": task.recording_id, "stage": actual_path}
+    resolved_index = active_names.index(expected_name)
+    if task.stage_index != resolved_index:
+        logger.info(
+            "[%s] Body stage_index %d differs from resolved %d for %s; using resolved",
+            task.recording_id, task.stage_index, resolved_index, expected_name,
         )
+    task.stage_index = resolved_index
 
     logger.info(
         "[%s] Processing stage %s (index %d, pipeline %s)",
@@ -146,6 +135,11 @@ def process_stage(task: PipelineTask, request: Request):
             task.stage_index,
             task.force_rerun,
         )
+    except StageBusy as e:
+        # Retryable: 409 makes Cloud Tasks retry with backoff. If the holder is
+        # alive the retries are no-ops; if it died, a retry takes over once
+        # its claim lease expires.
+        raise HTTPException(status_code=409, detail=str(e)) from e
     except PipelineHalted as e:
         # Halt = validation failure, do not retry. Return 200 so Cloud Tasks
         # drops this task. The recording is already marked FAILED by fail_and_halt().
