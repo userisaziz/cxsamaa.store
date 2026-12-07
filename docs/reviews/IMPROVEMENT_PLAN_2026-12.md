@@ -148,7 +148,7 @@ These need fixing before any further customer use.
 
 ## Phase 3: Quality gates and tooling, about 3–4 days
 
-- [~] **P3-1. Gate deploys on tests.** ✓ verified
+- [x] **P3-1. Gate deploys on tests.** ✓ verified
   - `.github/workflows/deploy-gcp.yml` deploys on push to `main` with no test or lint step.
   - Add a `ci.yml` that runs on pull requests (pytest, web lint, `tsc` for admin/web/mobile, mobile jest), and make deploy depend on it.
 
@@ -275,7 +275,7 @@ These need fixing before any further customer use.
 - **P2-8, partly done.** `startedAt` leaves out paused time, and only one session listener is added. *Open:* releasing the waveform blob URL.
 
 **Quality gates (Phase 3):**
-- **P3-1, partly done.** `.github/workflows/ci.yml` runs on pull requests and is required by `deploy-gcp.yml`. **It has not run on GitHub yet**; the first run may need small fixes, and until it passes it will block deploys.
+- **P3-1:** `.github/workflows/ci.yml` runs on pull requests and is required by `deploy-gcp.yml`. It is green on GitHub (PR #12), with Postgres and Redis services; mobile tests run with `NODE_PATH=./node_modules` because `expo` is not hoisted to the root.
 - **P3-2, P3-3:** `uv run pytest` works, all failing tests fixed, and database tests skip without Postgres.
 - **P4-5:** one database engine per process in `pipeline_state`.
 
