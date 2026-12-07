@@ -5,7 +5,6 @@ from sqlalchemy.orm import selectinload
 
 from src.models.brand import Brand
 from src.models.store import Store
-from src.models.salesperson import Salesperson
 from src.schemas.hierarchy import (
     BrandHierarchyItem,
     HierarchyResponse,

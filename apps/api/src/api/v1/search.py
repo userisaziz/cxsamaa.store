@@ -5,8 +5,6 @@ from src.api.deps import require_salesperson_up
 from src.api.scope import constrain_filters, scope_for
 from src.database import get_db
 from src.models.user import User
-from src.schemas.conversation import ConversationAnalysisResponse, ConversationResponse
-from src.schemas.recording import RecordingResponse, TranscriptSegmentResponse
 from src.services.search import semantic_search
 
 router = APIRouter(prefix="/search", tags=["Search"])

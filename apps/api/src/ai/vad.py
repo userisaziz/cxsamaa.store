@@ -6,7 +6,7 @@ before diarization and STT processing. Reduces processing costs and improves qua
 import logging
 import tempfile
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 import torch
 import torchaudio

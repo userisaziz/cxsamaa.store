@@ -41,10 +41,6 @@ def on_after_configure(sender, **kwargs):
             sender.conf.worker_pool = "prefork"
         print(f"☁️ Detected Linux/Cloud: Using '{sender.conf.worker_pool}' pool.")
 
-@app.task(bind=True)
-def debug_task(self):
-    print(f'Request: {self.request!r}')
-
 # Warm local models in each GPU worker process (no-op unless settings need them).
 from src.workers.gpu_warmup import connect_worker_signals  # noqa: E402
 

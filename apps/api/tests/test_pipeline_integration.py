@@ -158,7 +158,6 @@ class TestPipelineOrchestration:
 
         try:
             with patch("src.services.pipeline_state.is_stage_completed_sync", return_value=False), \
-                 patch("src.workers.pipeline._get_recording_sync", return_value=None), \
                  patch("src.workers.pipeline._update_status"), \
                  patch("src.workers.pipeline.log_stage_start"), \
                  patch("src.workers.pipeline.log_stage_complete"), \
@@ -199,7 +198,6 @@ class TestPipelineOrchestration:
 
         try:
             with patch("src.services.pipeline_state.is_stage_completed_sync", return_value=False), \
-                 patch("src.workers.pipeline._get_recording_sync", return_value=None), \
                  patch("src.workers.pipeline._update_status"), \
                  patch("src.workers.pipeline.log_stage_start"), \
                  patch("src.workers.pipeline.log_stage_complete"), \
@@ -283,7 +281,6 @@ class TestPipelineErrorHandling:
 
         try:
             with patch("src.services.pipeline_state.is_stage_completed_sync", return_value=False), \
-                 patch("src.workers.pipeline._get_recording_sync", return_value=None), \
                  patch("src.workers.pipeline._update_status"), \
                  patch("src.workers.pipeline.log_stage_start"), \
                  patch("src.workers.pipeline.log_stage_error") as mock_error, \
@@ -301,11 +298,8 @@ class TestPipelineErrorHandling:
         """Pipeline handles diarization failure with fallback."""
         from src.ai.diarizer import diarize_audio
 
-        with patch("src.ai.diarizer._get_pyannote_diarizer") as mock_pyannote, \
-             patch("src.ai.diarizer.nvidia_client") as mock_nvidia:
-
+        with patch("src.ai.diarizer._get_pyannote_diarizer") as mock_pyannote:
             mock_pyannote.side_effect = Exception("Model load failed")
-            mock_nvidia.post_multipart.side_effect = Exception("API failed")
 
             with patch("src.ai.diarizer.settings") as mock_settings:
                 mock_settings.diarization_use_pyannote = True

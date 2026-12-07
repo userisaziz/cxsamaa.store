@@ -1,8 +1,6 @@
 """Unit tests for Silero VAD integration."""
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from src.ai.vad import detect_speech_segments, extract_speech_regions, vad_filter_audio
-from src.config import settings
 
 
 class TestSileroVAD:

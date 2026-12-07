@@ -10,8 +10,7 @@ Architecture summary:
   [pipeline.py]              [pipeline_worker.py]      [pipeline.py]     [workers/*.py]
 """
 import inspect
-import uuid
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 

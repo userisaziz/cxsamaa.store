@@ -1,5 +1,4 @@
 """Unit tests for conversation turn builder."""
-import pytest
 from src.ai.conversation_builder import build_conversation_turns
 
 

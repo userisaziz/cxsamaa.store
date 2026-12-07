@@ -1,18 +1,16 @@
 """Speaker Diarization — pyannote.audio (primary) + NVIDIA NIM (fallback)."""
 from __future__ import annotations
 
-import io
 import logging
 import threading
 import typing
 from typing import Any, Optional
 
 from src.ai.model_downloads import ModelNotDownloaded
-from src.ai.nvidia_client import NVIDIAAPIError, nvidia_client
 from src.config import settings
 
 if typing.TYPE_CHECKING:
-    from src.ai.pyannote_diarizer import PyannoteDiarizer
+    pass
 
 logger = logging.getLogger(__name__)
 
@@ -152,30 +150,6 @@ def diarize_audio(
     # Return empty list — worker layer will use rule-based speaker assignment from STT metadata
     logger.info("No diarization engine available, worker will use rule-based assignment")
     return []
-
-
-def _parse_diarization_response(response: dict[str, Any]) -> list[dict[str, Any]]:
-    """Parse NVIDIA NIM diarization response.
-
-    Expected format varies by model. Common formats:
-    - {"segments": [{"start": 0, "end": 5, "speaker": "SPEAKER_00"}]}
-    - {"words": [{"start": 0, "end": 0.5, "speaker": "SPEAKER_00", "word": "hello"}]}
-    """
-    segments = []
-
-    if "segments" in response:
-        for seg in response["segments"]:
-            segments.append({
-                "start": float(seg.get("start", 0)),
-                "end": float(seg.get("end", 0)),
-                "speaker": seg.get("speaker", "UNKNOWN"),
-            })
-    elif "words" in response:
-        # Word-level diarization — aggregate into speaker segments
-        segments = _aggregate_word_segments(response["words"])
-
-    logger.info(f"Diarization produced {len(segments)} speaker segments")
-    return segments
 
 
 def _aggregate_word_segments(words: list[dict]) -> list[dict]:

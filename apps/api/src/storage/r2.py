@@ -4,7 +4,6 @@ R2 provides S3-compatible object storage with no egress fees.
 This backend uses boto3 with a custom endpoint URL pointing to R2.
 """
 import logging
-from io import BytesIO
 
 import boto3
 from botocore.config import Config as BotoConfig

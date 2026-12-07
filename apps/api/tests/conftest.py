@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from fastapi.testclient import TestClient
 from src.main import app
 from src.database import get_db
-from src.models.user import User, UserRole
+from src.models.user import UserRole
 
 
 @pytest.fixture

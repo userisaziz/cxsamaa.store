@@ -339,15 +339,6 @@ def get_state_sync(recording_id: str) -> dict:
         return recording.get_pipeline_state()
 
 
-def get_state_sync_with_db(db: Session, recording_id: str) -> dict:
-    """Synchronous version of get_state for workers (with db param)."""
-    recording = db.query(Recording).filter(Recording.id == recording_id).first()
-    if not recording:
-        raise ValueError(f"Recording {recording_id} not found")
-    
-    return recording.get_pipeline_state()
-
-
 def mark_stage_complete_sync(recording_id: str, stage_name: str, updated_by: str = "system") -> None:
     """Synchronous version of mark_stage_complete for workers."""
     with _sync_session() as session:
@@ -395,21 +386,3 @@ def is_stage_completed_sync(recording_id: str, stage_name: str) -> bool:
         return recording.is_stage_completed(stage_name)
 
 
-def get_recording_and_state_sync(recording_id: str) -> dict | None:
-    """Get recording data and state in single optimized query.
-    
-    Consolidates multiple DB calls into one to reduce load.
-    Returns dict with 'id', 'file_url', 'format', 'status', 'pipeline_state' keys.
-    """
-    with _sync_session() as session:
-        recording = session.query(Recording).filter(Recording.id == recording_id).first()
-        if not recording:
-            return None
-        
-        return {
-            "id": str(recording.id),
-            "file_url": recording.file_url,
-            "format": recording.format,
-            "status": recording.status.value if recording.status else None,
-            "pipeline_state": recording.get_pipeline_state()
-        }

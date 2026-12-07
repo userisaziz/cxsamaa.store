@@ -26,7 +26,7 @@ from pathlib import Path
 
 from src.config import settings
 from src.models.conversation import Conversation
-from src.models.recording import Recording, RecordingStatus
+from src.models.recording import RecordingStatus
 from src.workers.preprocessing import (
     _get_recording_sync,
     _update_recording_status_sync,

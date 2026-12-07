@@ -1,12 +1,9 @@
 """Tests for conversation segmentation logic (AI-05)."""
-import pytest
 
 from src.ai.segmenter import (
     GREETING_PATTERNS,
     FAREWELL_PATTERNS,
     DIRECT_QUESTION_PATTERNS,
-    MEDIUM_GAP_THRESHOLD,
-    SILENCE_GAP_THRESHOLD,
     _find_boundaries,
     _filter_conversations,
     _text_matches_patterns,

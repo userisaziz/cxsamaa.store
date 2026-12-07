@@ -1,8 +1,6 @@
 """Pipeline control — shared helpers for halting the processing chain on failure."""
 import logging
 
-from src.models.recording import RecordingStatus
-from src.services.pipeline_state import mark_stage_failed_sync
 from src.workers.preprocessing import _update_recording_status_sync
 
 logger = logging.getLogger(__name__)

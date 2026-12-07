@@ -7,7 +7,6 @@ This ensures dev/prod parity and prevents threading-related bugs.
 """
 import json
 import logging
-import os
 
 from src.config import settings
 from src.services.pipeline_progress import (
@@ -21,7 +20,6 @@ from src.workers.pipeline_control import PipelineHalted
 from src.workers.preprocessing import (
     preprocess_audio,
     _update_recording_status_sync,
-    _get_recording_sync,
 )
 from src.workers.transcription import dispatch_transcription
 from src.workers.diarization import dispatch_diarization

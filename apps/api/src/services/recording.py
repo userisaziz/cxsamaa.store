@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from src.config import settings
-from src.models.conversation import Conversation, ConversationAnalysis
+from src.models.conversation import Conversation
 from src.services.audio_format import short_format
 from src.models.recording import Recording, RecordingStatus
 from src.models.transcript import TranscriptSegment, SpeakerRole, SpeakerRoleCorrection
@@ -233,44 +233,6 @@ async def reprocess_recording(db: AsyncSession, recording: Recording) -> Recordi
     return recording
 
 
-async def create_recording(
-    db: AsyncSession,
-    salesperson_id: str,
-    file_url: str,
-    file_size: int,
-    duration_seconds: int | None,
-    format: str,
-    recorded_at: datetime | None = None,
-) -> Recording:
-    recording = Recording(
-        salesperson_id=uuid.UUID(salesperson_id),
-        file_url=file_url,
-        file_size=file_size,
-        duration_seconds=duration_seconds,
-        format=format,
-        status=RecordingStatus.UPLOADED,
-        recorded_at=recorded_at,
-    )
-    db.add(recording)
-    await db.flush()
-    await db.refresh(recording)
-    return recording
-
-
-async def update_recording_status(
-    db: AsyncSession, recording_id: str, status: RecordingStatus, error_message: str | None = None
-) -> Recording | None:
-    recording = await get_recording(db, recording_id)
-    if not recording:
-        return None
-    recording.status = status
-    if error_message:
-        recording.error_message = error_message
-    await db.flush()
-    await db.refresh(recording)
-    return recording
-
-
 async def get_transcript(db: AsyncSession, recording_id: str) -> list[TranscriptSegment]:
     result = await db.execute(
         select(TranscriptSegment)
@@ -278,14 +240,6 @@ async def get_transcript(db: AsyncSession, recording_id: str) -> list[Transcript
         .order_by(TranscriptSegment.start_time)
     )
     return list(result.scalars().all())
-
-
-async def get_recording_transcript(db: AsyncSession, recording_id: str) -> list[TranscriptSegment] | None:
-    """Get transcript segments for a recording. Returns None if recording doesn't exist."""
-    recording = await get_recording(db, recording_id)
-    if not recording:
-        return None
-    return await get_transcript(db, recording_id)
 
 
 async def get_enriched_transcript(db: AsyncSession, recording_id: str) -> list[dict] | None:

@@ -1,10 +1,8 @@
 """Semantic search service using pgvector similarity search."""
 import uuid
 
-from pgvector.sqlalchemy import Vector
-from sqlalchemy import and_, func, select, text
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from src.ai.nvidia_client import nvidia_client
 from src.models.conversation import Conversation, ConversationAnalysis
@@ -85,7 +83,6 @@ async def semantic_search(
     # Group by conversation, keeping best matching segment per conversation
     conversations_map: dict[str, dict] = {}
     for seg, distance in rows:
-        conv_id = str(seg.recording_id)  # Group by recording for now
         # Find the conversation this segment belongs to
         conv_result = await db.execute(
             select(Conversation).where(

@@ -131,22 +131,6 @@ def filter_conversations(stmt, scope: Scope | None):
     return stmt.where(Conversation.recording_id.in_(recording_ids(scope)))
 
 
-def filter_salespeople(stmt, scope: Scope | None):
-    if scope is None or scope.unrestricted:
-        return stmt
-    return stmt.where(Salesperson.id.in_(salesperson_ids(scope)))
-
-
-def filter_stores(stmt, scope: Scope | None):
-    if scope is None or scope.unrestricted:
-        return stmt
-    if scope.empty:
-        return stmt.where(Store.id.is_(None))
-    if scope.store_id is not None:
-        return stmt.where(Store.id == scope.store_id)
-    return stmt.where(Store.brand_id == scope.brand_id)
-
-
 def constrain_filters(
     scope: Scope,
     brand_id: str | None = None,

@@ -9,7 +9,6 @@ Usage:
 import pytest
 from unittest.mock import MagicMock, patch
 import uuid
-from datetime import datetime
 
 # Skip if critical dependencies missing
 pytest.importorskip("celery", reason="Celery not installed")
@@ -17,7 +16,6 @@ pytest.importorskip("celery", reason="Celery not installed")
 from src.models.recording import Recording, RecordingStatus
 from src.workers.pipeline import STAGES, run_stage, get_active_stages
 from src.services.pipeline_progress import (
-    update_pipeline_progress,
     log_stage_start,
     log_stage_complete,
     log_stage_error,
@@ -298,7 +296,6 @@ class TestStageExecution:
 
         try:
             with patch('src.services.pipeline_state.is_stage_completed_sync', return_value=False), \
-                 patch('src.workers.pipeline._get_recording_sync', return_value=None), \
                  patch('src.workers.pipeline._update_status'), \
                  patch('src.workers.pipeline.log_stage_start'), \
                  patch('src.workers.pipeline.log_stage_complete'), \
@@ -324,7 +321,6 @@ class TestStageExecution:
             with patch('src.services.pipeline_state.is_stage_completed_sync', return_value=False), \
                  patch('src.services.pipeline_state.mark_stage_failed_sync'), \
                  patch('src.services.pipeline_state.get_state_sync', return_value={"retry_count": {}}), \
-                 patch('src.workers.pipeline._get_recording_sync', return_value=None), \
                  patch('src.workers.pipeline._update_status'), \
                  patch('src.workers.pipeline.log_stage_start'), \
                  patch('src.workers.pipeline.log_stage_error') as mock_log_error:

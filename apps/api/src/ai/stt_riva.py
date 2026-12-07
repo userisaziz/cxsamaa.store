@@ -7,7 +7,6 @@ from typing import Any
 
 import grpc
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
-import riva.client
 import riva.client.proto.riva_asr_pb2 as rasr
 import riva.client.proto.riva_asr_pb2_grpc as rasr_srv
 import riva.client.proto.riva_audio_pb2 as raudio

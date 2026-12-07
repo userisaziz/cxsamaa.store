@@ -4,7 +4,6 @@ Provides centralized logging and status update functions that ensure
 the dashboard shows exactly what's happening during pipeline execution.
 """
 import logging
-from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 

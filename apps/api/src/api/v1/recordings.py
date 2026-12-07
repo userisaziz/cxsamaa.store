@@ -28,7 +28,6 @@ from src.services.recording import (
     get_recording,
     get_recording_status,
     get_recording_summary,
-    get_recording_transcript,
     get_enriched_transcript,
     correct_speaker_role,
     get_speaker_roles_summary,
@@ -435,7 +434,7 @@ async def retry_failed_stage(
     from sqlalchemy import select
     from src.models.recording import Recording, RecordingStatus
     from src.config import settings
-    from src.services.pipeline_state import STAGE_ORDER, mark_stage_complete_sync
+    from src.services.pipeline_state import STAGE_ORDER
     
     # Get recording
     stmt = select(Recording).where(Recording.id == recording_id)
