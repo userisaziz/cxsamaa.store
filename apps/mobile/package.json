@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "NODE_PATH=./node_modules jest"
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",

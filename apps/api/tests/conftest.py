@@ -125,10 +125,27 @@ def _db_reachable() -> bool:
     return _DB_REACHABLE
 
 
+def _redis_reachable() -> bool:
+    try:
+        import redis
+
+        from src.config import settings
+
+        redis.from_url(settings.redis_url, socket_connect_timeout=2).ping()
+        return True
+    except Exception:
+        return False
+
+
 def pytest_collection_modifyitems(config, items):
-    """Skip ``requires_db`` tests when Postgres is not reachable (CI runs it)."""
-    needs_db = [i for i in items if i.get_closest_marker("requires_db")]
-    if needs_db and not _db_reachable():
-        skip = pytest.mark.skip(reason="Postgres not reachable at DATABASE_URL_SYNC")
-        for item in needs_db:
-            item.add_marker(skip)
+    """Skip ``requires_db``/``requires_redis`` tests when the service is not
+    reachable. CI provides both, so there they always run."""
+    checks = {
+        "requires_db": (_db_reachable, "Postgres not reachable at DATABASE_URL_SYNC"),
+        "requires_redis": (_redis_reachable, "Redis not reachable at REDIS_URL"),
+    }
+    for marker, (reachable, reason) in checks.items():
+        marked = [i for i in items if i.get_closest_marker(marker)]
+        if marked and not reachable():
+            for item in marked:
+                item.add_marker(pytest.mark.skip(reason=reason))

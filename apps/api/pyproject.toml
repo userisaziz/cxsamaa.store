@@ -73,6 +73,7 @@ pythonpath = ["."]
 addopts = "-p no:cacheprovider"
 markers = [
     "requires_db: needs a reachable Postgres at DATABASE_URL_SYNC (skipped otherwise)",
+    "requires_redis: needs a reachable Redis at REDIS_URL (skipped otherwise)",
 ]
 
 [tool.coverage.run]

@@ -238,6 +238,7 @@ class TestDatabaseConnectivity:
             engine.dispose()
 
 
+@pytest.mark.requires_redis
 class TestRedisConnectivity:
     """Test Redis connection for Celery."""
     
