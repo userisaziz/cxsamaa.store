@@ -28,7 +28,6 @@ import PrivacyPolicy from '@/pages/legal/PrivacyPolicy';
 import TermsOfService from '@/pages/legal/TermsOfService';
 import CookiePolicy from '@/pages/legal/CookiePolicy';
 
-// Industry pages
 import RoleDetail from '@/pages/roles/RoleDetail';
 import IntelligenceCapabilitiesSection from './sections/IntelligenceCapabilitiesSection';
 import OrganizationModelSection from './sections/OrganizationModelSection';
@@ -67,14 +66,11 @@ function HomePage() {
       <AudioCollectionSection />
       <WhatSamaaSolvesSection />
       <RolesFeaturesSection />
-      {/* <ProductOverviewSection /> */}
       <SystemArchitectureSection />
       <CoreCapabilitiesSection />
-      {/* <AIIntelligenceSection /> */}
       <IntelligenceCapabilitiesSection />
       <WhyNowSection />
       <OrganizationModelSection />
-      {/* <RolesAccessSection /> */}
       <SecurityPrivacySection />
       <ScalabilitySection />
       <TechnicalRoadmapSection />
@@ -106,8 +102,6 @@ function App() {
         <Route path="/features" element={<Features />} />
         <Route path="/roles/:slug" element={<RoleDetail />} />
 
-        {/* <Route path="/industries" element={<IndustriesOverview />} />
-        <Route path="/industries/:slug" element={<IndustryDetail />} /> */}
         <Route path="/company/about" element={<About />} />
         <Route path="/legal/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/legal/terms-of-service" element={<TermsOfService />} />
