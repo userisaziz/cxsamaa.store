@@ -128,7 +128,7 @@ def _update_daily_metrics_sync(recording_id: str):
 
 def _upsert_daily_metrics(session, entity_id, entity_type: str, date_val):
     """Insert or update daily metrics for an entity."""
-    from sqlalchemy import func, cast, Date
+    from sqlalchemy import cast, Date
 
     # Get recordings for this entity ON THE TARGET DATE
     if entity_type == "SALESPERSON":

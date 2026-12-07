@@ -52,9 +52,11 @@ def _wav_bytes(samples: np.ndarray) -> bytes:
     return buffer.getvalue()
 
 
-def speaker_embedding(pcm: np.ndarray, spans: list[tuple[float, float]]):
+def speaker_embedding(
+    pcm: np.ndarray, spans: list[tuple[float, float]], engine: str = "resemblyzer"
+):
     """Embedding of a speaker's turn audio, or None if there is too little."""
-    from src.ai.voiceprint import extract_embedding_resemblyzer
+    from src.ai.speaker_embedding import embed_wav_bytes
 
     pieces, total = [], 0.0
     for start, end in spans:
@@ -65,7 +67,7 @@ def speaker_embedding(pcm: np.ndarray, spans: list[tuple[float, float]]):
             break
     if total < MIN_SPAN:
         return None
-    return extract_embedding_resemblyzer(_wav_bytes(np.concatenate(pieces)))
+    return embed_wav_bytes(_wav_bytes(np.concatenate(pieces)), engine)
 
 
 def choose_salespeople(
@@ -89,9 +91,13 @@ def choose_salespeople(
     return set(matches)
 
 
-def roles_from_scores(scores: dict[str, float], speakers: list[str]) -> dict[str, dict]:
+def roles_from_scores(
+    scores: dict[str, float],
+    speakers: list[str],
+    threshold: float = DEFAULT_THRESHOLD,
+) -> dict[str, dict]:
     """Role results in the shape the role stage stores, or an empty dict if unclear."""
-    winners = choose_salespeople(scores)
+    winners = choose_salespeople(scores, threshold)
     if not winners:
         return {}
     out = {}
@@ -105,7 +111,7 @@ def roles_from_scores(scores: dict[str, float], speakers: list[str]) -> dict[str
     return out
 
 
-def enrolled_voiceprints(salesperson_id: uuid.UUID) -> list[np.ndarray]:
+def enrolled_voiceprints(salesperson_id: uuid.UUID) -> list[tuple[str, np.ndarray]]:
     from sqlalchemy import select
 
     from src.models.transcript import SpeakerVoiceprint
@@ -123,7 +129,7 @@ def enrolled_voiceprints(salesperson_id: uuid.UUID) -> list[np.ndarray]:
             .all()
         )
     return [
-        np.frombuffer(r.voiceprint_bytes, dtype=np.float32)
+        (r.engine or "resemblyzer", np.frombuffer(r.voiceprint_bytes, dtype=np.float32))
         for r in rows
         if r.voiceprint_bytes
     ]
@@ -158,13 +164,28 @@ def voiceprint_roles(recording_id: str, turns: list[dict]) -> dict[str, dict]:
     )
     scores: dict[str, float] = {}
     for label, label_spans in spans.items():
-        vec = speaker_embedding(pcm, label_spans)
-        if vec is not None:
-            scores[label] = max(cosine(np.asarray(vec), p) for p in prints)
+        best = None
+        # Each enrolled voiceprint is compared in the engine that made it.
+        for engine in {e for e, _ in prints}:
+            vec = speaker_embedding(pcm, label_spans, engine)
+            if vec is None:
+                continue
+            for e, p in prints:
+                if e == engine and p.shape == np.asarray(vec).shape:
+                    s = cosine(np.asarray(vec), p)
+                    best = s if best is None else max(best, s)
+        if best is not None:
+            scores[label] = best
     logger.info(
         "[%s] Voiceprint scores per speaker: %s",
         recording_id,
         {k: round(v, 2) for k, v in scores.items()},
     )
     speakers = sorted({t["speaker"] for t in turns})
-    return roles_from_scores(scores, speakers)
+    try:
+        from src.services.pipeline_settings import get_run_settings_sync
+
+        threshold = get_run_settings_sync(recording_id).voiceprint_match_threshold
+    except Exception:  # noqa: BLE001
+        threshold = DEFAULT_THRESHOLD
+    return roles_from_scores(scores, speakers, threshold)

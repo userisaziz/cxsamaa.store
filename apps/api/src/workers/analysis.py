@@ -3,7 +3,6 @@ import logging
 import uuid
 
 from src.ai.analyzer import analyze_conversation as analyze_conversation_ai
-from src.ai.analyzer import MIN_CONFIDENCE_THRESHOLD
 from src.workers.pipeline_control import PipelineHalted
 from src.config import settings
 from src.models.conversation import Conversation, ConversationAnalysis

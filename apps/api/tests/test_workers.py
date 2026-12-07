@@ -10,8 +10,7 @@ Architecture summary:
   [pipeline.py]              [pipeline_worker.py]      [pipeline.py]     [workers/*.py]
 """
 import inspect
-import uuid
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -56,7 +55,7 @@ class TestCeleryTransportLayer:
         """execute_stage should call pipeline.run_stage() -- not duplicate logic."""
         from src.workers.pipeline_worker import execute_stage
 
-        with patch("src.workers.pipeline_worker.run_stage") as mock_run:
+        with patch("src.workers.pipeline.run_stage") as mock_run:
             # bind=True: Celery injects self automatically when called directly
             execute_stage("rec-1", "v1", 0, False)
 

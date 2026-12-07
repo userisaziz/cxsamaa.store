@@ -60,6 +60,18 @@ class PipelineSettings(BaseModel):
     diarization_provider: str = "none"
     voiceprint_provider: str = "pyannote_embedding"
     segmentation_signal_provider: str = "none"
+    # Names of catalog models, used when the matching provider is a catalog one.
+    # The catalog is managed in the admin app, so a new model needs no code change.
+    vad_model: str = Field(default="", max_length=80)
+    diarization_model: str = Field(default="", max_length=80)
+    voiceprint_model: str = Field(default="", max_length=80)
+    # Voiceprint scores depend on the embedding model, so these are settings, not
+    # constants. The defaults were measured on Resemblyzer; check them when you
+    # switch to another model.
+    voiceprint_match_threshold: float = Field(default=0.60, ge=0.2, le=0.99)
+    voiceprint_min_consistency: float = Field(default=0.85, ge=0.3, le=0.99)
+    # Optional for the text segmentation signal; empty uses the built-in default.
+    segmentation_text_model: str = Field(default="", max_length=80)
     # Pause length that counts as the end of a conversation, for the audio signal.
     segmentation_min_pause_seconds: float = Field(default=20.0, ge=3.0, le=300.0)
     # Meaning-similarity below which a gap counts as a topic change (text signal).
@@ -101,6 +113,15 @@ class PipelineSettings(BaseModel):
                     f"stt_model must be one of {list(WHISPER_SIZES)} for "
                     f"{self.stt_provider}"
                 )
+        for provider, model, label in (
+            (self.vad_provider, self.vad_model, "vad_model"),
+            (self.diarization_provider, self.diarization_model, "diarization_model"),
+            (self.voiceprint_provider, self.voiceprint_model, "voiceprint_model"),
+        ):
+            if provider.startswith("catalog_") and not model.strip():
+                raise ValueError(
+                    f"{label} is required for the catalog provider {provider}"
+                )
         if self.llm_provider == "openai_compatible_open_weights":
             if not self.llm_base_url.startswith(("http://", "https://")):
                 raise ValueError(
@@ -109,3 +130,21 @@ class PipelineSettings(BaseModel):
             if not self.llm_model.strip():
                 raise ValueError("llm_model is required for the open-weight LLM")
         return self
+
+    def catalog_models_in_use(self) -> dict[str, str]:
+        """Catalog model names this version uses, mapped to the kind each must be."""
+        used: dict[str, str] = {}
+        if self.stt_provider == "local_model" and self.stt_model:
+            used[self.stt_model] = "stt"
+        if self.diarization_provider == "catalog_diarizer" and self.diarization_model:
+            used[self.diarization_model] = "diarizer"
+        if self.vad_provider == "catalog_vad" and self.vad_model:
+            used[self.vad_model] = "vad"
+        if self.voiceprint_provider == "catalog_embedding" and self.voiceprint_model:
+            used[self.voiceprint_model] = "voiceprint"
+        if (
+            self.segmentation_signal_provider == "sentence_transformers_multilingual"
+            and self.segmentation_text_model
+        ):
+            used[self.segmentation_text_model] = "text-embedding"
+        return used

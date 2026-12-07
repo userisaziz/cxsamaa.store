@@ -25,7 +25,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Upload, CheckCircle, XCircle, Loader2, FileAudio, Clock, Mic, Inbox, Activity, Zap, Trash2 } from "lucide-react";
 import { PipelineStepper } from "@/components/pipeline-stepper";
 import { PipelineActionButtons } from "@/components/pipeline-action-buttons";
-import type { Recording } from "@samaa/shared";
+import type { Recording, RecordingStatus } from "@samaa/shared";
 
 interface UploadItem {
   id: string; // Unique ID for state updates
@@ -58,6 +58,28 @@ function formatRecordedTime(iso: string | null): string {
   } catch {
     return "";
   }
+}
+
+let uploadCounter = 0;
+
+/** Unique id for an upload row (called from event handlers, not render). */
+function newUploadId(fileName: string): string {
+  uploadCounter += 1;
+  return `upload-${Date.now()}-${uploadCounter}-${fileName}`;
+}
+
+function isValidAudioFile(file: File): boolean {
+  const validTypes = [
+    "audio/wav",
+    "audio/mpeg",
+    "audio/mp3",
+    "audio/mp4",
+    "audio/x-m4a",
+    "audio/m4a",
+  ];
+  const validExtensions = [".wav", ".mp3", ".m4a"];
+  const ext = file.name.toLowerCase().slice(file.name.lastIndexOf("."));
+  return validTypes.includes(file.type) || validExtensions.includes(ext);
 }
 
 export default function OperationsPage() {
@@ -144,16 +166,6 @@ export default function OperationsPage() {
     refetchInterval: 3000, // Poll every 3 seconds for real-time updates
   });
 
-  // Reset cascading selectors
-  useEffect(() => {
-    setSelectedStoreId("");
-    setSelectedSalespersonId("");
-  }, [selectedBrandId]);
-
-  useEffect(() => {
-    setSelectedSalespersonId("");
-  }, [selectedStoreId]);
-
   const selectedSalesperson = salespeople.find(
     (s) => s.id === selectedSalespersonId
   );
@@ -184,19 +196,6 @@ export default function OperationsPage() {
     }
   };
 
-  function isValidAudioFile(file: File): boolean {
-    const validTypes = [
-      "audio/wav",
-      "audio/mpeg",
-      "audio/mp3",
-      "audio/mp4",
-      "audio/x-m4a",
-      "audio/m4a",
-    ];
-    const validExtensions = [".wav", ".mp3", ".m4a"];
-    const ext = file.name.toLowerCase().slice(file.name.lastIndexOf("."));
-    return validTypes.includes(file.type) || validExtensions.includes(ext);
-  }
 
   const handleUpload = async () => {
     if (!selectedFile || !selectedSalespersonId || !selectedSalesperson) return;
@@ -204,7 +203,7 @@ export default function OperationsPage() {
     const recordedAt = `${recordedDate}T${recordedTime}:00`;
 
     const uploadItem: UploadItem = {
-      id: `upload-${Date.now()}-${selectedFile.name}`,
+      id: newUploadId(selectedFile.name),
       file: selectedFile,
       salespersonId: selectedSalespersonId,
       salespersonName: selectedSalesperson.name,
@@ -470,7 +469,13 @@ export default function OperationsPage() {
                 <Label>Brand</Label>
                 <Select
                   value={selectedBrandId}
-                  onValueChange={(v) => v && setSelectedBrandId(v)}
+                  onValueChange={(v) => {
+                    if (!v) return;
+                    // Reset the cascading selectors in the same event.
+                    setSelectedBrandId(v);
+                    setSelectedStoreId("");
+                    setSelectedSalespersonId("");
+                  }}
                   disabled={hierarchyLoading}
                   items={brands.map((b) => ({ label: b.name, value: b.id }))}
                 >
@@ -506,7 +511,11 @@ export default function OperationsPage() {
                 <Label>Store</Label>
                 <Select
                   value={selectedStoreId}
-                  onValueChange={(v) => v && setSelectedStoreId(v)}
+                  onValueChange={(v) => {
+                    if (!v) return;
+                    setSelectedStoreId(v);
+                    setSelectedSalespersonId("");
+                  }}
                   disabled={!selectedBrandId}
                   items={stores.map((s) => ({ label: s.name, value: s.id }))}
                 >
@@ -845,7 +854,7 @@ export default function OperationsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <StatusBadge status={rec.status as any} />
+                      <StatusBadge status={rec.status as RecordingStatus} />
                       <Button
                         variant="ghost"
                         size="sm"

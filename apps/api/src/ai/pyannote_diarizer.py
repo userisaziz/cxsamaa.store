@@ -4,7 +4,6 @@ import tempfile
 from pathlib import Path
 from typing import Any, Optional
 
-import numpy as np
 import torch
 from pyannote.audio import Inference, Pipeline
 
@@ -268,30 +267,3 @@ class PyannoteDiarizer:
         
         return merged
     
-    @staticmethod
-    def check_requirements() -> dict[str, bool]:
-        """Check if system meets pyannote requirements.
-        
-        Returns:
-            Dict of requirement name -> is_met
-        """
-        requirements = {
-            "pyannote_installed": True,
-            "torch_installed": True,
-            "huggingface_token": bool(settings.pyannote_hf_token),
-            "cuda_available": torch.cuda.is_available(),
-            "mps_available": torch.backends.mps.is_available(),
-            "gpu_available": torch.cuda.is_available() or torch.backends.mps.is_available(),
-        }
-        
-        try:
-            import pyannote.audio
-        except ImportError:
-            requirements["pyannote_installed"] = False
-        
-        try:
-            import torch
-        except ImportError:
-            requirements["torch_installed"] = False
-        
-        return requirements

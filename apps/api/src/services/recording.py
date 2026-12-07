@@ -8,7 +8,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from src.models.conversation import Conversation, ConversationAnalysis
+from src.config import settings
+from src.models.conversation import Conversation
 from src.services.audio_format import short_format
 from src.models.recording import Recording, RecordingStatus
 from src.models.transcript import TranscriptSegment, SpeakerRole, SpeakerRoleCorrection
@@ -30,10 +31,13 @@ async def list_recordings(
     salesperson_id: str | None = None,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
+    scope=None,
 ) -> dict:
     """List recordings with pagination and optional filters."""
-    query = select(Recording)
-    count_query = select(func.count(Recording.id))
+    from src.api.scope import filter_recordings
+
+    query = filter_recordings(select(Recording), scope)
+    count_query = filter_recordings(select(func.count(Recording.id)), scope)
 
     if status:
         query = query.where(Recording.status == RecordingStatus(status))
@@ -103,6 +107,16 @@ async def get_recording_status(db: AsyncSession, recording_id: str) -> Recording
     )
 
 
+ALLOWED_AUDIO_EXTENSIONS = frozenset(
+    {".mp3", ".m4a", ".mp4", ".aac", ".wav", ".ogg", ".opus", ".webm", ".flac", ".amr", ".3gp"}
+)
+UPLOAD_READ_CHUNK = 1024 * 1024
+
+
+class UploadTooLarge(ValueError):
+    """Raised when an upload exceeds ``settings.max_upload_mb``."""
+
+
 async def upload_recording(
     db: AsyncSession,
     file: UploadFile,
@@ -118,13 +132,28 @@ async def upload_recording(
     # Validate file
     if not file.filename or not file.content_type:
         raise ValueError("Invalid file upload")
-    
-    # Read file content
-    file_content = await file.read()
-    file_size = len(file_content)
-    
+    file_ext = Path(file.filename).suffix.lower()
+    if file_ext not in ALLOWED_AUDIO_EXTENSIONS:
+        raise ValueError(
+            f"Unsupported file type '{file_ext or 'none'}'. "
+            f"Allowed: {', '.join(sorted(ALLOWED_AUDIO_EXTENSIONS))}"
+        )
+
+    # Read in bounded chunks so an oversized upload is refused before it
+    # exhausts memory.
+    limit = settings.max_upload_mb * 1024 * 1024
+    parts: list[bytes] = []
+    file_size = 0
+    while chunk := await file.read(UPLOAD_READ_CHUNK):
+        file_size += len(chunk)
+        if file_size > limit:
+            raise UploadTooLarge(f"File is larger than {settings.max_upload_mb} MB")
+        parts.append(chunk)
+    file_content = b"".join(parts)
+    if file_size == 0:
+        raise ValueError("Uploaded file is empty")
+
     # Generate unique filename with brand-store-salesperson hierarchy
-    file_ext = Path(file.filename).suffix
     sp_uuid = uuid.UUID(salesperson_id)
     sp_short = str(sp_uuid)[:8]
     today = datetime.now().strftime("%Y%m%d")
@@ -168,7 +197,6 @@ async def upload_recording(
     
     # Start processing pipeline only in full mode (dev/local).
     # cloud-only mode: pipeline is triggered manually from local machine.
-    from src.config import settings
     if settings.pipeline_mode == "full":
         from src.workers.pipeline import enqueue_first_stage
         enqueue_first_stage(str(recording.id), settings.pipeline_version)
@@ -205,44 +233,6 @@ async def reprocess_recording(db: AsyncSession, recording: Recording) -> Recordi
     return recording
 
 
-async def create_recording(
-    db: AsyncSession,
-    salesperson_id: str,
-    file_url: str,
-    file_size: int,
-    duration_seconds: int | None,
-    format: str,
-    recorded_at: datetime | None = None,
-) -> Recording:
-    recording = Recording(
-        salesperson_id=uuid.UUID(salesperson_id),
-        file_url=file_url,
-        file_size=file_size,
-        duration_seconds=duration_seconds,
-        format=format,
-        status=RecordingStatus.UPLOADED,
-        recorded_at=recorded_at,
-    )
-    db.add(recording)
-    await db.flush()
-    await db.refresh(recording)
-    return recording
-
-
-async def update_recording_status(
-    db: AsyncSession, recording_id: str, status: RecordingStatus, error_message: str | None = None
-) -> Recording | None:
-    recording = await get_recording(db, recording_id)
-    if not recording:
-        return None
-    recording.status = status
-    if error_message:
-        recording.error_message = error_message
-    await db.flush()
-    await db.refresh(recording)
-    return recording
-
-
 async def get_transcript(db: AsyncSession, recording_id: str) -> list[TranscriptSegment]:
     result = await db.execute(
         select(TranscriptSegment)
@@ -250,14 +240,6 @@ async def get_transcript(db: AsyncSession, recording_id: str) -> list[Transcript
         .order_by(TranscriptSegment.start_time)
     )
     return list(result.scalars().all())
-
-
-async def get_recording_transcript(db: AsyncSession, recording_id: str) -> list[TranscriptSegment] | None:
-    """Get transcript segments for a recording. Returns None if recording doesn't exist."""
-    recording = await get_recording(db, recording_id)
-    if not recording:
-        return None
-    return await get_transcript(db, recording_id)
 
 
 async def get_enriched_transcript(db: AsyncSession, recording_id: str) -> list[dict] | None:

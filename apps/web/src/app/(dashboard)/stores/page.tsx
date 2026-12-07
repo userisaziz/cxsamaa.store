@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryError } from "@/components/query-error";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { api } from "@/lib/api-client";
@@ -17,7 +18,7 @@ import {
 import { Store as StoreIcon, Inbox } from "lucide-react";
 
 export default function StoresPage() {
-  const { data: stores, isLoading } = useQuery({
+  const { data: stores, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["stores"],
     queryFn: () => api.get<Store[]>("/stores"),
   });
@@ -38,7 +39,9 @@ export default function StoresPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {isError ? (
+            <QueryError error={error} onRetry={() => refetch()} what="stores" />
+          ) : isLoading ? (
             <div className="space-y-3 py-4">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-4 px-2">

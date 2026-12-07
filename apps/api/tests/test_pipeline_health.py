@@ -9,7 +9,6 @@ Usage:
 import pytest
 from unittest.mock import MagicMock, patch
 import uuid
-from datetime import datetime
 
 # Skip if critical dependencies missing
 pytest.importorskip("celery", reason="Celery not installed")
@@ -17,7 +16,6 @@ pytest.importorskip("celery", reason="Celery not installed")
 from src.models.recording import Recording, RecordingStatus
 from src.workers.pipeline import STAGES, run_stage, get_active_stages
 from src.services.pipeline_progress import (
-    update_pipeline_progress,
     log_stage_start,
     log_stage_complete,
     log_stage_error,
@@ -104,8 +102,10 @@ class TestPipelineProgressTracking:
         mock_update.assert_called_once()
         call_args = mock_update.call_args
         assert call_args[0][0] == "test-id"
-        # update_pipeline_progress prepends "Processing stage X/Y: name — " before the message
-        assert "Starting stage 2/9: stt" in call_args[0][2]
+        # Progress is not an error: the status moves on, error_message is untouched.
+        from src.models.recording import RecordingStatus
+        assert call_args[0][1] == RecordingStatus.TRANSCRIBING
+        assert call_args[0][2] is None
     
     @patch('src.workers.preprocessing._update_recording_status_sync')
     def test_log_stage_complete_updates_db(self, mock_update):
@@ -114,7 +114,10 @@ class TestPipelineProgressTracking:
         
         mock_update.assert_called_once()
         call_args = mock_update.call_args
-        assert "Completed stage 2/9" in call_args[0][2]
+        from src.models.recording import RecordingStatus
+        # A finished stage is not a finished pipeline.
+        assert call_args[0][1] != RecordingStatus.COMPLETED
+        assert call_args[0][2] is None
     
     @patch('src.workers.preprocessing._update_recording_status_sync')
     def test_log_stage_error_updates_db(self, mock_update):
@@ -197,6 +200,7 @@ class TestCeleryWorkerConfiguration:
         assert pipeline_retry is not None
 
 
+@pytest.mark.requires_db
 class TestDatabaseConnectivity:
     """Test database connection is working."""
     
@@ -234,6 +238,7 @@ class TestDatabaseConnectivity:
             engine.dispose()
 
 
+@pytest.mark.requires_redis
 class TestRedisConnectivity:
     """Test Redis connection for Celery."""
     
@@ -278,6 +283,7 @@ class TestRecordingStatusEnum:
             assert isinstance(status.value, str)
 
 
+@pytest.mark.usefixtures("pipeline_no_db")
 class TestStageExecution:
     """Test stage execution logic (mocked)."""
     
@@ -291,7 +297,6 @@ class TestStageExecution:
 
         try:
             with patch('src.services.pipeline_state.is_stage_completed_sync', return_value=False), \
-                 patch('src.workers.pipeline._get_recording_sync', return_value=None), \
                  patch('src.workers.pipeline._update_status'), \
                  patch('src.workers.pipeline.log_stage_start'), \
                  patch('src.workers.pipeline.log_stage_complete'), \
@@ -317,7 +322,6 @@ class TestStageExecution:
             with patch('src.services.pipeline_state.is_stage_completed_sync', return_value=False), \
                  patch('src.services.pipeline_state.mark_stage_failed_sync'), \
                  patch('src.services.pipeline_state.get_state_sync', return_value={"retry_count": {}}), \
-                 patch('src.workers.pipeline._get_recording_sync', return_value=None), \
                  patch('src.workers.pipeline._update_status'), \
                  patch('src.workers.pipeline.log_stage_start'), \
                  patch('src.workers.pipeline.log_stage_error') as mock_log_error:

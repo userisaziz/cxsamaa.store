@@ -14,13 +14,14 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use serde_json::{json, Value};
-use transcribe_cpp::{DiarizeOptions, Model, Role, RunOptions, TimestampKind};
+use transcribe_cpp::{DiarizeOptions, Model, Role, RunOptions, TimestampKind, VadOptions};
 
 struct Args {
     model: PathBuf,
     audio: PathBuf,
     language: Option<String>,
     timestamps: Option<String>,
+    vad: VadOptions,
 }
 
 fn parse_args() -> Result<Args, String> {
@@ -28,6 +29,7 @@ fn parse_args() -> Result<Args, String> {
     let mut audio = None;
     let mut language = None;
     let mut timestamps = None;
+    let mut vad = VadOptions::default();
     let mut it = std::env::args().skip(1);
     while let Some(flag) = it.next() {
         let value = it.next().ok_or(format!("{flag} needs a value"))?;
@@ -36,6 +38,10 @@ fn parse_args() -> Result<Args, String> {
             "--audio" => audio = Some(PathBuf::from(value)),
             "--language" => language = Some(value),
             "--timestamps" => timestamps = Some(value),
+            "--vad-threshold" => vad.threshold = value.parse().map_err(|_| "bad --vad-threshold")?,
+            "--vad-min-speech-ms" => vad.min_speech_ms = value.parse().map_err(|_| "bad --vad-min-speech-ms")?,
+            "--vad-min-silence-ms" => vad.min_silence_ms = value.parse().map_err(|_| "bad --vad-min-silence-ms")?,
+            "--vad-pad-ms" => vad.speech_pad_ms = value.parse().map_err(|_| "bad --vad-pad-ms")?,
             other => return Err(format!("unknown argument {other}")),
         }
     }
@@ -44,6 +50,7 @@ fn parse_args() -> Result<Args, String> {
         audio: audio.ok_or("--audio is required")?,
         language,
         timestamps,
+        vad,
     })
 }
 
@@ -72,6 +79,28 @@ fn run() -> Result<Value, String> {
     let load_start = Instant::now();
     let model = Model::load(&args.model).map_err(|e| format!("load model: {e}"))?;
     let load_ms = load_start.elapsed().as_secs_f64() * 1000.0;
+
+    // A voice-detection model (for example Silero) returns where speech is.
+    if model.roles().contains(Role::Vad) {
+        let mut session = model.vad_session().map_err(|e| e.to_string())?;
+        let run_start = Instant::now();
+        let result = session
+            .run(&pcm, &args.vad)
+            .map_err(|e| format!("vad: {e}"))?;
+        let run_ms = run_start.elapsed().as_secs_f64() * 1000.0;
+        let segments: Vec<Value> = result
+            .segments
+            .iter()
+            .map(|s| json!({ "start": s.start_sample as f64 / 16000.0, "end": s.end_sample as f64 / 16000.0 }))
+            .collect();
+        return Ok(json!({
+            "mode": "vad",
+            "model_arch": model.arch(),
+            "backend": model.backend(),
+            "segments": segments,
+            "timings": { "audio_seconds": audio_seconds, "load_ms": load_ms, "run_ms": run_ms },
+        }));
+    }
 
     // A diarizer model (for example Sortformer) returns who spoke when, not text.
     if model.roles().contains(Role::Diarize) {

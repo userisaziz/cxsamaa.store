@@ -4,6 +4,7 @@ import { RoundButton } from "../components/RoundButton";
 import { Waveform } from "../components/Waveform";
 import { ContinuousRecorder, type RecorderState } from "../lib/continuousRecorder";
 import { uploadRecording } from "../lib/recordingUpload";
+import { UploadQueue, deleteClip, fileQueueStore, persistClip, type PendingUpload } from "../lib/uploadQueue";
 import { colors, fonts, radius, space } from "../theme/tokens";
 
 interface Props {
@@ -25,9 +26,28 @@ const LABEL: Record<RecorderState, string> = {
   stopped: "Saved",
 };
 
-/** Records a conversation from start to stop, with pause and resume, and uploads it on stop. */
+let sharedQueue: UploadQueue | null = null;
+function queue(): UploadQueue {
+  sharedQueue ??= new UploadQueue(fileQueueStore());
+  return sharedQueue;
+}
+
+async function sendQueued(item: PendingUpload): Promise<void> {
+  await uploadRecording(item.uri, item.salespersonId, item.mimeType, new Date(item.recordedAt));
+  await deleteClip(item.uri);
+}
+
+/** How often queued recordings are retried while this screen is open. */
+const RETRY_INTERVAL_MS = 60_000;
+
+/**
+ * Records a conversation from start to stop, with pause and resume. On stop the
+ * clip is saved to a persistent queue first and then uploaded, so a failed
+ * upload never loses the recording and never blocks the next one.
+ */
 export function RecordScreen({ salespersonId, onOpenUploads }: Props) {
   const recorder = useRef(new ContinuousRecorder());
+  const [pending, setPending] = useState(0);
   const [state, setState] = useState<RecorderState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -57,15 +77,55 @@ export function RecordScreen({ salespersonId, onOpenUploads }: Props) {
     }
   }
 
+  const drain = useCallback(async (force = false) => {
+    const result = await queue().drain(sendQueued, force);
+    setPending(result.remaining);
+    return result;
+  }, []);
+
+  // Retry anything left from earlier sessions, then keep retrying with backoff.
+  useEffect(() => {
+    drain().catch(() => undefined);
+    const id = setInterval(() => drain().catch(() => undefined), RETRY_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [drain]);
+
   const end = () =>
     run(async () => {
-      const startedAt = new Date(Date.now() - recorder.current.elapsedSeconds() * 1000);
+      const startedAt = recorder.current.startedAt();
       const clip = await recorder.current.stop();
-      setMessage("Uploading…");
-      await uploadRecording(clip.uri, salespersonId, clip.mimeType, startedAt);
-      setMessage("Uploaded. It is being processed.");
+      // Save first: from here on the recording survives any network failure.
+      const durable = await persistClip(clip.uri).catch(() => clip.uri);
+      const entry = await queue().add({
+        uri: durable,
+        salespersonId,
+        mimeType: clip.mimeType,
+        recordedAt: startedAt.toISOString(),
+      });
+      // The recorder is free for the next customer whatever the upload does.
       recorder.current.reset();
       setSeconds(0);
+      setMessage("Uploading…");
+      await drain(true);
+      // Judge by this clip, not the drain totals: an earlier backlog item may
+      // have failed while this one went through, or the reverse.
+      const waiting = await queue().contains(entry.id);
+      setMessage(
+        waiting
+          ? "Saved on this phone. It will upload automatically when the connection is back."
+          : "Uploaded. It is being processed.",
+      );
+    });
+
+  const retry = () =>
+    run(async () => {
+      setMessage("Retrying uploads…");
+      const result = await drain(true);
+      setMessage(
+        result.remaining === 0
+          ? "All recordings uploaded."
+          : `${result.remaining} recording(s) still waiting. They will retry automatically.`,
+      );
     });
 
   const idle = state === "idle" || state === "stopped";
@@ -94,6 +154,17 @@ export function RecordScreen({ salespersonId, onOpenUploads }: Props) {
       <Text style={styles.message} accessibilityRole={message ? "alert" : undefined}>
         {message ?? (idle ? "Start when the customer arrives. End uploads the recording." : " ")}
       </Text>
+
+      {pending > 0 && (
+        <Text
+          style={styles.pending}
+          accessibilityRole="button"
+          accessibilityLabel={`${pending} recordings waiting to upload. Tap to retry now.`}
+          onPress={busy ? undefined : retry}
+        >
+          {pending} waiting to upload · Tap to retry
+        </Text>
+      )}
     </View>
   );
 }
@@ -113,4 +184,5 @@ const styles = StyleSheet.create({
   status: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
   controls: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: space.sm },
   message: { fontFamily: fonts.body, fontSize: 14, color: colors.muted, textAlign: "center", minHeight: 20 },
+  pending: { fontFamily: fonts.body, fontSize: 14, color: colors.ink, textAlign: "center", textDecorationLine: "underline", paddingVertical: space.sm },
 });

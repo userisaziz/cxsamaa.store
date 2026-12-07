@@ -53,7 +53,16 @@ async def _authorize(db: AsyncSession, user: User, salesperson_id: uuid.UUID) ->
                 status.HTTP_403_FORBIDDEN, "Salesperson is outside your store"
             )
         return
-    if user.role in (UserRole.BRAND_ADMIN, UserRole.SUPER_ADMIN):
+    if user.role == UserRole.SUPER_ADMIN:
+        return
+    if user.role == UserRole.BRAND_ADMIN:
+        from src.api.scope import salesperson_brand
+
+        brand = await salesperson_brand(db, salesperson_id)
+        if brand is None or user.brand_id is None or brand != user.brand_id:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, "Salesperson is outside your brand"
+            )
         return
     raise HTTPException(status.HTTP_403_FORBIDDEN, "Role cannot manage enrollment")
 

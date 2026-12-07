@@ -40,7 +40,24 @@ FAMILIES: dict[str, list[str]] = {
     "canary": ["encoder*.onnx", "decoder*.onnx", "tokens.txt"],
     # transcribe.cpp models (Handy's format): one quantised .gguf file.
     "gguf": ["*.gguf"],
+    "gguf-diarizer": ["*.gguf"],
+    "gguf-vad": ["*.gguf"],
+    # A speaker-embedding model in ONNX form, for sherpa-onnx. Needs a file name.
+    "onnx-embedding": ["*.onnx"],
+    # A sentence-transformers repository.
+    "st-embedding": ["modules.json", "config.json"],
 }
+
+# Which pipeline step each family serves. Adding a model to a family that exists
+# needs no code; a new family needs a loader.
+KINDS: dict[str, tuple[str, ...]] = {
+    "stt": ("whisper", "transducer", "moonshine", "canary", "gguf"),
+    "diarizer": ("gguf-diarizer",),
+    "vad": ("gguf-vad",),
+    "voiceprint": ("onnx-embedding",),
+    "text-embedding": ("st-embedding",),
+}
+FILE_RE = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,78}[a-z0-9]$")
 REPO_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 
@@ -49,15 +66,29 @@ class CatalogError(Exception):
     """A request that is not allowed; the message says why."""
 
 
-def validate_request(name: str, source_repo: str, family: str) -> None:
+def validate_request(
+    name: str,
+    source_repo: str,
+    family: str,
+    kind: str = "stt",
+    file: str | None = None,
+) -> None:
     if not NAME_RE.match(name):
         raise CatalogError(
             "Name: 3 to 80 lower-case letters, digits, dots, dashes or underscores"
         )
     if not REPO_RE.match(source_repo):
         raise CatalogError("Source must look like owner/repository, as on Hugging Face")
-    if family not in FAMILIES:
-        raise CatalogError(f"Family must be one of: {', '.join(FAMILIES)}")
+    if kind not in KINDS:
+        raise CatalogError(f"Kind must be one of: {', '.join(KINDS)}")
+    if family not in KINDS[kind]:
+        raise CatalogError(
+            f"For {kind}, the type must be one of: {', '.join(KINDS[kind])}"
+        )
+    if file and (not FILE_RE.match(file) or ".." in file):
+        raise CatalogError("The file name has characters that are not allowed")
+    if family == "onnx-embedding" and not file:
+        raise CatalogError("Name the .onnx file to use inside the repository")
 
 
 def missing_files(snapshot: Path, family: str) -> list[str]:
@@ -136,6 +167,54 @@ def verify_files(expected: dict[str, str], snapshot: Path) -> tuple[bool, list[s
     return checked > 0 and not mismatched, mismatched
 
 
+def download_patterns(
+    family: str, file: str | None, filenames: list[str]
+) -> list[str] | None:
+    """Which files of a repository to download for a family.
+
+    Repositories often hold many models or every quantisation, so only the files
+    the model needs are fetched. ``None`` means the whole repository.
+    """
+    if family in ("gguf", "gguf-diarizer", "gguf-vad"):
+        from src.ai.gguf_engine import pick_quant_file
+
+        chosen = file or pick_quant_file(filenames)
+        if chosen is None or chosen not in filenames:
+            raise RuntimeError("No matching .gguf file in this repository")
+        return [chosen, "*.json", "LICENSE*", "NOTICE*"]
+    if family == "onnx-embedding":
+        if file not in filenames:
+            raise RuntimeError(f"{file} is not in this repository")
+        return [str(file)]
+    if family == "st-embedding":
+        weights = (
+            "*.safetensors"
+            if any(f.endswith(".safetensors") for f in filenames)
+            else "*.bin"
+        )
+        return ["*.json", "*.txt", "1_Pooling/*", "*.model", "tokenizer*", weights]
+    return None
+
+
+def catalog_snapshot(name: str, kind: str) -> tuple[str, Path, str | None]:
+    """Family, files folder and file name of a ready catalog model of this kind."""
+    from src.services.pipeline_settings import _sync_session_factory
+
+    with _sync_session_factory()() as session:
+        row = session.execute(
+            select(SpeechModel).where(SpeechModel.name == name)
+        ).scalar_one_or_none()
+        if row is None or row.kind != kind:
+            raise LookupError(f"No {kind} model called '{name}' in the catalog")
+        if row.status != "ready":
+            raise RuntimeError(f"Model '{name}' is not ready ({row.status})")
+        family, repo, file = row.family, row.source_repo, row.file
+    snap = snapshot_path(repo)
+    if snap is None:
+        raise RuntimeError(f"{repo} is not downloaded")
+    return family, snap, file
+
+
 def run_download(model_id: uuid.UUID) -> None:
     """Download, verify and measure one catalog model. Runs in the worker.
 
@@ -153,19 +232,12 @@ def run_download(model_id: uuid.UUID) -> None:
         if row is None:
             return
         name, repo, family = row.name, row.source_repo, row.family
+        kind, file = row.kind, row.file
     try:
         info = HfApi().model_info(repo, files_metadata=True)
         revision = info.sha
         hashes = {s.rfilename: s.lfs.sha256 for s in info.siblings if s.lfs}
-        patterns = None
-        if family == "gguf":
-            # A repository holds every quantisation; download only the preferred one.
-            from src.ai.gguf_engine import pick_quant_file
-
-            chosen = pick_quant_file([s.rfilename for s in info.siblings])
-            if chosen is None:
-                raise RuntimeError("No .gguf file in this repository")
-            patterns = [chosen, "*.json", "LICENSE*", "NOTICE*"]
+        patterns = download_patterns(family, file, [x.rfilename for x in info.siblings])
         snapshot_download(repo_id=repo, revision=revision, allow_patterns=patterns)
         snap = snapshot_path(repo)
         missing = missing_files(snap, family) if snap else FAMILIES[family]
@@ -196,6 +268,8 @@ def run_download(model_id: uuid.UUID) -> None:
         _update(model_id, status="error", error=str(exc)[:300])
         return
 
+    if kind != "stt":
+        return  # speed and word errors only make sense for speech models
     try:
         from src.services.model_bench import measure
 
@@ -211,17 +285,26 @@ def run_download(model_id: uuid.UUID) -> None:
         _update(model_id, bench_note=f"Not measured: {str(exc)[:150]}")
 
 
-def add_model(name: str, source_repo: str, family: str) -> SpeechModel:
+def add_model(
+    name: str,
+    source_repo: str,
+    family: str,
+    kind: str = "stt",
+    file: str | None = None,
+) -> SpeechModel:
     """Create the catalog row and queue the download on the worker."""
     from src.services.pipeline_settings import _sync_session_factory
 
-    validate_request(name, source_repo, family)
+    validate_request(name, source_repo, family, kind, file)
     with _sync_session_factory()() as session:
-        if session.execute(
-            select(SpeechModel).where(
-                (SpeechModel.name == name) | (SpeechModel.source_repo == source_repo)
+        same = select(SpeechModel).where(
+            (SpeechModel.name == name)
+            | (
+                (SpeechModel.source_repo == source_repo)
+                & (SpeechModel.file.is_not_distinct_from(file))
             )
-        ).first():
+        )
+        if session.execute(same).first():
             raise CatalogError(
                 "A model with this name or source is already in the catalog"
             )
@@ -230,6 +313,8 @@ def add_model(name: str, source_repo: str, family: str) -> SpeechModel:
             name=name,
             source_repo=source_repo,
             family=family,
+            kind=kind,
+            file=file,
             status="downloading",
         )
         session.add(row)
@@ -240,6 +325,8 @@ def add_model(name: str, source_repo: str, family: str) -> SpeechModel:
             name=name,
             source_repo=source_repo,
             family=family,
+            kind=kind,
+            file=file,
             status="downloading",
         )
     try:
@@ -257,8 +344,8 @@ def add_model(name: str, source_repo: str, family: str) -> SpeechModel:
     return result
 
 
-def delete_model(model_id: uuid.UUID, active_name: str | None) -> None:
-    """Remove a model and its files. Refused while it is active or downloading."""
+def delete_model(model_id: uuid.UUID, active_names: set[str]) -> None:
+    """Remove a model and its files. Refused while it is in use or downloading."""
     from src.services.pipeline_settings import _sync_session_factory
 
     with _sync_session_factory()() as session:
@@ -269,14 +356,23 @@ def delete_model(model_id: uuid.UUID, active_name: str | None) -> None:
             raise CatalogError(
                 "This model is still downloading. Wait for it to finish."
             )
-        if active_name == row.name:
-            raise CatalogError(
-                "This is the active speech model. Select another model first."
+        if row.name in active_names:
+            raise CatalogError("This model is in use. Select another model first.")
+        others = session.execute(
+            select(SpeechModel).where(
+                SpeechModel.source_repo == row.source_repo, SpeechModel.id != row.id
             )
+        ).first()
         path = cache_dir(row.source_repo)
         if path.exists():
             import shutil
 
-            shutil.rmtree(path)
+            if others is None:
+                shutil.rmtree(path)
+            elif row.file:
+                # Other models share this repository: remove only this model's file.
+                snap = snapshot_path(row.source_repo)
+                if snap and (snap / row.file).exists():
+                    (snap / row.file).unlink()
         session.delete(row)
         session.commit()

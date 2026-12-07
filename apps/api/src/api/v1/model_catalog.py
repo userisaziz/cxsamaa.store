@@ -27,6 +27,10 @@ class SpeechModelIn(BaseModel):
     name: str = Field(min_length=3, max_length=80)
     source_repo: str = Field(min_length=3, max_length=200)
     family: str = Field(max_length=20)
+    # Which pipeline step the model is for. See speech_catalog.KINDS.
+    kind: str = Field(default="stt", max_length=20)
+    # One file inside a repository that holds several models.
+    file: str | None = Field(default=None, max_length=200)
 
 
 class SpeechModelOut(BaseModel):
@@ -37,12 +41,16 @@ class SpeechModelOut(BaseModel):
     status: str
     error: str | None
     size_bytes: int | None
+    kind: str = "stt"
+    file: str | None = None
     revision: str | None = None
     verified: bool = False
     bench_rtf: float | None = None
     bench_wer: float | None = None
     bench_note: str | None = None
-    families_supported: list[str] = list(speech_catalog.FAMILIES)
+    kinds_supported: dict[str, list[str]] = {
+        k: list(v) for k, v in speech_catalog.KINDS.items()
+    }
 
 
 class LlmEndpointIn(BaseModel):
@@ -74,6 +82,8 @@ def _speech_out(row: SpeechModel) -> SpeechModelOut:
         status=row.status,
         error=row.error,
         size_bytes=row.size_bytes,
+        kind=row.kind,
+        file=row.file,
         revision=row.revision,
         verified=bool(row.verified),
         bench_rtf=row.bench_rtf,
@@ -102,13 +112,15 @@ def _llm_out(row: LlmEndpoint) -> LlmEndpointOut:
 
 @router.get("/speech", response_model=list[SpeechModelOut])
 async def list_speech_models(
-    db: AsyncSession = Depends(get_db), _user: User = Depends(require_operator_up)
+    kind: str = "stt",
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_operator_up),
 ):
-    rows = (
-        (await db.execute(select(SpeechModel).order_by(SpeechModel.name)))
-        .scalars()
-        .all()
-    )
+    """Catalog models of one kind (default speech-to-text), or all kinds."""
+    query = select(SpeechModel).order_by(SpeechModel.name)
+    if kind != "all":
+        query = query.where(SpeechModel.kind == kind)
+    rows = (await db.execute(query)).scalars().all()
     return [_speech_out(r) for r in rows]
 
 
@@ -119,7 +131,12 @@ async def add_speech_model(
     """Start a download from a Hugging Face repository. Poll the list for status."""
     try:
         row = await run_in_threadpool(
-            speech_catalog.add_model, body.name, body.source_repo, body.family
+            speech_catalog.add_model,
+            body.name,
+            body.source_repo,
+            body.family,
+            body.kind,
+            body.file,
         )
     except speech_catalog.CatalogError as exc:
         raise HTTPException(
@@ -169,13 +186,9 @@ async def remove_speech_model(
     _user: User = Depends(require_super_admin),
 ):
     active = await get_active_settings(db)
-    active_name = (
-        active.settings.stt_model
-        if active.settings.stt_provider == "local_model"
-        else None
-    )
+    in_use = set(active.settings.catalog_models_in_use())
     try:
-        await run_in_threadpool(speech_catalog.delete_model, model_id, active_name)
+        await run_in_threadpool(speech_catalog.delete_model, model_id, in_use)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except speech_catalog.CatalogError as exc:

@@ -147,6 +147,7 @@ class TestDiarizationIntegration:
 # Tests: Pipeline Orchestration (run_stage)
 # ---------------------------------------------------------------------------
 
+@pytest.mark.usefixtures("pipeline_no_db")
 class TestPipelineOrchestration:
     def test_run_stage_calls_correct_function(self):
         """run_stage should invoke the stage function for the given index."""
@@ -157,7 +158,6 @@ class TestPipelineOrchestration:
 
         try:
             with patch("src.services.pipeline_state.is_stage_completed_sync", return_value=False), \
-                 patch("src.workers.pipeline._get_recording_sync", return_value=None), \
                  patch("src.workers.pipeline._update_status"), \
                  patch("src.workers.pipeline.log_stage_start"), \
                  patch("src.workers.pipeline.log_stage_complete"), \
@@ -169,7 +169,7 @@ class TestPipelineOrchestration:
                     run_stage(recording_id, "v1", stage_index=0)
 
                     mock_func.assert_called_once_with(recording_id)
-                    mock_enqueue.assert_called_once_with(recording_id, "v1", 1)
+                    mock_enqueue.assert_called_once_with(recording_id, "v1", 1, False)
         finally:
             STAGES[0] = original
 
@@ -198,7 +198,6 @@ class TestPipelineOrchestration:
 
         try:
             with patch("src.services.pipeline_state.is_stage_completed_sync", return_value=False), \
-                 patch("src.workers.pipeline._get_recording_sync", return_value=None), \
                  patch("src.workers.pipeline._update_status"), \
                  patch("src.workers.pipeline.log_stage_start"), \
                  patch("src.workers.pipeline.log_stage_complete"), \
@@ -271,6 +270,7 @@ class TestEndToEndAudioProcessing:
 # Tests: Error Handling & Retries
 # ---------------------------------------------------------------------------
 
+@pytest.mark.usefixtures("pipeline_no_db")
 class TestPipelineErrorHandling:
     def test_run_stage_handles_stage_failure(self):
         """run_stage should handle and log errors from stage functions."""
@@ -281,7 +281,6 @@ class TestPipelineErrorHandling:
 
         try:
             with patch("src.services.pipeline_state.is_stage_completed_sync", return_value=False), \
-                 patch("src.workers.pipeline._get_recording_sync", return_value=None), \
                  patch("src.workers.pipeline._update_status"), \
                  patch("src.workers.pipeline.log_stage_start"), \
                  patch("src.workers.pipeline.log_stage_error") as mock_error, \
@@ -299,11 +298,8 @@ class TestPipelineErrorHandling:
         """Pipeline handles diarization failure with fallback."""
         from src.ai.diarizer import diarize_audio
 
-        with patch("src.ai.diarizer._get_pyannote_diarizer") as mock_pyannote, \
-             patch("src.ai.diarizer.nvidia_client") as mock_nvidia:
-
+        with patch("src.ai.diarizer._get_pyannote_diarizer") as mock_pyannote:
             mock_pyannote.side_effect = Exception("Model load failed")
-            mock_nvidia.post_multipart.side_effect = Exception("API failed")
 
             with patch("src.ai.diarizer.settings") as mock_settings:
                 mock_settings.diarization_use_pyannote = True

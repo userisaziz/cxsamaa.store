@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy.orm.attributes import flag_modified
-from sqlalchemy import BigInteger, DateTime, Enum, Float, ForeignKey, Integer, String, Text, func, text
+from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Integer, String, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

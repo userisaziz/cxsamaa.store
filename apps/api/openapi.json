@@ -115,28 +115,51 @@
           "Model catalog"
         ],
         "summary": "List Speech Models",
+        "description": "Catalog models of one kind (default speech-to-text), or all kinds.",
         "operationId": "list_speech_models_api_v1_admin_models_speech_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "stt",
+              "title": "Kind"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/SpeechModelOut"
                   },
-                  "type": "array",
                   "title": "Response List Speech Models Api V1 Admin Models Speech Get"
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       },
       "post": {
         "tags": [
@@ -145,15 +168,20 @@
         "summary": "Add Speech Model",
         "description": "Start a download from a Hugging Face repository. Poll the list for status.",
         "operationId": "add_speech_model_api_v1_admin_models_speech_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SpeechModelIn"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "202": {
@@ -176,12 +204,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/admin/models/speech/{model_id}/recheck": {
@@ -6496,6 +6519,30 @@
             "title": "Segmentation Signal Provider",
             "default": "none"
           },
+          "vad_model": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Vad Model",
+            "default": ""
+          },
+          "diarization_model": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Diarization Model",
+            "default": ""
+          },
+          "voiceprint_model": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Voiceprint Model",
+            "default": ""
+          },
+          "segmentation_text_model": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Segmentation Text Model",
+            "default": ""
+          },
           "segmentation_min_pause_seconds": {
             "type": "number",
             "maximum": 300.0,
@@ -7889,6 +7936,24 @@
             "type": "string",
             "maxLength": 20,
             "title": "Family"
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Kind",
+            "default": "stt"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
           }
         },
         "type": "object",
@@ -7944,6 +8009,22 @@
             ],
             "title": "Size Bytes"
           },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "default": "stt"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
           "revision": {
             "anyOf": [
               {
@@ -7993,19 +8074,36 @@
             ],
             "title": "Bench Note"
           },
-          "families_supported": {
-            "items": {
-              "type": "string"
+          "kinds_supported": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             },
-            "type": "array",
-            "title": "Families Supported",
-            "default": [
-              "whisper",
-              "transducer",
-              "moonshine",
-              "canary",
-              "gguf"
-            ]
+            "type": "object",
+            "title": "Kinds Supported",
+            "default": {
+              "stt": [
+                "whisper",
+                "transducer",
+                "moonshine",
+                "canary",
+                "gguf"
+              ],
+              "diarizer": [
+                "gguf-diarizer"
+              ],
+              "vad": [
+                "gguf-vad"
+              ],
+              "voiceprint": [
+                "onnx-embedding"
+              ],
+              "text-embedding": [
+                "st-embedding"
+              ]
+            }
           }
         },
         "type": "object",

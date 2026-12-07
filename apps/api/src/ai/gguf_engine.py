@@ -54,7 +54,9 @@ def pick_quant_file(filenames: list[str]) -> str | None:
     return ggufs[0] if ggufs else None
 
 
-def find_gguf(snapshot: Path) -> Path:
+def find_gguf(snapshot: Path, file: str | None = None) -> Path:
+    if file and (snapshot / file).exists():
+        return snapshot / file
     files = sorted(snapshot.rglob("*.gguf"))
     if not files:
         raise EngineError("No .gguf file in the downloaded model")
@@ -120,10 +122,13 @@ def estimate_words(segments: list[dict]) -> list[dict]:
 
 
 def transcribe(
-    audio_bytes: bytes, snapshot: Path, language: Optional[str] = None
+    audio_bytes: bytes,
+    snapshot: Path,
+    language: Optional[str] = None,
+    file: str | None = None,
 ) -> dict[str, Any]:
     extra = ["--language", language] if language else []
-    out = _run(find_gguf(snapshot), audio_bytes, extra)
+    out = _run(find_gguf(snapshot, file), audio_bytes, extra)
     segments = [
         {"start": s["start"], "end": s["end"], "text": s["text"]}
         for s in out.get("segments", [])
@@ -148,17 +153,49 @@ def transcribe(
     return {"timing": timing, "segments": segments, "words": words}
 
 
-def diarize(audio_bytes: bytes, snapshot: Path) -> list[dict[str, Any]]:
+def diarize(
+    audio_bytes: bytes, snapshot: Path, file: str | None = None
+) -> list[dict[str, Any]]:
     """Speaker turns from a GGUF diarizer such as Sortformer.
 
-    Verified on a two-voice recording (it separated both voices in about 1 second),
-    but not connected to the pipeline: the pipeline's Sortformer provider uses the
-    ONNX build in ``diarization_sortformer``.
+    Used by the "catalog_diarizer" provider: any diarizer GGUF added to the catalog
+    works without a code change. Sortformer separated two voices in about 1 second.
     """
-    out = _run(find_gguf(snapshot), audio_bytes, [])
+    out = _run(find_gguf(snapshot, file), audio_bytes, [])
     if out.get("mode") != "diarize":
         raise EngineError("This model does not do diarization")
     return [
         {"start": t["start"], "end": t["end"], "speaker": f"SPEAKER_{t['speaker']}"}
         for t in out.get("turns", [])
+    ]
+
+
+def vad(
+    audio_bytes: bytes,
+    snapshot: Path,
+    file: str | None = None,
+    params: dict | None = None,
+) -> list[dict[str, float]]:
+    """Speech regions from a GGUF voice-detection model such as Silero.
+
+    ``params`` takes the same keys as the Silero path: threshold,
+    min_speech_duration_ms, min_silence_duration_ms and speech_pad_ms.
+    """
+    params = params or {}
+    flags = {
+        "threshold": "--vad-threshold",
+        "min_speech_duration_ms": "--vad-min-speech-ms",
+        "min_silence_duration_ms": "--vad-min-silence-ms",
+        "speech_pad_ms": "--vad-pad-ms",
+    }
+    extra: list[str] = []
+    for key, flag in flags.items():
+        if params.get(key) is not None:
+            extra += [flag, str(params[key])]
+    out = _run(find_gguf(snapshot, file), audio_bytes, extra)
+    if out.get("mode") != "vad":
+        raise EngineError("This model does not do voice detection")
+    return [
+        {"start": float(s["start"]), "end": float(s["end"])}
+        for s in out.get("segments", [])
     ]

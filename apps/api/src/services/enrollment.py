@@ -99,9 +99,13 @@ async def create_pending_voiceprint(
     from src.ai.voiceprint import engine_for_provider
     from src.services.pipeline_settings import get_active_settings
 
-    engine = engine_for_provider(
-        (await get_active_settings(db)).settings.voiceprint_provider
-    )
+    cfg = (await get_active_settings(db)).settings
+    if cfg.voiceprint_provider == "catalog_embedding":
+        from src.ai.speaker_embedding import engine_for
+
+        engine = engine_for(cfg.voiceprint_provider, cfg.voiceprint_model)
+    else:
+        engine = engine_for_provider(cfg.voiceprint_provider)
     row = SpeakerVoiceprint(
         id=uuid.uuid4(),
         salesperson_id=salesperson_id,
