@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.deps import require_salesperson_up
+from src.api.scope import constrain_filters, ensure_conversation, scope_for
 from src.config import settings
 from src.database import get_db
 from src.models.conversation import Conversation
@@ -34,12 +35,15 @@ async def list_conversations_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    scope = scope_for(_user)
+    _, _, salesperson_id = constrain_filters(scope, salesperson_id=salesperson_id)
     return await list_conversations(
         db,
         page=page,
         page_size=page_size,
         outcome=outcome,
         salesperson_id=salesperson_id,
+        scope=scope,
         date_from=date_from,
         date_to=date_to,
     )
@@ -51,6 +55,7 @@ async def get_conversation_detail(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_conversation(db, _user, conversation_id)
     conversation = await get_conversation(db, conversation_id)
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found")
@@ -63,6 +68,7 @@ async def get_conversation_analysis(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_conversation(db, _user, conversation_id)
     analysis = await get_analysis(db, conversation_id)
     if not analysis:
         raise HTTPException(status_code=404, detail="Analysis not found")
@@ -82,6 +88,7 @@ async def get_conversation_audio(
     serves the pre-built file directly. Otherwise falls back to
     on-the-fly ffmpeg extraction from the full recording.
     """
+    await ensure_conversation(db, _user, conversation_id)
     # Look up conversation with its recording
     result = await db.execute(
         select(Conversation, Recording)

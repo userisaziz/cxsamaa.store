@@ -207,16 +207,39 @@ class LlmTestOut(BaseModel):
     error: str | None = None
 
 
+def _saved_endpoint_key(base_url: str, model: str) -> str | None:
+    """The server-held key for an endpoint already saved in the catalog, else None.
+
+    A draft URL typed into the test form never receives a server secret: an
+    operator could otherwise point it at any host and capture the key.
+    """
+    from sqlalchemy import select
+
+    from src.models.model_catalog import LlmEndpoint
+    from src.services.llm_catalog import resolve_api_key
+    from src.services.pipeline_settings import _sync_session_factory
+
+    with _sync_session_factory()() as session:
+        saved = session.execute(
+            select(LlmEndpoint.id).where(
+                LlmEndpoint.base_url == base_url, LlmEndpoint.model == model
+            )
+        ).first()
+    if saved is None:
+        return None
+    return resolve_api_key(base_url, model) or None
+
+
 def _probe_llm(body: LlmTestIn, api_key: str | None = None) -> LlmTestOut:
+    """Probe an endpoint. ``api_key`` is sent as given; None sends no key."""
     from src.ai.llm_openai_compatible import LLMError, OpenAICompatibleLLM
-    from src.config import settings as env
 
     started = time.monotonic()
     try:
         client = OpenAICompatibleLLM(
             body.base_url,
             body.model,
-            api_key=env.llm_open_api_key if api_key is None else api_key,
+            api_key=api_key or "",
             timeout=float(body.timeout_seconds),
         )
         try:
@@ -252,5 +275,13 @@ async def test_llm_connection(
     body: LlmTestIn,
     _user: User = Depends(require_operator_up),
 ):
-    """Send a one-word prompt to a brain endpoint, using draft (unsaved) settings."""
-    return await asyncio.to_thread(_probe_llm, body)
+    """Send a one-word prompt to a brain endpoint, using draft (unsaved) settings.
+
+    The server's API key is attached only when this exact endpoint is already
+    saved in the catalog.
+    """
+
+    def run() -> LlmTestOut:
+        return _probe_llm(body, _saved_endpoint_key(body.base_url, body.model))
+
+    return await asyncio.to_thread(run)

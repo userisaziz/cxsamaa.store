@@ -30,7 +30,12 @@ from src.schemas.admin_runs import (
 from src.services.run_control import RunControlError, RunController, build_controller
 from src.storage.local import get_storage
 
-router = APIRouter(prefix="/admin/runs", tags=["Admin runs"])
+router = APIRouter(
+    prefix="/admin/runs",
+    tags=["Admin runs"],
+    # Auth runs before any other dependency (e.g. the run controller).
+    dependencies=[Depends(require_operator_up)],
+)
 
 PIPELINE_VERSION = "v1"
 
