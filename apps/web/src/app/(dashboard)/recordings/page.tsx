@@ -1,5 +1,6 @@
 "use client";
 
+import { QueryError } from "@/components/query-error";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
@@ -88,7 +89,7 @@ export default function RecordingsPage() {
     queryParams.set("date_to", dateTo);
   }
 
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["recordings", statusFilter, page, dateFrom, dateTo],
     queryFn: () =>
       api.get<{ items: Recording[]; total: number; page: number; total_pages: number }>(
@@ -192,6 +193,8 @@ export default function RecordingsPage() {
         <CardContent>
           {isLoading ? (
             <TableSkeleton rows={6} columns={5} />
+          ) : isError ? (
+            <QueryError error={error} onRetry={() => refetch()} what="recordings" />
           ) : recordings.length > 0 ? (
             <>
               <div className="overflow-x-auto -mx-4 sm:-mx-6 lg:mx-0">

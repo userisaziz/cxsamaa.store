@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,11 +24,14 @@ interface MobileSidebarProps {
 export function MobileSidebar({ children, breakpoint = "lg" }: MobileSidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [lastPath, setLastPath] = useState(pathname);
 
-  // Close drawer on navigation
-  useEffect(() => {
+  // Close the drawer on navigation. Adjusting state during render (instead of
+  // in an effect) avoids an extra render pass.
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   const hideClass = breakpoint === "md" ? "md:hidden" : breakpoint === "xl" ? "xl:hidden" : "lg:hidden";
 
