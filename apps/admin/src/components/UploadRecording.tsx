@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { errorText, getBaseUrl, getToken, api } from "../api/client";
+import { authedFetch, errorText, getBaseUrl, api } from "../api/client";
 import { useApi } from "../lib/useApi";
 import type { Salesperson } from "../lib/types";
 
@@ -31,9 +31,8 @@ export function UploadRecording({ onUploaded }: { onUploaded: (id: string) => vo
       form.append("file", file);
       form.append("salesperson_id", salesperson);
       if (recordedAt) form.append("recorded_at", recordedAt);
-      const res = await fetch(`${getBaseUrl()}/recordings/upload`, {
+      const res = await authedFetch(`${getBaseUrl()}/recordings/upload`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${getToken()}` },
         body: form,
       });
       if (!res.ok) {

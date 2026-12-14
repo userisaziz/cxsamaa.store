@@ -1,9 +1,8 @@
 """Tests for storage layer — local file storage."""
 import uuid
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
-import pytest
 
 
 # ---------------------------------------------------------------------------
@@ -14,7 +13,6 @@ class TestLocalStorage:
     def test_storage_initialization(self):
         """LocalStorage initializes with settings base directory."""
         from src.storage.local import LocalStorage
-        from pathlib import Path
         
         storage = LocalStorage()
         assert isinstance(storage.base_dir, Path)
@@ -23,7 +21,6 @@ class TestLocalStorage:
         """LocalStorage uploads files synchronously."""
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
             storage = LocalStorage()
@@ -37,7 +34,6 @@ class TestLocalStorage:
         """LocalStorage downloads files synchronously."""
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
             storage = LocalStorage()
@@ -55,7 +51,6 @@ class TestLocalStorage:
         """LocalStorage deletes files synchronously."""
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         from pathlib import Path
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()) as tmpdir:
@@ -78,7 +73,6 @@ class TestLocalStorage:
         from src.storage.local import LocalStorage
         import asyncio
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
             storage = LocalStorage()
@@ -93,7 +87,6 @@ class TestLocalStorage:
         import asyncio
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         async def run_test():
             with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
@@ -108,7 +101,6 @@ class TestLocalStorage:
         import asyncio
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         async def run_test():
             with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
@@ -136,7 +128,6 @@ class TestStorageIntegration:
         """Storage uses factory pattern for instantiation."""
         from src.storage.local import get_storage
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.storage_backend', 'local'):
             with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
@@ -146,7 +137,6 @@ class TestStorageIntegration:
     def test_storage_base_dir_is_pathlib(self):
         """Storage base directory uses pathlib.Path."""
         from src.storage.local import LocalStorage
-        from pathlib import Path
         import tempfile
         from unittest.mock import patch
         
@@ -164,7 +154,6 @@ class TestStorageEdgeCases:
         """Storage handles empty files."""
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
             storage = LocalStorage()
@@ -177,7 +166,6 @@ class TestStorageEdgeCases:
         """Storage handles large files."""
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
             storage = LocalStorage()
@@ -193,7 +181,6 @@ class TestStorageEdgeCases:
         """Storage handles UUID-style filenames."""
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
             storage = LocalStorage()
@@ -209,7 +196,6 @@ class TestStorageEdgeCases:
         """Storage handles unicode content."""
         from src.storage.local import LocalStorage
         import tempfile
-        from unittest.mock import patch
         
         with patch('src.storage.local.settings.local_upload_dir', tempfile.mkdtemp()):
             storage = LocalStorage()

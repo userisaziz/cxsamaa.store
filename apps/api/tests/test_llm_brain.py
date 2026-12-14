@@ -137,3 +137,32 @@ def test_a_silent_agent_times_out_and_the_next_request_restarts_it():
         assert silent._proc is None
     finally:
         silent.close()
+
+
+def test_probe_of_unsaved_endpoint_sends_no_server_key(monkeypatch):
+    """A draft URL must never receive the server's LLM key."""
+    from unittest.mock import patch
+
+    from src.api.v1 import pipeline_admin
+    from src.config import settings
+
+    monkeypatch.setattr(settings, "llm_open_api_key", "server-secret")
+    sent = {}
+
+    class FakeLLM:
+        def __init__(self, base_url, model, api_key="", timeout=60.0):
+            sent["key"] = api_key
+
+        def chat(self, *_a, **_k):
+            return "OK"
+
+        def close(self):
+            pass
+
+    with patch.object(pipeline_admin, "_saved_endpoint_key", return_value=None), patch(
+        "src.ai.llm_openai_compatible.OpenAICompatibleLLM", FakeLLM
+    ):
+        body = LlmTestIn(base_url="https://attacker.example/v1", model="m")
+        out = pipeline_admin._probe_llm(body, pipeline_admin._saved_endpoint_key(body.base_url, body.model))
+    assert out.ok
+    assert sent["key"] == ""

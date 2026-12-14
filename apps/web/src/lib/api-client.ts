@@ -15,7 +15,23 @@ function getAccessToken(): string | null {
   return localStorage.getItem("access_token");
 }
 
-async function refreshAccessToken(): Promise<string | null> {
+let refreshInFlight: Promise<string | null> | null = null;
+
+/**
+ * Refresh the access token. Concurrent 401s share one refresh request, so a
+ * burst of failing calls cannot race several refreshes (and, with rotating
+ * refresh tokens, log the user out).
+ */
+function refreshAccessToken(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = doRefresh().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+async function doRefresh(): Promise<string | null> {
   const refreshToken = localStorage.getItem("refresh_token");
   if (!refreshToken) return null;
 

@@ -163,7 +163,7 @@ export default function ConversationDetailPage() {
               Conversation Not Found
             </h2>
             <p className="text-sm text-steel mb-4">
-              The conversation you're looking for doesn't exist or has been removed.
+              The conversation you&apos;re looking for doesn&apos;t exist or has been removed.
             </p>
             <Link href="/conversations">
               <Button variant="outline">

@@ -2,14 +2,12 @@
 import csv
 import io
 import uuid
-from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models.conversation import Conversation, ConversationAnalysis
 from src.models.recording import Recording
-from src.models.salesperson import Salesperson
 
 
 async def export_recordings_csv(

@@ -1,10 +1,9 @@
 """Tests for service layer — auth, analytics, recording services."""
 import asyncio
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from unittest.mock import MagicMock, AsyncMock, patch
 
-import pytest
 
 from src.services.auth import (
     authenticate_user,

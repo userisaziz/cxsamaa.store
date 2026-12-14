@@ -26,7 +26,9 @@ def average_embedding(vectors: list[np.ndarray]) -> np.ndarray:
 MIN_SAMPLE_CONSISTENCY = 0.85
 
 
-def consistency_check(vectors: list) -> tuple[bool, list[float]]:
+def consistency_check(
+    vectors: list, minimum: float = MIN_SAMPLE_CONSISTENCY
+) -> tuple[bool, list[float]]:
     """Whether every sample is close to the average voice, and each sample's score."""
     stack = np.asarray(vectors, dtype=np.float32)
     mean = stack.mean(axis=0)
@@ -35,14 +37,23 @@ def consistency_check(vectors: list) -> tuple[bool, list[float]]:
         float(np.dot(v, mean) / (np.linalg.norm(v) * norm)) if norm else 0.0
         for v in stack
     ]
-    return all(s >= MIN_SAMPLE_CONSISTENCY for s in scores), scores
+    return all(s >= minimum for s in scores), scores
+
+
+def _min_consistency() -> float:
+    try:
+        from src.services.pipeline_settings import get_active_snapshot_sync
+
+        return get_active_snapshot_sync()[1].voiceprint_min_consistency
+    except Exception:  # noqa: BLE001 - fall back to the default
+        return MIN_SAMPLE_CONSISTENCY
 
 
 def compute_enrollment_sync(voiceprint_id: str) -> str:
     """Download samples, extract embeddings, store the voiceprint. Returns status."""
     import uuid
 
-    from src.ai.voiceprint import extract_embedding
+    from src.ai.speaker_embedding import embed_wav_bytes
     from src.models.transcript import SpeakerVoiceprint
     from src.services.enrollment import sample_keys_of
     from src.services.pipeline_settings import _sync_session_factory
@@ -57,15 +68,16 @@ def compute_enrollment_sync(voiceprint_id: str) -> str:
             vectors = []
             for key in sample_keys_of(vp):
                 audio = storage.download_sync(key)
-                vec = extract_embedding(audio, engine=vp.engine)
+                vec = embed_wav_bytes(audio, vp.engine)
                 if vec is not None:
                     vectors.append(np.asarray(vec, dtype=np.float32))
             if not vectors:
                 raise RuntimeError("No usable embeddings from the samples")
-            consistent, scores = consistency_check(vectors)
+            minimum = _min_consistency()
+            consistent, scores = consistency_check(vectors, minimum)
             if not consistent:
                 odd = [
-                    i + 1 for i, s in enumerate(scores) if s < MIN_SAMPLE_CONSISTENCY
+                    i + 1 for i, s in enumerate(scores) if s < minimum
                 ]
                 raise RuntimeError(
                     "The samples do not sound like one person "

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { getToken, setToken } from "./api/client";
+import { SESSION_EXPIRED_EVENT, clearSession, getToken } from "./api/client";
 import { Sidebar, type Page } from "./components/Sidebar";
 import { Range, Topbar } from "./components/Topbar";
 import Analytics from "./pages/Analytics";
@@ -46,6 +46,14 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const scope = "All brands · All stores";
 
+  // An expired session (refresh failed) returns to sign-in instead of leaving
+  // every screen showing "HTTP 401".
+  useEffect(() => {
+    const onExpired = () => setSignedIn(false);
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
+
   useEffect(() => {
     const onHash = () => setPage(pageFromHash());
     window.addEventListener("hashchange", onHash);
@@ -70,7 +78,7 @@ export default function App() {
   }
 
   function signOut() {
-    setToken("");
+    clearSession();
     setSignedIn(false);
   }
 

@@ -42,7 +42,7 @@ def test_empty_segment_text_makes_no_words():
 
 
 def _stub(monkeypatch, out):
-    monkeypatch.setattr(engine, "find_gguf", lambda snap: Path("model.gguf"))
+    monkeypatch.setattr(engine, "find_gguf", lambda snap, file=None: Path("model.gguf"))
     monkeypatch.setattr(engine, "_run", lambda model, audio, extra: out)
 
 

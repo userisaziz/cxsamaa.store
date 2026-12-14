@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database import get_db
@@ -15,7 +15,6 @@ from src.services.auth import (
     create_access_token,
     create_refresh_token,
     decode_token,
-    get_user_by_id,
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])

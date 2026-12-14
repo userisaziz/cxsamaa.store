@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, errorText, setToken } from "../api/client";
+import { api, errorText, setSession } from "../api/client";
 
 export default function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const [email, setEmail] = useState("");
@@ -12,8 +12,8 @@ export default function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
     setBusy(true);
     setMessage("");
     try {
-      const out = await api<{ access_token: string }>("POST", "/auth/login", { email, password });
-      setToken(out.access_token);
+      const out = await api<{ access_token: string; refresh_token: string }>("POST", "/auth/login", { email, password });
+      setSession(out.access_token, out.refresh_token);
       onSignedIn();
     } catch (err) {
       setMessage(errorText(err));

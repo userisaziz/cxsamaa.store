@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends
 
 from src.api.deps import require_authenticated
+from src.api.scope import scope_for
 from src.database import get_db
 from src.models.user import User
 from src.schemas.hierarchy import HierarchyResponse
@@ -24,4 +25,4 @@ async def get_hierarchy(
     
     Single API call replaces 3 separate calls (brands, stores, salespeople).
     """
-    return await get_full_hierarchy(db)
+    return await get_full_hierarchy(db, scope_for(_user))

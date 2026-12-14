@@ -19,10 +19,14 @@ class SpeechModel(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
-    source_repo: Mapped[str] = mapped_column(String(200), unique=True, nullable=False)
-    # How to load the files: whisper, transducer, moonshine or canary.
-    # See services/speech_catalog.py for what each family needs.
+    source_repo: Mapped[str] = mapped_column(String(200), nullable=False)
+    # Which pipeline step uses the model: stt, diarizer, vad, voiceprint or
+    # text-embedding. See services/speech_catalog.py.
+    kind: Mapped[str] = mapped_column(String(20), nullable=False, default="stt")
+    # How to load the files, for example whisper or gguf. Each kind has its own.
     family: Mapped[str] = mapped_column(String(20), nullable=False)
+    # One file inside a repository that holds several models, when needed.
+    file: Mapped[str | None] = mapped_column(String(200), nullable=True)
     # downloading | ready | error
     status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="downloading"

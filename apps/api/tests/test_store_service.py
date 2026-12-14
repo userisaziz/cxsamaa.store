@@ -3,7 +3,6 @@ import asyncio
 import uuid
 from unittest.mock import MagicMock, AsyncMock
 
-import pytest
 
 
 # ---------------------------------------------------------------------------

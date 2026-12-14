@@ -29,6 +29,8 @@ def test_context_with_open_weights_returns_the_run_llm():
             "src.services.pipeline_settings.get_run_settings_sync", return_value=OPEN
         ),
         patch.object(llm_context, "_make_client", return_value=fake_client) as make,
+        # The key lookup reads the endpoint catalog from the database.
+        patch("src.services.llm_catalog.resolve_api_key", return_value=""),
     ):
         with llm_context.llm_run_context("rec-1"):
             assert llm_context.current_run_llm() is fake_client

@@ -1,5 +1,4 @@
 """Unit tests for word-level speaker attribution."""
-import pytest
 from src.ai.attribution import assign_speaker_to_word
 
 

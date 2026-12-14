@@ -2,10 +2,9 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.deps import require_salesperson_up
+from src.api.scope import constrain_filters, scope_for
 from src.database import get_db
 from src.models.user import User
-from src.schemas.conversation import ConversationAnalysisResponse, ConversationResponse
-from src.schemas.recording import RecordingResponse, TranscriptSegmentResponse
 from src.services.search import semantic_search
 
 router = APIRouter(prefix="/search", tags=["Search"])
@@ -24,6 +23,10 @@ async def search(
     _user: User = Depends(require_salesperson_up),
 ):
     """Semantic search across transcript segments using pgvector similarity."""
+    scope = scope_for(_user)
+    _, store_id, salesperson_id = constrain_filters(
+        scope, store_id=store_id, salesperson_id=salesperson_id
+    )
     results = await semantic_search(
         db,
         query=q,
@@ -33,6 +36,7 @@ async def search(
         salesperson_id=salesperson_id,
         outcome=outcome,
         limit=limit,
+        scope=scope,
     )
 
     # Serialize results

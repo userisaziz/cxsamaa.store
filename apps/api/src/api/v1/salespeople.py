@@ -6,6 +6,7 @@ from src.api.deps import (
     require_salesperson_up,
     require_store_manager_up,
 )
+from src.api.scope import ensure_salesperson, ensure_store, scope_for
 from src.database import get_db
 from src.models.user import User
 from src.schemas.salesperson import (
@@ -32,7 +33,16 @@ async def get_salespeople(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_store_manager_up),
 ):
-    return await list_salespeople(db, store_id=store_id)
+    if store_id:
+        await ensure_store(db, _user, store_id)
+    scope = scope_for(_user)
+    if scope.unrestricted:
+        return await list_salespeople(db, store_id=store_id)
+    from src.api.scope import salesperson_ids
+
+    allowed = set((await db.execute(salesperson_ids(scope))).scalars().all())
+    people = await list_salespeople(db, store_id=store_id)
+    return [sp for sp in people if sp.id in allowed]
 
 
 @router.post(
@@ -43,6 +53,7 @@ async def create_new_salesperson(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_store_manager_up),
 ):
+    await ensure_store(db, _user, data.store_id)
     return await create_salesperson(db, data)
 
 
@@ -52,6 +63,7 @@ async def get_salesperson_detail(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_store_manager_up),
 ):
+    await ensure_salesperson(db, _user, salesperson_id)
     salesperson = await get_salesperson(db, salesperson_id)
     if not salesperson:
         raise HTTPException(status_code=404, detail="Salesperson not found")
@@ -66,6 +78,7 @@ async def get_salesperson_performance_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_salesperson(db, _user, salesperson_id)
     performance = await get_salesperson_performance(db, salesperson_id)
     if not performance:
         raise HTTPException(status_code=404, detail="Salesperson not found")

@@ -13,6 +13,8 @@ interface AuthState {
   hydrate: () => void;
 }
 
+let sessionListenerAttached = false;
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
@@ -46,8 +48,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ user: null, isAuthenticated: false, isLoading: false });
     }
     
-    // Listen for session expired events
-    if (typeof window !== "undefined") {
+    // Listen for session expired events (once, however often hydrate runs)
+    if (typeof window !== "undefined" && !sessionListenerAttached) {
+      sessionListenerAttached = true;
       window.addEventListener("session-expired", (e) => {
         const customEvent = e as CustomEvent<string>;
         set({ user: null, isAuthenticated: false, isLoading: false });

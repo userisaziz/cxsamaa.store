@@ -18,7 +18,6 @@ from src.workers.pipeline_control import PipelineHalted, fail_and_halt
 from src.workers.preprocessing import (
     _get_recording_sync,
     _update_recording_status_sync,
-    _upload_audio_from_file_sync as _upload_audio_sync,
     load_manifest,
 )
 
@@ -56,7 +55,6 @@ def _transcribe_with_retry(
     Raises:
         Exception: If all retries fail
     """
-    last_error = None
 
     for attempt in range(max_retries + 1):
         try:
@@ -77,7 +75,6 @@ def _transcribe_with_retry(
             return result
 
         except Exception as exc:
-            last_error = exc
             error_msg = str(exc).lower()
 
             # Check if this is a timeout error (worth retrying)
@@ -582,7 +579,9 @@ def merge_transcription_results(chunk_results: list, recording_id: str):
 
     # Load manifest to get chunk offsets
     manifest = load_manifest(recording_id)
-    chunk_offsets = {c["index"]: c["start_ms"] / 1000.0 for c in manifest["chunks"]}
+    from src.workers.preprocessing import chunk_offsets_seconds
+
+    chunk_offsets = chunk_offsets_seconds(manifest)
 
     # Adjust timestamps by chunk offset and collect
     all_segments = []

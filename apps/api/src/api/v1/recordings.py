@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import FileResponse
 
+from src.services.recording import UploadTooLarge
+from src.api.scope import constrain_filters, ensure_recording, scope_for
 from src.api.deps import require_authenticated, require_brand_admin_up, require_operator_up, require_salesperson_up, require_uploader
 from src.database import get_db
 from src.models.user import User, UserRole
@@ -26,7 +28,6 @@ from src.services.recording import (
     get_recording,
     get_recording_status,
     get_recording_summary,
-    get_recording_transcript,
     get_enriched_transcript,
     correct_speaker_role,
     get_speaker_roles_summary,
@@ -61,6 +62,8 @@ async def list_recordings_endpoint(
         if not _user.salesperson_id:
             raise HTTPException(status_code=403, detail="No salesperson record linked to this account")
         salesperson_id = str(_user.salesperson_id)
+    scope = scope_for(_user)
+    _, _, salesperson_id = constrain_filters(scope, salesperson_id=salesperson_id)
 
     date_from_dt = None
     date_to_dt = None
@@ -83,6 +86,7 @@ async def list_recordings_endpoint(
         salesperson_id=salesperson_id,
         date_from=date_from_dt,
         date_to=date_to_dt,
+        scope=scope,
     )
 
 
@@ -120,6 +124,8 @@ async def upload_recording_endpoint(
             recorded_at=recorded_at_dt,
         )
         return result
+    except UploadTooLarge as e:
+        raise HTTPException(status_code=413, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -212,6 +218,7 @@ async def start_pipeline_endpoint(
     - Resuming from failed stage
     - Force re-running entire pipeline (force_rerun=True)
     """
+    await ensure_recording(db, user, recording_id)
     from sqlalchemy import select
     from src.models.recording import Recording, RecordingStatus
     from src.config import settings
@@ -317,6 +324,19 @@ async def start_pipeline_endpoint(
     return recording
 
 
+def _active_stage_index(recording_id: str, stage_name: str) -> int:
+    """Position of ``stage_name`` in this run's active stage list."""
+    from src.workers.pipeline import get_active_stages
+
+    names = [path.rsplit("/", 1)[-1] for path, _, _ in get_active_stages(recording_id)]
+    if stage_name not in names:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Stage '{stage_name}' is not part of this run's pipeline",
+        )
+    return names.index(stage_name)
+
+
 @router.post("/{recording_id}/resume-pipeline", response_model=dict)
 async def resume_pipeline_from_stage(
     recording_id: str,
@@ -332,6 +352,7 @@ async def resume_pipeline_from_stage(
     Request body:
     - from_stage: Stage name to resume from (e.g., "stt", "diarization")
     """
+    await ensure_recording(db, user, recording_id)
     from sqlalchemy import select
     from src.models.recording import Recording, RecordingStatus
     from src.config import settings
@@ -369,8 +390,9 @@ async def resume_pipeline_from_stage(
     # The worker needs to see the updated status and pipeline_state
     await db.commit()
     
-    # Calculate stage index
-    stage_index = STAGE_ORDER.index(from_stage)
+    # Index into this run's active stages (diarization may be off), the same
+    # list the worker resolves against.
+    stage_index = _active_stage_index(recording_id, from_stage)
     
     # Start pipeline (dev: Celery, prod: Cloud Tasks)
     if settings.app_env == "development":
@@ -408,10 +430,11 @@ async def retry_failed_stage(
     - Pipeline got stuck and needs to be restarted from current stage
     - Worker crashed mid-stage and needs retry
     """
+    await ensure_recording(db, user, recording_id)
     from sqlalchemy import select
     from src.models.recording import Recording, RecordingStatus
     from src.config import settings
-    from src.services.pipeline_state import STAGE_ORDER, mark_stage_complete_sync
+    from src.services.pipeline_state import STAGE_ORDER
     
     # Get recording
     stmt = select(Recording).where(Recording.id == recording_id)
@@ -435,8 +458,9 @@ async def retry_failed_stage(
             detail=f"Cannot determine failed stage. pipeline_state: {pipeline_state}",
         )
     
-    # Calculate stage index
-    stage_index = STAGE_ORDER.index(retry_stage)
+    # Index into this run's active stages (diarization may be off), the same
+    # list the worker resolves against.
+    stage_index = _active_stage_index(recording_id, retry_stage)
     
     # Reset only the failed stage (not downstream)
     # We do this by clearing the stage from completed_stages if it's there
@@ -487,6 +511,7 @@ async def cancel_pipeline(
     Marks recording as FAILED with 'Cancelled by user' message.
     Stops further stage execution.
     """
+    await ensure_recording(db, user, recording_id)
     from sqlalchemy import select
     from src.models.recording import Recording, RecordingStatus
     from src.services.pipeline_state import update_state
@@ -541,6 +566,7 @@ async def delete_recording(
     
     This removes the recording from the database and deletes the file from R2/local storage.
     """
+    await ensure_recording(db, user, recording_id)
     from sqlalchemy import select
     from src.models.recording import Recording, RecordingStatus
     
@@ -590,6 +616,7 @@ async def reupload_recording(
     - file_key: Storage key in R2
     - recording_id: Same recording ID (reused)
     """
+    await ensure_recording(db, user, recording_id)
     from sqlalchemy import select
     from src.models.recording import Recording, RecordingStatus
     
@@ -646,6 +673,7 @@ async def get_pipeline_state_endpoint(
     - stage_timestamps: When each stage completed
     - retry_count: How many times each stage has been retried
     """
+    await ensure_recording(db, _user, recording_id)
     from src.services.pipeline_state import get_state
     
     try:
@@ -717,6 +745,7 @@ async def get_recording_chunks(
     _user: User = Depends(require_authenticated),
 ):
     """Chunk boundaries from preprocessing, for the admin chunk view."""
+    await ensure_recording(db, _user, recording_id)
     from src.services.recording_views import chunk_rows
 
     recording = await get_recording(db, recording_id)
@@ -737,6 +766,7 @@ async def get_recording_pipeline_detail(
     _user: User = Depends(require_authenticated),
 ):
     """VAD regions, chunks, speaker turns with roles, words and per-speaker totals."""
+    await ensure_recording(db, _user, recording_id)
     from src.services.pipeline_detail import build_pipeline_detail
 
     try:
@@ -757,6 +787,7 @@ async def get_recording_waveform(
     _user: User = Depends(require_authenticated),
 ):
     """Amplitude peaks of the original upload, for the waveform view. Computed on request."""
+    await ensure_recording(db, _user, recording_id)
     import asyncio
     import os
     import tempfile
@@ -800,6 +831,7 @@ async def stream_recording_audio(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_recording(db, _user, recording_id)
     recording = await get_recording(db, recording_id)
     if not recording:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -832,6 +864,7 @@ async def get_recording_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_recording(db, _user, recording_id)
     recording = await get_recording(db, recording_id)
     if not recording:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -844,6 +877,7 @@ async def get_recording_status_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_recording(db, _user, recording_id)
     status_result = await get_recording_status(db, recording_id)
     if not status_result:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -856,6 +890,7 @@ async def get_recording_transcript_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_recording(db, _user, recording_id)
     segments = await get_enriched_transcript(db, recording_id)
     if segments is None:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -874,6 +909,7 @@ async def correct_speaker_role_endpoint(
     Updates the speaker_roles record and all related conversation_turns
     with the corrected role. Sets classification_method to 'Manual'.
     """
+    await ensure_recording(db, _user, recording_id)
     try:
         updated = await correct_speaker_role(
             db,
@@ -901,6 +937,7 @@ async def get_speaker_roles_endpoint(
     Returns per-speaker role details, classification methods,
     and manual correction count.
     """
+    await ensure_recording(db, _user, recording_id)
     result = await get_speaker_roles_summary(db, recording_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -913,6 +950,7 @@ async def get_recording_conversations_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_recording(db, _user, recording_id)
     conversations = await get_recording_conversations(db, recording_id)
     if conversations is None:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -925,6 +963,7 @@ async def get_recording_summary_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_salesperson_up),
 ):
+    await ensure_recording(db, _user, recording_id)
     summary = await get_recording_summary(db, recording_id)
     if summary is None:
         raise HTTPException(status_code=404, detail="Recording not found")
@@ -937,6 +976,7 @@ async def reprocess_recording_endpoint(
     db: AsyncSession = Depends(get_db),
     _user: User = Depends(require_brand_admin_up),
 ):
+    await ensure_recording(db, _user, recording_id)
     recording = await get_recording(db, recording_id)
     if not recording:
         raise HTTPException(status_code=404, detail="Recording not found")

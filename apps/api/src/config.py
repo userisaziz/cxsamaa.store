@@ -1,4 +1,8 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_JWT_SECRET = "change-me-to-a-random-secret-in-production"
+MIN_JWT_SECRET_LENGTH = 32
 
 
 class Settings(BaseSettings):
@@ -18,12 +22,14 @@ class Settings(BaseSettings):
     upstash_redis_rest_token: str = ""  # Optional: Upstash REST API token
 
     # JWT
-    jwt_secret: str = "change-me-to-a-random-secret-in-production"
+    jwt_secret: str = DEFAULT_JWT_SECRET
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 1440  # 24 hours for sharing
     jwt_refresh_token_expire_days: int = 30
 
     # Storage
+    # Largest accepted audio upload. An 8-hour AAC recording at 64 kbps is ~230 MB.
+    max_upload_mb: int = 1024
     storage_backend: str = "local"  # "local" or "r2"
     local_upload_dir: str = "./uploads"
 
@@ -111,7 +117,7 @@ class Settings(BaseSettings):
 
     # App
     app_env: str = "development"
-    app_debug: bool = True
+    app_debug: bool = False  # True turns on SQL echo; set APP_DEBUG=true locally
     app_host: str = "0.0.0.0"
     app_port: int = 8000
 
@@ -131,6 +137,21 @@ class Settings(BaseSettings):
     def is_managed_database(self) -> bool:
         """Check if using managed database (Neon/Supabase) vs local Docker."""
         return "neon.tech" in self.database_url or "supabase.co" in self.database_url
+
+    @model_validator(mode="after")
+    def _refuse_weak_secrets_outside_development(self) -> "Settings":
+        """Never run a non-development environment on a guessable JWT secret.
+
+        Anyone who knows the default could mint a SUPER_ADMIN token.
+        """
+        if self.app_env.lower() in ("development", "dev", "local", "test"):
+            return self
+        if self.jwt_secret == DEFAULT_JWT_SECRET or len(self.jwt_secret) < MIN_JWT_SECRET_LENGTH:
+            raise ValueError(
+                f"JWT_SECRET must be set to a random value of at least "
+                f"{MIN_JWT_SECRET_LENGTH} characters when APP_ENV={self.app_env}"
+            )
+        return self
 
 
 settings = Settings()

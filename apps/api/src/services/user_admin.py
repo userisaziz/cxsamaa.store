@@ -14,11 +14,12 @@ from src.models.store import Store
 from src.models.user import User, UserRole
 from src.services.auth import hash_password
 
-# Who may create whom. Brand admins only manage their own brand.
+# Who may create whom. Brand admins only manage their own brand. OPERATOR is a
+# platform-wide role (pipeline control across every brand), so only a super
+# admin may create one.
 CREATABLE_ROLES = {
     UserRole.BRAND_ADMIN: {
         UserRole.STORE_MANAGER,
-        UserRole.OPERATOR,
         UserRole.SALESPERSON,
     },
     UserRole.SUPER_ADMIN: set(UserRole),

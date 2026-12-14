@@ -1,5 +1,4 @@
 """Tests for conversation analysis and scoring parsing logic."""
-import pytest
 
 from src.ai.analyzer import (
     _parse_analysis_response,

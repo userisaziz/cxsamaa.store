@@ -32,21 +32,19 @@ async def _get_recording_ids_for_scope(
     """Get recording IDs scoped to a brand, store, or salesperson."""
     query = select(Recording.id)
 
+    # Every filter is ANDed: a salesperson filter never widens a brand/store one.
     if salesperson_id:
-        # Direct salesperson scope
         query = query.where(Recording.salesperson_id == uuid.UUID(salesperson_id))
-    elif store_id:
-        sp_ids_q = select(Salesperson.id).where(
-            Salesperson.store_id == uuid.UUID(store_id)
-        )
-        query = query.where(Recording.salesperson_id.in_(sp_ids_q))
-    elif brand_id:
-        store_ids_q = select(Store.id).where(
-            Store.brand_id == uuid.UUID(brand_id)
-        )
-        sp_ids_q = select(Salesperson.id).where(
-            Salesperson.store_id.in_(store_ids_q)
-        )
+    if store_id or brand_id:
+        sp_ids_q = select(Salesperson.id)
+        if store_id:
+            sp_ids_q = sp_ids_q.where(Salesperson.store_id == uuid.UUID(store_id))
+        if brand_id:
+            sp_ids_q = sp_ids_q.where(
+                Salesperson.store_id.in_(
+                    select(Store.id).where(Store.brand_id == uuid.UUID(brand_id))
+                )
+            )
         query = query.where(Recording.salesperson_id.in_(sp_ids_q))
 
     result = await db.execute(query)
@@ -374,15 +372,12 @@ async def get_salespeople_comparison(
     """Get per-salesperson performance comparison."""
     sp_query = select(Salesperson)
     if store_id:
+        sp_query = sp_query.where(Salesperson.store_id == uuid.UUID(store_id))
+    if brand_id:
         sp_query = sp_query.where(
-            Salesperson.store_id == uuid.UUID(store_id)
-        )
-    elif brand_id:
-        store_ids_q = select(Store.id).where(
-            Store.brand_id == uuid.UUID(brand_id)
-        )
-        sp_query = sp_query.where(
-            Salesperson.store_id.in_(store_ids_q)
+            Salesperson.store_id.in_(
+                select(Store.id).where(Store.brand_id == uuid.UUID(brand_id))
+            )
         )
     sp_query = sp_query.order_by(Salesperson.name)
     sp_result = await db.execute(sp_query)

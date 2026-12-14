@@ -389,3 +389,8 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .stage-icon.skipped { color: var(--ink-2); }
 .stage-row[data-state="waiting"] { color: var(--ink-2); }
 .stage-row[data-state="failed"] { color: var(--danger-ink); }
+
+.field-warn { color: var(--warn-ink); background: var(--warn-soft); padding: var(--s-2) var(--s-3); border-radius: var(--radius-control); }
+.rec-why { color: var(--accent-text); }
+.badge.rec { background: var(--tint); color: var(--on-tint); }
+.badge.rec::before { display: none; }

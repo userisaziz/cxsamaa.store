@@ -4,7 +4,6 @@ import pytest
 from src.ai.diarizer import (
     _aggregate_word_segments,
     _fallback_speaker_assignment,
-    _normalize_speaker_labels,
     assign_speaker_labels,
 )
 
@@ -220,7 +219,6 @@ class TestSortformer:
 
 
 def test_sortformer_folds_stray_speakers_into_the_closest_real_one():
-    import numpy as np
     from src.ai.diarization_sortformer import _fold_small_speakers
 
     a, b, stray = [1.0, 0.0], [0.0, 1.0], [0.1, 0.9]

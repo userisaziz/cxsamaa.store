@@ -39,6 +39,7 @@ export class ContinuousRecorder {
   private state: RecorderState = "idle";
   private elapsedBeforePause = 0;
   private segmentStarted = 0;
+  private startedAtMs = 0;
 
   getState(): RecorderState {
     return this.state;
@@ -67,7 +68,13 @@ export class ContinuousRecorder {
     this.recording = recording;
     this.elapsedBeforePause = 0;
     this.segmentStarted = Date.now();
+    this.startedAtMs = this.segmentStarted;
     this.state = "recording";
+  }
+
+  /** Wall-clock time the recording started (pauses do not move it). */
+  startedAt(): Date {
+    return new Date(this.startedAtMs || Date.now());
   }
 
   async pause(): Promise<void> {

@@ -13,16 +13,12 @@ import logging
 import threading
 import tempfile
 from pathlib import Path
-from typing import Protocol
 
 import numpy as np
 import torch
-from sqlalchemy import select, update, func
-from sqlalchemy.exc import NoResultFound
 
 from src.config import settings
 from src.database import async_session_factory
-from src.models.transcript import SpeakerVoiceprint
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +112,6 @@ def extract_embedding_pyannote(audio_bytes: bytes, sample_rate: int = 16000) -> 
 
     try:
         from pyannote.audio import Inference
-        from pyannote.audio.core.io import Audio
         import torchaudio
         import io
 
@@ -250,36 +245,6 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
 # Voiceprint Protocol & DB Operations
 # ──────────────────────────────────────────────────────────────
 
-class VoiceprintEngine(Protocol):
-    """Protocol for voiceprint engine implementations."""
-
-    def enroll(self, audio_bytes: bytes) -> bytes: ...
-    def verify(self, audio_bytes: bytes, voiceprint_bytes: bytes) -> float: ...
-
-
-async def create_voiceprint_record(
-    salesperson_id: str,
-    recording_id: str | None = None,
-    engine: str = "pyannote",
-    notes: str | None = None,
-) -> SpeakerVoiceprint:
-    """Create a pending voiceprint enrollment record."""
-    async with async_session_factory() as db:
-        voiceprint = SpeakerVoiceprint(
-            salesperson_id=salesperson_id,
-            recording_id=recording_id,
-            engine=engine,
-            status="pending",
-            sample_count=0,
-            notes=notes,
-        )
-        db.add(voiceprint)
-        await db.commit()
-        await db.refresh(voiceprint)
-        logger.info("Created voiceprint enrollment: %s (engine=%s)", salesperson_id, engine)
-        return voiceprint
-
-
 async def get_enrolled_voiceprints(store_id: str) -> list[dict]:
     """Get all enrolled voiceprints for a store's salespeople."""
     from sqlalchemy import text
@@ -309,82 +274,3 @@ async def get_enrolled_voiceprints(store_id: str) -> list[dict]:
         return voiceprints
 
 
-async def complete_enrollment(
-    voiceprint_id: str,
-    voiceprint_data: bytes,
-    engine: str = "pyannote",
-    sample_duration_seconds: float | None = None,
-) -> bool:
-    """Complete voiceprint enrollment with actual voiceprint data."""
-    async with async_session_factory() as db:
-        result = await db.execute(
-            update(SpeakerVoiceprint)
-            .where(SpeakerVoiceprint.id == voiceprint_id)
-            .values(
-                engine=engine,
-                voiceprint_bytes=voiceprint_data,
-                status="enrolled",
-                sample_duration_seconds=sample_duration_seconds,
-                sample_count=1,
-            )
-        )
-        await db.commit()
-        logger.info("Completed voiceprint enrollment: %s", voiceprint_id)
-        return result.rowcount > 0
-
-
-async def match_speaker(
-    audio_bytes: bytes,
-    store_id: str,
-    engine: str = "pyannote",
-) -> dict | None:
-    """Match an audio sample against enrolled voiceprints for a store.
-
-    Returns:
-        {"salesperson_id": ..., "salesperson_name": ..., "confidence": ...}
-        or None if no match found above threshold
-    """
-    # Extract embedding from the sample
-    sample_embedding = extract_embedding(audio_bytes, engine=engine)
-    if sample_embedding is None:
-        logger.warning("Could not extract embedding for speaker matching")
-        return None
-
-    # Get enrolled voiceprints for this store
-    enrolled = await get_enrolled_voiceprints(store_id)
-    if not enrolled:
-        logger.info("No enrolled voiceprints for store %s", store_id)
-        return None
-
-    # Compare against each enrolled voiceprint
-    best_match = None
-    best_similarity = 0.0
-
-    for vp in enrolled:
-        if vp["voiceprint_data"] is None:
-            continue
-
-        try:
-            enrolled_embedding = np.frombuffer(vp["voiceprint_data"], dtype=np.float32)
-            sim = cosine_similarity(sample_embedding, enrolled_embedding)
-
-            if sim > best_similarity:
-                best_similarity = sim
-                best_match = vp
-        except Exception as e:
-            logger.warning("Failed to compare voiceprint %s: %s", vp["voiceprint_id"], e)
-
-    if best_match and best_similarity >= SIMILARITY_THRESHOLD:
-        logger.info(
-            "Speaker matched: %s (confidence=%.2f)",
-            best_match["salesperson_name"],
-            best_similarity,
-        )
-        return {
-            "salesperson_id": best_match["salesperson_id"],
-            "salesperson_name": best_match["salesperson_name"],
-            "confidence": round(best_similarity, 3),
-        }
-
-    logger.info("No speaker match above threshold (%.2f < %.2f)", best_similarity, SIMILARITY_THRESHOLD)
-    return None

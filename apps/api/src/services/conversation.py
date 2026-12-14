@@ -18,6 +18,7 @@ async def list_conversations(
     salesperson_id: str | None = None,
     date_from: str | None = None,
     date_to: str | None = None,
+    scope=None,
 ) -> PaginatedConversationsResponse:
     """List conversations with pagination and optional filters."""
     from datetime import datetime as dt
@@ -27,6 +28,11 @@ async def list_conversations(
         .outerjoin(ConversationAnalysis, ConversationAnalysis.conversation_id == Conversation.id)
     )
     count_query = select(func.count(Conversation.id))
+
+    from src.api.scope import filter_conversations
+
+    query = filter_conversations(query, scope)
+    count_query = filter_conversations(count_query, scope)
 
     if outcome:
         query = query.where(ConversationAnalysis.outcome == outcome)

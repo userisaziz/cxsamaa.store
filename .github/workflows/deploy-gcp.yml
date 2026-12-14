@@ -20,8 +20,13 @@ env:
   REGION: us-central1
 
 jobs:
+  # ── Gate: tests, lint and typecheck must pass before any deploy ──
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   # ── Detect which apps changed ────────────────────────────────────
   changes:
+    needs: ci
     runs-on: ubuntu-latest
     outputs:
       api: ${{ steps.filter.outputs.api }}
